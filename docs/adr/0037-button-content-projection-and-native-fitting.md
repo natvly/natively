@@ -2183,3 +2183,15 @@ logical points. The configured-button layout constrains the visual rectangle
 to the parent, then centers it within the constrained interaction allocation.
 UIKit owns the single button and hit testing. Use the existing visual inset
 properties. Omitting both sizes preserves the existing fit. Android uses its own style.
+
+## 2026-12-12 amendment — remove the generic Button widget
+
+The owner explicitly withdrew the Natively-specific `Button(label:, onPressed:)`
+API. Remove it from both Dart entry points and retire its unconfigured
+finite-tight and AppBar projection branches. Use the existing configured
+label controls with a Text child, including FilledButton for the starter and
+TextButton for text actions in AppBar. This is a breaking removal without a
+compatibility alias. No Flutter 3.47.2 constructor is being withdrawn.
+Keep native control types and wire decoding intact for existing clients.
+Tests of raw fixed-size mutation and event delivery can exercise NativeControl
+directly without exposing an application widget.

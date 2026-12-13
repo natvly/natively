@@ -10,7 +10,6 @@ import 'app_bar_envelope.dart';
 import 'app_bar_theme.dart';
 import 'attributed_text.dart';
 import 'borders.dart';
-import 'button.dart';
 import 'button_style.dart';
 import 'color_resolution.dart';
 import 'decorated_box.dart';
@@ -309,10 +308,6 @@ class TextButton extends _LabelButton {
 
   @override
   int get _labelProfile => _LabelButton.text;
-
-  // Reuse the configured path for the generic Button's explicit iOS request.
-  static NativeControlElement createConfiguredElement(NativeControl button) =>
-      _ConfiguredButtonElement(button);
 }
 
 abstract class _LabelButton extends NativeControl {
@@ -413,9 +408,7 @@ abstract class _LabelButton extends NativeControl {
       );
     }
     context.ensureNativeConfigurationReady();
-    return context._genericButton
-        ? (context.widget as Button).properties
-        : context.configuredProperties;
+    return context.configuredProperties;
   }
 
   @override
@@ -512,8 +505,7 @@ class _ButtonInputs extends NativeControl {
   final NativeControl control;
 
   @override
-  Widget? get child =>
-      control is Button ? Text((control as Button).label) : control.child;
+  Widget? get child => control.child;
 
   @override
   NativeViewType get viewType => control.viewType;
@@ -523,9 +515,7 @@ class _ButtonInputs extends NativeControl {
 
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
-      control is Button
-      ? _ConfiguredButtonLayoutNode(root)
-      : control.createLayoutNode(root);
+      control.createLayoutNode(root);
 
   @override
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) =>
@@ -539,27 +529,13 @@ class _ButtonInputs extends NativeControl {
   ) => control.updateLayoutContext(context, node, root);
 
   @override
-  Map<String, NativeValue> computeProperties(BuildContext? context) {
-    if (control is! Button) return control.computeProperties(context);
-    if (context is! _ConfiguredButtonElement) {
-      throw StateError('Button requires its configured element.');
-    }
-    context.ensureNativeConfigurationReady();
-    return context._genericButton
-        ? {
-            ...control.properties,
-            if (context._menuAnchor case final anchor?)
-              'menuAnchor': anchor._descriptor(context),
-          }
-        : context.configuredProperties;
-  }
+  Map<String, NativeValue> computeProperties(BuildContext? context) =>
+      control.computeProperties(context);
 
   IconButton? get iconButton =>
       control is IconButton ? control as IconButton : null;
   IOSButtonConfiguration? get ios => switch (control) {
-    _LabelButton(:final ios) ||
-    IconButton(:final ios) ||
-    Button(:final ios) => ios,
+    _LabelButton(:final ios) || IconButton(:final ios) => ios,
     _ => throw StateError('Not a configured button.'),
   };
   IOSButtonStyle? get _iosStyle =>
@@ -568,9 +544,7 @@ class _ButtonInputs extends NativeControl {
       ios is IOSBarItemStyle ? ios as IOSBarItemStyle : null;
 
   VoidCallback? get onPressed => switch (control) {
-    _LabelButton(:final onPressed) ||
-    IconButton(:final onPressed) ||
-    Button(:final onPressed) => onPressed,
+    _LabelButton(:final onPressed) || IconButton(:final onPressed) => onPressed,
     _ => null,
   };
   VoidCallback? get onLongPress => switch (control) {
@@ -617,7 +591,6 @@ class _ButtonInputs extends NativeControl {
 
   bool get enabled => switch (control) {
     _LabelButton(:final enabled) || IconButton(:final enabled) => enabled,
-    Button(:final onPressed) => onPressed != null,
     _ => throw StateError('Not a configured button.'),
   };
 
@@ -649,7 +622,7 @@ class _ConfiguredButtonElement extends NativeControlElement
   @override
   Map<String, NativeValue> get properties {
     ensureNativeConfigurationReady();
-    return _genericButton ? super.properties : configuredProperties;
+    return configuredProperties;
   }
 
   Map<String, NativeValue> get configuredProperties {
@@ -686,9 +659,6 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   _ButtonInputs get button => control;
 
-  // Generic Button keeps its original finite-tight, unconfigured native path
-  // until an explicit iOS configuration is requested. The element stays stable
-  // when that configuration is added or cleared.
   ({ButtonStyle? legacy, ButtonStyle? android, IOSButtonStyle? ios})
   get _componentStyles {
     switch (button.control) {
@@ -795,13 +765,6 @@ class _ConfiguredButtonElement extends NativeControlElement
       focused: local.focused ?? inherited.focused,
     );
   }
-
-  bool get _genericButton =>
-      !hosted &&
-      super.control is Button &&
-      (root.measurementContext?.platform != 1 ||
-          _resolveIOSStyle(_componentStyles.ios) == null &&
-              (super.control as Button).ios == null);
 
   bool get _isIOSSystemIcon =>
       hosted &&
@@ -967,12 +930,12 @@ class _ConfiguredButtonElement extends NativeControlElement
     if (_menuAnchor == null || !_usesDirectIOSMenu) ...button.callbacks,
     if (_menuAnchor != null) 'nativeMenuSelect': _menuAnchor!._select,
     if (_menuAnchor != null) 'nativeMenuLifecycle': _menuAnchor!._observe,
-    if (!_genericButton && (!hosted || _hostedControl))
+    if (!hosted || _hostedControl)
       'buttonPressed': (Object? payload) =>
           _nativeState('buttonPressed', payload),
-    if (!_genericButton && (!hosted || _hostedControl))
+    if (!hosted || _hostedControl)
       'buttonHover': (Object? payload) => _nativeState('buttonHover', payload),
-    if (!_genericButton && (!hosted || _hostedControl))
+    if (!hosted || _hostedControl)
       'buttonFocus': (Object? payload) => _nativeState('buttonFocus', payload),
   };
 
@@ -1407,15 +1370,6 @@ class _ConfiguredButtonElement extends NativeControlElement
       root.markEventsChanged(nativeId);
     }
     anchor?._attachButton(this);
-    if (!hosted) {
-      (layoutNode as _ConfiguredButtonLayoutNode).genericButton =
-          _genericButton;
-    }
-    if (_genericButton) {
-      _configuration = null;
-      _ready = true;
-      return;
-    }
     if (!hosted && button._iosBarItem != null) {
       throw UnsupportedError(
         'ios: IOSBarItemStyle requires an AppBar-hosted button. '
@@ -1578,8 +1532,6 @@ class _ConfiguredButtonElement extends NativeControlElement
                   'hostedSubtreeMode': const NativeValue.int(1),
                 },
                 'buttonHostedControl': const NativeValue.int(1),
-                if (super.control is Button)
-                  'buttonHostedGeneric': const NativeValue.bool(true),
                 'buttonHostedMinWidth': NativeValue.double(
                   next.styleConstraints.minWidth,
                 ),
@@ -1667,7 +1619,6 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   @override
   void ensureNativeConfigurationReady() {
-    if (_genericButton && _ready) return;
     final source = _source;
     if (!_ready ||
         childConfigurationPending ||
@@ -2478,7 +2429,6 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   final NativeControlRootElement root;
   _ButtonConfiguration? _configuration;
   void Function()? requireReady;
-  bool _genericButton = false;
   _HostedContentElement? composedContent;
   void Function()? geometryChanged;
 
@@ -2488,14 +2438,7 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   @override
   LayoutNode? copyIsolatedLeaf() {
     if (composedContent != null) return null;
-    if (_genericButton) return NativeLeafLayoutNode(() {});
     return _configuration == null ? null : IsolatedResolvedLeaf(this);
-  }
-
-  set genericButton(bool value) {
-    if (_genericButton == value) return;
-    _genericButton = value;
-    markNeedsLayout();
   }
 
   set configuration(_ButtonConfiguration next) {
@@ -2513,16 +2456,6 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   @override
   void performLayout() {
     requireReady?.call();
-    if (_genericButton) {
-      final c = constraints!;
-      if (!c.isTight || !c.maxWidth.isFinite || !c.maxHeight.isFinite) {
-        throw StateError('Button requires finite tight constraints.');
-      }
-      final previous = hasSize ? size : null;
-      size = c.biggest;
-      if (previous != size) root.markNativeGeometryChanged();
-      return;
-    }
     final configuration = _configuration;
     final service = root.measurementService;
     if (configuration == null || service == null) {

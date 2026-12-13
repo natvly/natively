@@ -62,3 +62,19 @@ a workflow on that tag for pub.dev OIDC. The publishing job must recheck the
 SHA and both suites before uploading. Publish dependencies first, verify the
 remote package contents, then publish the SDK assets on GitHub. A rerun can
 resume a partial upload only if the already published files match.
+
+## 2026-12-12 — shared projects from a checkout CLI
+
+The owner requires ordinary create to use the distributed SDK even when a
+path-activated CLI shadows the installed executable. This supersedes the
+ADR-0010 snapshot default. Generate app files only. Pin the hosted packages
+to the active installation and use shared-v1 for all new projects. A checkout
+resolves the installer's current generation. An installed CLI stays bound to
+its own generation. Fail clearly if no installation exists. Keep existing
+unmarked applications unchanged.
+
+The original 0.1.1 installation contains the old demo inventory. For that
+release only, the checkout supplies the clean app template without the later
+NativelyColor.swift and refresh Gradle references. Keep its installed native
+sources immutable. New installations own their complete templates. Verify
+with real pub.dev resolution and both native builds.

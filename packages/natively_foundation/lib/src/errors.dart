@@ -76,10 +76,14 @@ void reportFrameworkError(
 
 void _printFrameworkError(FrameworkErrorDetails details, Zone zone) {
   final context = details.context;
+  // A native status describes a whole batch. Lead with the app-level
+  // diagnosis while keeping the original exception and stack intact.
+  final contextFirst = details.operation == 'native commit' && context != null;
   final message =
       'Natively ${details.operation} failed\n'
+      '${contextFirst ? '$context\n' : ''}'
       '${_diagnosticText(details.exception)}\n'
-      '${context == null ? '' : '$context\n'}${_diagnosticText(details.stack)}';
+      '${context == null || contextFirst ? '' : '$context\n'}${_diagnosticText(details.stack)}';
   try {
     zone.print(message);
   } catch (_) {

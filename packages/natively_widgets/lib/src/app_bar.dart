@@ -234,7 +234,7 @@ class AppBar extends NativeControl {
   /// the application retains and disposes the external search controller.
   final AppBarSearch? search;
 
-  /// One admitted Button/TextButton/IconButton, optionally through component wrappers.
+  /// One admitted TextButton/IconButton, optionally through component wrappers.
   /// Its callback owns the action; custom leading does not implicitly pop a route.
   /// UIKit custom/hidden back can disable native back swipes; no synthetic gesture
   /// fallback is installed.
@@ -535,9 +535,7 @@ class _AppBarElement extends NativeControlElement {
     if (candidate is _AppBarContents) {
       return _AppBarContentsElement(candidate, this);
     }
-    if (candidate is TextButton ||
-        candidate is IconButton ||
-        candidate is Button) {
+    if (candidate is TextButton || candidate is IconButton) {
       return _ConfiguredButtonElement(candidate as NativeControl, hosted: true);
     }
     if (candidate.runtimeType == Text) {
@@ -1013,11 +1011,7 @@ class _AppBarElement extends NativeControlElement {
     }
 
     int representation(_ConfiguredButtonElement element) =>
-        !element._hostedControl
-        ? 0
-        : element.widget is Button
-        ? 2
-        : 1;
+        !element._hostedControl ? 0 : 1;
     final properties = _configuration!;
     final request = StaticAppBarMeasurementRequest(
       context: context,

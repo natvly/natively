@@ -3,10 +3,36 @@ import 'dart:io';
 // ADR-0039: exact patch against the pinned Flutter Zero revision.
 // Flutter source context is covered by Flutter's BSD-3-Clause LICENSE.
 // Git blob SHA-1 identifies these bytes; verification also compares the entire diff.
-const runtimeToolingPatchDigest = 'bcaa7a6fdb8b4cf18ea6b935e1db6a70fd3945ac';
+const runtimeToolingPatchDigest = '7a0c9c169818c8d7ec250a16536df47dd44798a5';
 
 const runtimeToolingPatch =
-    r'''diff --git a/packages/flutter_tools/lib/src/compile.dart b/packages/flutter_tools/lib/src/compile.dart
+    r'''diff --git a/packages/flutter_tools/lib/src/base/command_help.dart b/packages/flutter_tools/lib/src/base/command_help.dart
+index 1fca7096c3a3b4f9ca1d0a770bf8f043b7430601..7b876f108cdcb2042b0633628f7009c3647a1858 100644
+--- a/packages/flutter_tools/lib/src/base/command_help.dart
++++ b/packages/flutter_tools/lib/src/base/command_help.dart
+@@ -80,7 +80,7 @@ class CommandHelp {
+'''
+    ' \n'
+    r'''   late final CommandHelpOption d = _makeOption(
+     'd',
+-    'Detach (terminate "flutter run" but leave application running).',
++    'Detach (terminate "natively run" but leave application running).',
+   );
+'''
+    ' \n'
+    r'''   late final CommandHelpOption f = _makeOption(
+@@ -133,7 +133,7 @@ class CommandHelp {
+     'debugDumpRenderTree',
+   );
+'''
+    ' \n'
+    r'''-  late final CommandHelpOption v = _makeOption('v', 'Open Flutter DevTools.');
++  late final CommandHelpOption v = _makeOption('v', 'Open DevTools.');
+'''
+    ' \n'
+    r'''   late final CommandHelpOption w = _makeOption(
+     'w',
+diff --git a/packages/flutter_tools/lib/src/compile.dart b/packages/flutter_tools/lib/src/compile.dart
 index 11073e13828c8ab05d393267a57bd422cff59a3b..cffceb395a17dc5cd1f885501a6cb1efbcc0d7a4 100644
 --- a/packages/flutter_tools/lib/src/compile.dart
 +++ b/packages/flutter_tools/lib/src/compile.dart
@@ -251,6 +277,38 @@ index 2cd7926c9e8d3a5e52acfa34c375e4bf8df2b2eb..42092c4c61bf68289cf058bc4ac59ef0
 +    roots: <String>[inputs.childDirectory('overlay').path, ...roots, volume],
 +  );
 +}
+diff --git a/packages/flutter_tools/lib/src/ios/code_signing.dart b/packages/flutter_tools/lib/src/ios/code_signing.dart
+index 0f965ba4cfebac1d56d67cbfb6db214cfcbe43a1..ffb1a83fe6da275d407c57b345702365b963e537 100644
+--- a/packages/flutter_tools/lib/src/ios/code_signing.dart
++++ b/packages/flutter_tools/lib/src/ios/code_signing.dart
+@@ -435,7 +435,7 @@ class XcodeCodeSigningSettings {
+       if (identity == null) {
+         _logger.printError(
+           'Saved signing certificate "$savedCertChoice" is not a valid development '
+-          'certificate. To clear, use "flutter config --clear-ios-signing-settings"',
++          'certificate. To clear, use "natively config --clear-ios-signing-settings"',
+         );
+       }
+     }
+@@ -658,7 +658,7 @@ class XcodeCodeSigningSettings {
+     if (validCodeSigningIdentities.contains(identity)) {
+       if (printStatus) {
+         _logger.printStatus(
+-          'Found saved certificate choice "$identity". To clear, use "flutter config '
++          'Found saved certificate choice "$identity". To clear, use "natively config '
+           '--clear-ios-signing-settings".',
+         );
+       }
+@@ -771,7 +771,7 @@ class XcodeCodeSigningSettings {
+'''
+    ' \n'
+    r'''     if (savedCertChoice != null || savedProfile != null) {
+       _logger.printError(
+-        'Code-signing settings are already set. To reset them, use "flutter config '
++        'Code-signing settings are already set. To reset them, use "natively config '
+         '--clear-ios-signing-settings"',
+       );
+       return;
 diff --git a/packages/flutter_tools/lib/src/ios/devices.dart b/packages/flutter_tools/lib/src/ios/devices.dart
 index 2de2db0dc49863cf037a62c1b0c260b943f76f6d..e51011f92823239437c7a45f245aa1e2baf811f4 100644
 --- a/packages/flutter_tools/lib/src/ios/devices.dart
@@ -308,6 +366,30 @@ index 2de2db0dc49863cf037a62c1b0c260b943f76f6d..e51011f92823239437c7a45f245aa1e2
    }
  
    /// Listen to device logs for crash on iOS 18.4+ due to JIT restriction. If
+diff --git a/packages/flutter_tools/lib/src/resident_runner.dart b/packages/flutter_tools/lib/src/resident_runner.dart
+index 405626d51dbb268a3570d2ac581089be2be89892..2d23a26094954039422233dbdfc736babf21d3dc 100644
+--- a/packages/flutter_tools/lib/src/resident_runner.dart
++++ b/packages/flutter_tools/lib/src/resident_runner.dart
+@@ -1469,7 +1469,7 @@ abstract class ResidentRunner extends ResidentHandlers {
+         }
+'''
+    ' \n'
+    r'''         logger.printStatus(
+-          'The Flutter DevTools debugger and profiler '
++          'The DevTools debugger and profiler '
+           'on ${device.device!.name} is available at: ${urlToDisplayString(devToolsUri)}',
+         );
+       }
+@@ -1479,7 +1479,7 @@ abstract class ResidentRunner extends ResidentHandlers {
+'''
+    ' \n'
+    r'''   @override
+   void printHelp({required bool details}) {
+-    logger.printStatus('Flutter run key commands.');
++    logger.printStatus('Natively run key commands.');
+     // Don't print the command in the case where the runner implements reload as
+     // restart since it's misleading.
+     if (canHotReload && !reloadIsRestart) {
 diff --git a/packages/flutter_tools/lib/src/runner/flutter_command.dart b/packages/flutter_tools/lib/src/runner/flutter_command.dart
 index 21192e1c5fb0b4c2416dc5feb25e4f64de4f8599..61608eb8bd97f1472f7a1db27df454369b317f6e 100644
 --- a/packages/flutter_tools/lib/src/runner/flutter_command.dart
@@ -338,6 +420,46 @@ index 21192e1c5fb0b4c2416dc5feb25e4f64de4f8599..61608eb8bd97f1472f7a1db27df45436
        frontendServerStarterPath: getValue(BuildInfoOptions.frontendServerStarterPath),
        extraFrontEndOptions: extraFrontEndOptions.isNotEmpty ? extraFrontEndOptions : null,
        extraGenSnapshotOptions: extraGenSnapshotOptions.isNotEmpty ? extraGenSnapshotOptions : null,
+diff --git a/packages/flutter_tools/test/general.shard/base/command_help_test.dart b/packages/flutter_tools/test/general.shard/base/command_help_test.dart
+index 70a17afb0aa5417c1edf8c3b1aed034dae463edc..558c72d229c5ecfe0370e3145f34a615f9ee1c7a 100644
+--- a/packages/flutter_tools/test/general.shard/base/command_help_test.dart
++++ b/packages/flutter_tools/test/general.shard/base/command_help_test.dart
+@@ -226,7 +226,7 @@ void main() {
+         expect(
+           commandHelp.d.toString(),
+           equals(
+-            '\x1B[1md\x1B[22m Detach (terminate "flutter run" but leave application running).',
++            '\x1B[1md\x1B[22m Detach (terminate "natively run" but leave application running).',
+           ),
+         );
+         expect(
+@@ -277,7 +277,7 @@ void main() {
+             '\x1B[1mt\x1B[22m Dump rendering tree to the console.                          \x1B[90m(debugDumpRenderTree)\x1B[39m\x1B[22m',
+           ),
+         );
+-        expect(commandHelp.v.toString(), equals('\x1B[1mv\x1B[22m Open Flutter DevTools.'));
++        expect(commandHelp.v.toString(), equals('\x1B[1mv\x1B[22m Open DevTools.'));
+         expect(
+           commandHelp.w.toString(),
+           equals(
+@@ -335,7 +335,7 @@ void main() {
+         expect(commandHelp.c.toString(), equals('c Clear the screen'));
+         expect(
+           commandHelp.d.toString(),
+-          equals('d Detach (terminate "flutter run" but leave application running).'),
++          equals('d Detach (terminate "natively run" but leave application running).'),
+         );
+         expect(commandHelp.g.toString(), equals('g Run source code generators.'));
+         expect(commandHelp.hWithDetails.toString(), equals('h Repeat this help message.'));
+@@ -373,7 +373,7 @@ void main() {
+             't Dump rendering tree to the console.                          (debugDumpRenderTree)',
+           ),
+         );
+-        expect(commandHelp.v.toString(), equals('v Open Flutter DevTools.'));
++        expect(commandHelp.v.toString(), equals('v Open DevTools.'));
+         expect(
+           commandHelp.w.toString(),
+           equals(
 diff --git a/packages/flutter_tools/test/general.shard/dart/package_map_test.dart b/packages/flutter_tools/test/general.shard/dart/package_map_test.dart
 index b15aa1e466fbba522fdac36c10e23929b09d52be..c97f3527d9fd965510102ad67a7dd0656b274ab5 100644
 --- a/packages/flutter_tools/test/general.shard/dart/package_map_test.dart
@@ -419,6 +541,28 @@ index b15aa1e466fbba522fdac36c10e23929b09d52be..c97f3527d9fd965510102ad67a7dd065
    group('findPackageConfigFile', () {
      late FileSystem fileSystem;
  
+diff --git a/packages/flutter_tools/test/general.shard/ios/code_signing_test.dart b/packages/flutter_tools/test/general.shard/ios/code_signing_test.dart
+index 219e6020d5b47a6239de05e7ce4e69e455f9003e..6d6c66f7b6dc1e304e89eab3c980f736e48b306d 100644
+--- a/packages/flutter_tools/test/general.shard/ios/code_signing_test.dart
++++ b/packages/flutter_tools/test/general.shard/ios/code_signing_test.dart
+@@ -1101,7 +1101,7 @@ Or run on an iOS simulator without code signing
+         expect(
+           logger.statusText,
+           contains(
+-            'Found saved certificate choice "iPhone Developer: Profile 3 (3333CCCC33)". To clear, use "flutter config --clear-ios-signing-settings"',
++            'Found saved certificate choice "iPhone Developer: Profile 3 (3333CCCC33)". To clear, use "natively config --clear-ios-signing-settings"',
+           ),
+         );
+         expect(
+@@ -1447,7 +1447,7 @@ Or run on an iOS simulator without code signing
+         expect(
+           logger.statusText,
+           contains(
+-            'Found saved certificate choice "iPhone Developer: Profile 3 (3333CCCC33)". To clear, use "flutter config --clear-ios-signing-settings"',
++            'Found saved certificate choice "iPhone Developer: Profile 3 (3333CCCC33)". To clear, use "natively config --clear-ios-signing-settings"',
+           ),
+         );
+         expect(
 diff --git a/packages/flutter_tools/test/general.shard/ios/ios_device_start_prebuilt_test.dart b/packages/flutter_tools/test/general.shard/ios/ios_device_start_prebuilt_test.dart
 index d7d79f35fd1a6c35485683817d81d5d35e883878..c68dc41d23cc0ee89a49f537d156b926d0b464fc 100644
 --- a/packages/flutter_tools/test/general.shard/ios/ios_device_start_prebuilt_test.dart
@@ -584,6 +728,215 @@ index d7d79f35fd1a6c35485683817d81d5d35e883878..c68dc41d23cc0ee89a49f537d156b926
      launchedWithLLDB = true;
      return lldbLaunchResult;
    }
+diff --git a/packages/flutter_tools/test/general.shard/resident_runner_test.dart b/packages/flutter_tools/test/general.shard/resident_runner_test.dart
+index b479f16350526ace0c82620e1fab2ba0d403fbfb..2097aeff8d3321a5a7ddce542d9b6ec5d8939478 100644
+--- a/packages/flutter_tools/test/general.shard/resident_runner_test.dart
++++ b/packages/flutter_tools/test/general.shard/resident_runner_test.dart
+@@ -1173,7 +1173,7 @@ flutter:
+         testLogger.statusText,
+         equals(
+           <dynamic>[
+-            'Flutter run key commands.',
++            'Natively run key commands.',
+             commandHelp.r,
+             commandHelp.R,
+             commandHelp.s,
+@@ -1223,7 +1223,7 @@ flutter:
+         testLogger.statusText,
+         equals(
+           <dynamic>[
+-            'Flutter run key commands.',
++            'Natively run key commands.',
+             commandHelp.r,
+             commandHelp.R,
+             commandHelp.hWithoutDetails,
+@@ -1262,7 +1262,7 @@ flutter:
+         testLogger.statusText,
+         equals(
+           <dynamic>[
+-            'Flutter run key commands.',
++            'Natively run key commands.',
+             commandHelp.s,
+             commandHelp.hWithDetails,
+             commandHelp.c,
+@@ -1297,7 +1297,7 @@ flutter:
+         testLogger.statusText,
+         equals(
+           <dynamic>[
+-            'Flutter run key commands.',
++            'Natively run key commands.',
+             commandHelp.hWithoutDetails,
+             commandHelp.c,
+             commandHelp.q,
+diff --git a/packages/flutter_tools/test/general.shard/resident_web_runner_test.dart b/packages/flutter_tools/test/general.shard/resident_web_runner_test.dart
+index 394ff4eb07b47512c5e0806372e5846b52199012..2829bd2e4431994c01471b21fe40dcc7a3280854 100644
+--- a/packages/flutter_tools/test/general.shard/resident_web_runner_test.dart
++++ b/packages/flutter_tools/test/general.shard/resident_web_runner_test.dart
+@@ -737,7 +737,7 @@ name: my_app
+         'Waiting for connection from debug service on FakeDevice...\n'
+         'Debug service listening on ws://127.0.0.1/abcd/\n'
+         'A Dart VM Service on FakeDevice is available at: http://127.0.0.1/abcd/\n'
+-        'The Flutter DevTools debugger and profiler on FakeDevice is available at: http://127.0.0.1/abcd/\n'
++        'The DevTools debugger and profiler on FakeDevice is available at: http://127.0.0.1/abcd/\n'
+         '\n'
+         'first\n'
+         '\n'
+@@ -786,7 +786,7 @@ name: my_app
+         'Debug service listening on ws://127.0.0.1/abcd/\n'
+         'A Dart VM Service on FakeDevice is available at: http://127.0.0.1/abcd/\n'
+         'The Dart Tooling Daemon is available at: ws://127.0.0.1/efgh/\n'
+-        'The Flutter DevTools debugger and profiler on FakeDevice is available at: http://127.0.0.1/abcd/\n',
++        'The DevTools debugger and profiler on FakeDevice is available at: http://127.0.0.1/abcd/\n',
+       );
+     },
+     overrides: <Type, Generator>{
+diff --git a/packages/flutter_tools/test/integration.shard/devtools_uri_test.dart b/packages/flutter_tools/test/integration.shard/devtools_uri_test.dart
+index 088af04636a63feb3999b8e4d81e3a54ef15b6e1..3bfc376a631424c8f9f368e7eea4b72eba5efe20 100644
+--- a/packages/flutter_tools/test/integration.shard/devtools_uri_test.dart
++++ b/packages/flutter_tools/test/integration.shard/devtools_uri_test.dart
+@@ -28,7 +28,7 @@ void main() {
+   // Regression test for https://github.com/flutter/flutter/issues/126691
+   testWithoutContext('flutter run --start-paused prints DevTools URI', () async {
+     final completer = Completer<void>();
+-    const matcher = 'The Flutter DevTools debugger and profiler on';
++    const matcher = 'The DevTools debugger and profiler on';
+'''
+    ' \n'
+    r'''     final Process process = await processManager.start(<String>[
+       flutterBin,
+diff --git a/packages/flutter_tools/test/integration.shard/isolated/native_assets_flutter_run_test.dart b/packages/flutter_tools/test/integration.shard/isolated/native_assets_flutter_run_test.dart
+index 9ef08e4d6d1d543feb60a26f301bb56f9bddbdfd..f9d7aab0747403e47c9ed08657d4ed924acd4538 100644
+--- a/packages/flutter_tools/test/integration.shard/isolated/native_assets_flutter_run_test.dart
++++ b/packages/flutter_tools/test/integration.shard/isolated/native_assets_flutter_run_test.dart
+@@ -53,7 +53,7 @@ void main() {
+             exampleDirectory.path,
+             <Transition>[
+               Multiple.contains(
+-                <Pattern>['Flutter run key commands.'],
++                <Pattern>['Natively run key commands.'],
+                 handler: (String line) {
+                   if (buildMode == 'debug') {
+                     // Do a hot reload diff on the initial dill file.
+@@ -154,7 +154,7 @@ void main() {
+             // Both patterns have to match before the file is replaced: the app
+             // has to have stored something through the copy it loaded first.
+             Multiple.contains(
+-              <Pattern>['Flutter run key commands.', _storedMarker],
++              <Pattern>['Natively run key commands.', _storedMarker],
+               handler: (String line) {
+                 try {
+                   replaceWithCopy(bundledFrameworkBinaryMacOS(exampleDirectory, 'debug'));
+diff --git a/packages/flutter_tools/test/integration.shard/observatory_port_test.dart b/packages/flutter_tools/test/integration.shard/observatory_port_test.dart
+index f3a9c8b7d1850d6302ace2afd2d354903d8fd6d1..3885b68e38ce6b78a500bf6ff26e2ff69737a98a 100644
+--- a/packages/flutter_tools/test/integration.shard/observatory_port_test.dart
++++ b/packages/flutter_tools/test/integration.shard/observatory_port_test.dart
+@@ -25,7 +25,7 @@ Future<void> waitForVmServiceMessage(Process process, int port) async {
+   process.stdout.transform(utf8.decoder).listen((String line) {
+     printOnFailure(line);
+     if (line.contains(
+-      'The Flutter DevTools debugger and profiler on Flutter test device is available at',
++      'The DevTools debugger and profiler on Flutter test device is available at',
+     )) {
+       if (line.contains('http://127.0.0.1:$port')) {
+         completer.complete();
+diff --git a/packages/flutter_tools/test/integration.shard/overall_experience_test.dart b/packages/flutter_tools/test/integration.shard/overall_experience_test.dart
+index 2285cefdcdc426e2289338a80259021735a19ffc..014e339586eba82becdc7940b3d4cd5b903a4af6 100644
+--- a/packages/flutter_tools/test/integration.shard/overall_experience_test.dart
++++ b/packages/flutter_tools/test/integration.shard/overall_experience_test.dart
+@@ -101,7 +101,7 @@ void main() {
+         testDirectory,
+         <Transition>[
+           Multiple(
+-            <Pattern>['Flutter run key commands.', 'called paint'],
++            <Pattern>['Natively run key commands.', 'called paint'],
+             handler: (String line) {
+               pid = int.parse(fileSystem.file(pidFile).readAsStringSync());
+               processManager.killPid(pid, ProcessSignal.sigusr1);
+@@ -193,7 +193,7 @@ void main() {
+         testDirectory,
+         <Transition>[
+           Multiple(
+-            <Pattern>['Flutter run key commands.', 'called main', 'called paint'],
++            <Pattern>['Natively run key commands.', 'called main', 'called paint'],
+             handler: (String line) {
+               return 'r';
+             },
+@@ -294,7 +294,7 @@ void main() {
+           Barrier(RegExp(r'^A Dart VM Service on Flutter test device is available at: ')),
+           Barrier(
+             RegExp(
+-              r'^The Flutter DevTools debugger and profiler on Flutter test device is available at: ',
++              r'^The DevTools debugger and profiler on Flutter test device is available at: ',
+             ),
+             handler: (String line) {
+               return 'r';
+@@ -384,7 +384,7 @@ void main() {
+     // The idea is to verify that we're not outputting spurious messages.
+     // WHEN EDITING THIS TEST PLEASE CAREFULLY CONSIDER WHETHER THE NEW OUTPUT IS AN IMPROVEMENT.
+     final String testDirectory = fileSystem.path.join(flutterRoot, 'examples', 'hello_world');
+-    final finalLine = RegExp(r'^The Flutter DevTools');
++    final finalLine = RegExp(r'^The DevTools');
+     final ProcessTestResult result = await runFlutter(
+       <String>['run', '-dflutter-tester'],
+       testDirectory,
+@@ -412,23 +412,23 @@ void main() {
+         startsWith('Launching '),
+         startsWith('Syncing files to device Flutter test device...'),
+         '',
+-        'Flutter run key commands.',
++        'Natively run key commands.',
+         startsWith('r Hot reload.'),
+         'R Hot restart.',
+         'h List all available interactive commands.',
+-        'd Detach (terminate "flutter run" but leave application running).',
++        'd Detach (terminate "natively run" but leave application running).',
+         'c Clear the screen',
+         'q Quit (terminate the application on the device).',
+         '',
+         startsWith('A Dart VM Service on Flutter test device is available at: http://'),
+         startsWith(
+-          'The Flutter DevTools debugger and profiler on Flutter test device is available at: http://',
++          'The DevTools debugger and profiler on Flutter test device is available at: http://',
+         ),
+         '',
+-        'Flutter run key commands.',
++        'Natively run key commands.',
+         startsWith('r Hot reload.'),
+         'R Hot restart.',
+-        'v Open Flutter DevTools.',
++        'v Open DevTools.',
+         'w Dump widget hierarchy to the console.                                               (debugDumpApp)',
+         't Dump rendering tree to the console.                                          (debugDumpRenderTree)',
+         'L Dump layer tree to the console.                                               (debugDumpLayerTree)',
+@@ -444,13 +444,13 @@ void main() {
+         'a Toggle timeline events for all widget build methods.                    (debugProfileWidgetBuilds)',
+         'g Run source code generators.',
+         'h Repeat this help message.',
+-        'd Detach (terminate "flutter run" but leave application running).',
++        'd Detach (terminate "natively run" but leave application running).',
+         'c Clear the screen',
+         'q Quit (terminate the application on the device).',
+         '',
+         startsWith('A Dart VM Service on Flutter test device is available at: http://'),
+         startsWith(
+-          'The Flutter DevTools debugger and profiler on Flutter test device is available at: http://',
++          'The DevTools debugger and profiler on Flutter test device is available at: http://',
+         ),
+         '',
+         'Application finished.',
+diff --git a/packages/flutter_tools/test/integration.shard/widget_preview_smoke_test.dart b/packages/flutter_tools/test/integration.shard/widget_preview_smoke_test.dart
+index 76af3eacd9a9f262f9245b847c7543aafbdee8a3..4aca903acc4a5b0dbf280630a3bce22fab5f7ca8 100644
+--- a/packages/flutter_tools/test/integration.shard/widget_preview_smoke_test.dart
++++ b/packages/flutter_tools/test/integration.shard/widget_preview_smoke_test.dart
+@@ -145,7 +145,7 @@ void main() {
+       await runWidgetPreview(
+         tempDir: tempDir,
+         expectedMessages: <Pattern>[
+-          'The Flutter DevTools debugger and profiler on Chrome is available at: $devtoolsUri',
++          'The DevTools debugger and profiler on Chrome is available at: $devtoolsUri',
+         ],
+         devToolsServerAddress: devtoolsUri,
+       );
 ''';
 
 /// Uses a fixed patch format; user diff preferences are not runtime identity.

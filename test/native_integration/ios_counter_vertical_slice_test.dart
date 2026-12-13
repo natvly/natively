@@ -6,6 +6,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/testing.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void main() {
   test(
     'real Counter produces one local property update and retains controls',
@@ -225,7 +227,7 @@ class _CounterState extends State<_Counter> {
   @override
   Widget build(BuildContext context) => Phase4VerticalFixture(
     first: Text('Count: $count'),
-    second: Button(
+    second: FixedActionLeaf(
       label: 'Increment',
       onPressed: () {
         setState(() {

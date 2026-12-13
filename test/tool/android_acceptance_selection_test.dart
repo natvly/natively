@@ -6,11 +6,20 @@ import '../../tool/src/android_acceptance_selection.dart';
 
 void main() {
   final source = File(
-    'examples/counter/android/app/src/androidTest/kotlin/com/natively/android/'
+    'test/fixtures/native_acceptance/'
     'CounterAcceptanceTest.kt',
   ).readAsStringSync();
 
   group('fixture selection', () {
+    test('every selected entrypoint exists in the test harness', () {
+      for (final group in selectAndroidGroups(source)) {
+        final file = File(
+          'test/fixtures/native_acceptance/dart/${group.entrypoint}',
+        );
+        expect(file.existsSync(), isTrue, reason: file.path);
+      }
+    });
+
     test('AppBar methods select the demo and nothing else selects them', () {
       final groups = selectAndroidGroups(source);
       final demo = groups

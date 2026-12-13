@@ -68,7 +68,7 @@ void main() {
 
   group('fixture selection', () {
     final source = File(
-      'examples/counter/ios/RunnerTests/RunnerTests.swift',
+      'test/fixtures/native_acceptance/RunnerTests.swift',
     ).readAsStringSync();
 
     test('hosted iOS jobs cover every active selection exactly once', () {
@@ -96,6 +96,15 @@ void main() {
       }
       expect(selected, unorderedEquals(groups.map((g) => g.name)));
       expect((jobs['ios'] as YamlMap)['needs'], 'ios-fixtures');
+    });
+
+    test('every selected entrypoint exists in the test harness', () {
+      for (final group in selectIosGroups(source)) {
+        final file = File(
+          'test/fixtures/native_acceptance/dart/${group.entrypoint}',
+        );
+        expect(file.existsSync(), isTrue, reason: file.path);
+      }
     });
 
     test('AppBar acceptance tests launch the demo or their own fixtures', () {

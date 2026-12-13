@@ -6,6 +6,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 void main() {
   test(
     'symbol centers an adaptive icon and opts into glass foreground blur',
@@ -170,7 +172,7 @@ void main() {
           width: 68,
           height: 46,
 
-          child: Button(label: 'Badge', onPressed: null),
+          child: FixedActionLeaf(label: 'Badge', onPressed: null),
         );
         final fixture = _Fixture(
           const GlassContainer(
@@ -313,7 +315,7 @@ void main() {
       const child = SizedBox(
         width: 36,
         height: 24,
-        child: Button(label: 'Badge', onPressed: null),
+        child: FixedActionLeaf(label: 'Badge', onPressed: null),
       );
       final fixture = _Fixture(
         const GlassContainer(
@@ -366,7 +368,7 @@ class _Pair extends StatelessWidget {
             width: 68,
             height: 46,
 
-            child: Button(label: 'First', onPressed: onPressed),
+            child: FixedActionLeaf(label: 'First', onPressed: onPressed),
           ),
         ),
 
@@ -377,7 +379,7 @@ class _Pair extends StatelessWidget {
             width: 68,
             height: 46,
 
-            child: Button(label: 'Second', onPressed: onPressed),
+            child: FixedActionLeaf(label: 'Second', onPressed: onPressed),
           ),
         ),
       ],

@@ -9,6 +9,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/native_control.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 const _context = ConfiguredButtonMeasurementContext(
   // Font-glyph projection; unchanged on Android (ADR-0038).
   nativeButtonTypographyVersion: 1,
@@ -298,7 +300,7 @@ class _CallbackUpdatePageState extends State<_CallbackUpdatePage> {
           SizedBox(
             width: 160,
             height: 40,
-            child: Button(
+            child: FixedActionLeaf(
               key: const ValueKey('save'),
               label: label,
               onPressed: enabled ? (latestCallback ? latestSave : save) : null,
@@ -627,12 +629,12 @@ void main() {
         const SizedBox(
           width: 100,
           height: 40,
-          child: Button(label: 'Save', onPressed: null),
+          child: FixedActionLeaf(label: 'Save', onPressed: null),
         ),
       ]) {
         final fixture = _Fixture(button);
         try {
-          // Generic Button's explicit tight geometry needs no intrinsic query.
+          // Generic FixedActionLeaf's explicit tight geometry needs no intrinsic query.
           expect(
             fixture.service.requests.every((r) => r.iconMetricsVersion == 0),
             isTrue,
@@ -1194,7 +1196,7 @@ void main() {
   for (final textButton in [true, false]) {
     for (final platform in [1, 2]) {
       test(
-        'button-family update contract ${textButton ? "TextButton" : "Button"} platform $platform',
+        'button-family update contract ${textButton ? "TextButton" : "FixedActionLeaf"} platform $platform',
         () {
           final fixture = _Fixture(
             _CallbackUpdatePage(textButton: textButton),
@@ -2029,7 +2031,7 @@ void main() {
   );
 
   test(
-    'standalone Text and generic Button retain their independent physical roles',
+    'standalone Text and generic FixedActionLeaf retain their independent physical roles',
     () {
       final fixture = _Fixture(
         const Column(
@@ -2038,7 +2040,7 @@ void main() {
             SizedBox(
               width: 100,
               height: 30,
-              child: Button(label: 'Generic', onPressed: null),
+              child: FixedActionLeaf(label: 'Generic', onPressed: null),
             ),
             TextButton(
               key: ValueKey('configured'),

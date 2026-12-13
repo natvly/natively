@@ -29,6 +29,8 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
+import '../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void _noop() {}
 
 class BenchmarkStats {
@@ -400,7 +402,7 @@ BenchmarkStats _benchLocalOffsetUpdate({
           top: (i * 2.0),
           width: 30,
           height: 30,
-          child: Button(label: '$i', onPressed: _noop),
+          child: FixedActionLeaf(label: '$i', onPressed: _noop),
         ),
       );
     }
@@ -489,7 +491,7 @@ BenchmarkStats _benchLocalSizeUpdate({
           top: (i * 2.0),
           width: w,
           height: 30,
-          child: Button(label: '$i', onPressed: _noop),
+          child: FixedActionLeaf(label: '$i', onPressed: _noop),
         ),
       );
     }
@@ -575,7 +577,7 @@ BenchmarkStats _benchAlignmentUpdate({
         top: i * 3.0,
         width: 30,
         height: 20,
-        child: Button(label: '$i', onPressed: _noop),
+        child: FixedActionLeaf(label: '$i', onPressed: _noop),
       ),
     );
   }
@@ -656,7 +658,7 @@ BenchmarkStats _benchChildReorder({
           top: idx * 2.0,
           width: 30,
           height: 30,
-          child: Button(label: '$idx', onPressed: _noop),
+          child: FixedActionLeaf(label: '$idx', onPressed: _noop),
         ),
       );
     }

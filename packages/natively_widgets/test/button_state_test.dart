@@ -6,6 +6,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 class _RetainedButton extends StatefulWidget {
   const _RetainedButton({
     super.key,
@@ -24,7 +26,7 @@ class _RetainedButtonState extends State<_RetainedButton> {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 56,
-    child: Button(
+    child: FixedActionLeaf(
       key: const ValueKey('button'),
       label: widget.label,
       onPressed: widget.callback,
@@ -66,7 +68,7 @@ class _ButtonUpdateDemoState extends State<_ButtonUpdateDemo> {
     children: [
       SizedBox(
         height: 56,
-        child: Button(
+        child: FixedActionLeaf(
           key: const ValueKey('retained-button'),
           label: label,
           onPressed: enabled
@@ -76,7 +78,7 @@ class _ButtonUpdateDemoState extends State<_ButtonUpdateDemo> {
       ),
       SizedBox(
         height: 56,
-        child: Button(
+        child: FixedActionLeaf(
           key: const ValueKey('sibling'),
           label: 'Sibling: $siblingRevision',
           onPressed: null,
@@ -88,7 +90,7 @@ class _ButtonUpdateDemoState extends State<_ButtonUpdateDemo> {
 
 void main() {
   test(
-    'setState label toggles and sibling rebuilds retain Button identity',
+    'setState label toggles and sibling rebuilds retain FixedActionLeaf identity',
     () {
       final owner = LayoutOwner();
       final transport = _Transport();
@@ -220,7 +222,7 @@ void main() {
       visit(root);
       final state = elements.whereType<StatefulElement>().single.state;
       final buttonElement = elements.singleWhere(
-        (element) => element.widget is Button,
+        (element) => element.widget is FixedActionLeaf,
       );
       final id = engine.committedSnapshot.nodes.values
           .singleWhere((node) => node.viewType.value == 'UIButton')
@@ -314,19 +316,21 @@ void main() {
         same(state),
       );
       expect(
-        afterElements.singleWhere((element) => element.widget is Button),
+        afterElements.singleWhere(
+          (element) => element.widget is FixedActionLeaf,
+        ),
         same(buttonElement),
       );
     },
   );
 
-  test('Button still requires finite tight constraints', () {
+  test('FixedActionLeaf still requires finite tight constraints', () {
     for (final constraints in [
       const BoxConstraints(),
       const BoxConstraints(maxWidth: 240, maxHeight: 56),
     ]) {
       final root = const NativeControlRoot(
-        child: Button(label: 'Save', onPressed: null),
+        child: FixedActionLeaf(label: 'Save', onPressed: null),
       ).createElement()..mount(null, null);
       addTearDown(() {
         root.deactivate();

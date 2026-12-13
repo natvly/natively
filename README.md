@@ -16,7 +16,6 @@ create your first project with the installed CLI.
 ```sh
 natively create hello
 cd hello
-natively pub get
 natively run
 ```
 

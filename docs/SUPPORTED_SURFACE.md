@@ -300,7 +300,7 @@ distinguish geometry verification from owner visual/swipe acceptance.
 | Text / Text.rich | experimental | Retained passive NativeParagraph allocation/UILabel paint child (ADR-0050), native configured measurement with the same label configuration and NSAttributedString; inherited defaults, per-font scaling, wrapping, all four overflow modes and maxLines ([current full audit](tasks/native_text_line_limits_2026-11-08/TEXT_API_AUDIT.md)) | Passive TextView/StaticLayout and SpannableStringBuilder; same resolved public paragraph subset and retained identity; native glyph metrics intentionally differ from Flutter |
 | InlineSpan / TextSpan | experimental | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing | Platform-neutral span hierarchy with recursive flattening, style inheritance, run coalescing, and UTF-16 range indexing |
 | WidgetSpan | unsupported | Not admitted; no approved UIKit-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership | Not admitted; no approved Android-native mapping has been established for arbitrary inline Natively widgets without cross-layer layout/subview lifecycle ownership |
-| Button | experimental | UIButton; Natively-specific required String `label` / required nullable `onPressed`; null disables, retained native identity and accessibility; finite tight constraints ([acceptance](tasks/stage_2_button_label_disabled_preimplementation.md)) | Framework Button; same label/callback contract, native enabled state/listener removal and retained identity; finite tight constraints |
+| Button | unsupported | Removed from both public libraries. Use FilledButton or TextButton with a Text child. | Same. See [ADR-0037](adr/0037-button-content-projection-and-native-fitting.md). |
 | TextButton | experimental | Default system UIButton with shared native value setters; plain single-line Text terminal through admitted component wrappers, H1–H3 styling/interactions and native focus; native preferred fit plus Dart outer constraints, one accessible retained control ([current completion](tasks/stage_2_text_button_implementation.md#current-continuation-coordinated-production-ready-textbutton), [complete API inventory](API_FIDELITY.md#approved-expansion-verification-boundary)) | Locally themed installed MDC MaterialButton text style; same approved public subset and identity; native MeasureSpec fit plus Dart constraints; native appearance/feedback |
 | FilledButton, FilledButton.tonal, OutlinedButton, ElevatedButton and icon constructors | experimental | Ordinary native controls with one projected title and optional image. Uses stock UIKit filled, tinted, and bordered configurations (bordered for both outlined and elevated). Component themes and the ordinary IOSButtonStyle override apply. | Pinned MDC Expressive profiles with native touch targets, shape, ripple and state-managed elevation. Component themes and semantic color roles apply. All variants need a current host. [API inventory](API_FIDELITY.md#experimental-filled-outlined-and-elevated-label-buttons) |
 | SelectableText / SelectableText.rich | experimental | UITextView (`isEditable = false`, `isSelectable = true`, `isScrollEnabled = false`, zero insets); native selection handles, loupe, contextual action menu, and accessibility; preserved across compatible rebuilds; mixed styles via `NSAttributedString` (ADR-0020, Phase 12) | TextView (`setTextIsSelectable(true)`, zero padding, disabled font padding); native selection handles, floating action mode, copy/select all, and accessibility; preserved across compatible rebuilds; mixed styles via `Spannable` (ADR-0020, Phase 12) |
@@ -371,7 +371,7 @@ A stub is not experimental. It is unsupported.
 
 ## Phase 4 scope and admission record
 
-Text and Button are capability class A (native controls), owned by `natively_widgets` with UIKit application owned by `native/ios`. No native measurement or structural UIKit layout is used. Their experimental constructors intentionally omit unsupported parameters; unsupported intrinsic/loose sizing throws. Button is Natively-specific. No Flutter Text typography, sizing, or full source-compatibility claim is made. The pinned compatibility baseline remains Flutter 3.47.2 / Dart 3.13.2.
+The original Phase 4 fixture used a fixed-size native action. The Natively-specific `Button` widget has since been removed. Current label buttons use native fitting under ADR-0037.
 
 `NativeControlRoot` / `NativeControlRootElement` are experimental bootstrap adapters, not a general public container catalogue. Only actual native controls receive native IDs. Existing SizedBox, Padding, Align and Center remain virtual. The internal native-control abstraction is not exported as a widget extension API. The explicit two-slot `Phase4VerticalFixture` and real Counter are available only through `package:natively_widgets/testing.dart`, never the normal catalogue.
 
@@ -1189,7 +1189,7 @@ properties keep their existing contracts; no global catalogue is introduced.
 
 The [green Chat checkpoint](tasks/framework_theming_2026-11-19/CHAT_GREEN.md)
 records actual API24 and iOS26.4 light/dark button/tab observations. It does not
-complete the broader theme consumer matrix: editor/search, generic Button,
+complete the broader theme consumer matrix: editor/search, label buttons,
 sheet-surface mapping and full changed-code reload acceptance remain pending.
 Explicit component colors still win. UIKit owns glass/prominent contrast and
 native menu surfaces; Android uses native Material state lists and tonal tab
@@ -1361,7 +1361,7 @@ Synthetic contrast does not create a palette. No implicit Material typography.
 classifies every default/icon constructor entry, inherited public member and all
 29 styleFrom arguments. Rich text, native icon/label, stateful terminal projection,
 arbitrary child hosting and the remaining button-family APIs require later scoped
-admission. Existing generic Button is retained. AppBar stays separately BLOCKED;
+admission. AppBar stays separately BLOCKED;
 ADR-0036 remains Proposed/BLOCKED. This completes neither Stage 2 nor Phase 15.
 
 The historical AppBar stop above is superseded by the owner-approved Stage 3
@@ -1729,7 +1729,7 @@ experimental; this does not complete Phase 15.
 
 ### Experimental AppBar leading — ADR-0041, 23 October 2026
 
-`AppBar.leading` admits one existing Button, TextButton or IconButton through the same component
+`AppBar.leading` admits one TextButton or IconButton through the same component
 wrappers and shared two-mode hosting as actions. It has a separate retained slot; `actionGroups` partitions
 trailing actions only. Existing `IOSBarItemStyle` gates and colour restrictions
 apply; leading is a singleton. Moving a key between slots does not retain identity.
@@ -1852,7 +1852,7 @@ preparation are not admitted by this change. See the
 
 ### Experimental: configured buttons in AppBar.leading and actions
 
-Both slots admit the existing Button, TextButton, TextButton.icon, IconButton,
+Both slots admit TextButton, TextButton.icon, IconButton,
 IconButton.filled, IconButton.filledTonal and IconButton.outlined constructors.
 Their admitted styles, rich text/image-plus-label compositions, component wrappers,
 callbacks, enabled state and native focus/interaction paths are reused. This is a
@@ -1984,13 +1984,13 @@ experimental supported configuration and seven-constructor hosting inventory.
 Owner-approved compatibility change: an IconButton is no longer assignable to a
 TextButton variable. Constructor signatures and usable public members remain;
 IconButton.child is its actual selected icon, with no synthetic Text label.
-Generic Button and both public widgets share the existing internal configured
+Both public widgets share the existing internal configured
 element, native configuration/fitting and event paths. No ABI, native rendering,
 layout ownership, navigation or scrolling change.
 
 Separately, explicit AppBar action groups apply the accepted singleton rule to
-every effective isolated semantic bar style, including prominent TextButton,
-TextButton.icon and Button. Validation is platform-independent; Android's emitted
+every effective isolated semantic bar style, including prominent TextButton
+and TextButton.icon. Validation is platform-independent; Android's emitted
 menu configuration is unchanged. A configured IOSButtonStyle prominent-glass
 appearance alone does not impose this semantic bar-item grouping restriction.
 See [focused validation and retained limits](tasks/stage_3_appbar_evidence/button_hosting_2026-10-25/public-button-separation.md).
@@ -2042,8 +2042,8 @@ and documented scaling; clearing resolves current defaults on retained controls.
 Standalone Icon and iOS are unchanged. Independent native metrics/fitting and a
 fresh generated Android standalone/leading/action flow pass on API 37; this is
 bounded icon-metric acceptance, not complete accessibility/animation coverage.
-Final platform appearance/accessibility coverage,
-older Android versions and the public generic `Button` decision remain open. See the
+Final platform appearance/accessibility coverage and
+older Android versions remain open. See the
 [migration report](tasks/stage_3_appbar_evidence/expressive_foundation_2026-10-26/README.md)
 for exact tests and limits. Phase 15 remains open.
 
@@ -2427,7 +2427,7 @@ UIKit transient animation observation is qualified there.
 
 Owner-approved D1–D4 is implemented as a **bounded experimental API with incomplete
 runtime acceptance**, not complete Phase15 admission. Ordinary IconButton (all
-variants), TextButton/TextButton.icon and Button have no nativeMenu input, including
+variants), TextButton and TextButton.icon have no nativeMenu input, including
 internal Dart button configuration. Null onPressed retains disabled behavior.
 MenuAnchor owns MenuItemButton/CheckboxMenuButton and bounded recursive
 SubmenuButton declarations and association. Owner-approved E1–E4 extends eligible

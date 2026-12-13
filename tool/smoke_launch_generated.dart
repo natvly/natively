@@ -112,7 +112,7 @@ Future<void> main(List<String> args) async {
     sink.writeln(line);
     if (!launched &&
         (line.contains('A Dart VM Service on') ||
-            line.contains('Flutter run key commands.'))) {
+            line.contains('Natively run key commands.'))) {
       launched = true;
       if (!launchSignal.isCompleted) launchSignal.complete();
     }

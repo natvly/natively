@@ -9,6 +9,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 class _Probe extends StatelessWidget {
   const _Probe(this.name, this.observed, {this.width, this.height});
 
@@ -41,7 +43,7 @@ class _BodyState extends State<_RetainedBody> {
   @override
   Widget build(BuildContext context) {
     _RetainedBody.latest = this;
-    return const Button(label: 'Body', onPressed: _noop);
+    return const FixedActionLeaf(label: 'Body', onPressed: _noop);
   }
 }
 
@@ -646,7 +648,7 @@ class _IdentityFixture extends StatelessWidget {
             ? const SizedBox(
                 width: 56,
                 height: 48,
-                child: Button(
+                child: FixedActionLeaf(
                   key: ValueKey('action'),
                   label: 'Action',
                   onPressed: _noop,

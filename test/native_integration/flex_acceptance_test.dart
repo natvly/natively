@@ -6,7 +6,7 @@
 //   - Proportional flex allocation
 //   - Pure Dart-computed native child frames
 //   - Retained native control identity across State updates
-//   - Button event round-trip
+//   - FixedActionLeaf event round-trip
 //   - Complete virtualization of layout-only nodes (0 NativeNodes for Flex/Row/Column/Expanded/Flexible)
 
 import 'package:natively_engine/natively_engine.dart';
@@ -16,10 +16,12 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void main() {
   group('Phase 7 Flex Acceptance', () {
     test(
-      'Flex acceptance tree with Column, Row, Expanded, Flexible, Text, and Button',
+      'Flex acceptance tree with Column, Row, Expanded, Flexible, Text, and FixedActionLeaf',
       () {
         final consumer = _RecordingConsumer();
         final fakeMeasurement = FakeIntrinsicMeasurementService();
@@ -99,7 +101,7 @@ void main() {
         engine.flush();
 
         // Verify layout virtualization:
-        // 1 root (UIView) + 3 Text (NativeParagraph) + 1 Button (UIButton) = 5 native nodes
+        // 1 root (UIView) + 3 Text (NativeParagraph) + 1 FixedActionLeaf (UIButton) = 5 native nodes
         // Column, Row, Expanded, Flexible, SizedBox MUST NOT produce NativeNodes
         expect(engine.committedSnapshot.nodeCount, 5);
         final viewTypes =
@@ -236,7 +238,7 @@ class _FlexAcceptanceWidgetState extends State<_FlexAcceptanceWidget> {
         SizedBox(
           width: 100,
           height: 44,
-          child: Button(
+          child: FixedActionLeaf(
             label: 'Action',
             onPressed: () => setState(() => count++),
           ),

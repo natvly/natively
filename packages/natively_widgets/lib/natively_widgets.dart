@@ -34,7 +34,6 @@ export 'src/aspect_ratio.dart';
 export 'src/autofill.dart';
 export 'src/borders.dart';
 export 'src/box_shadow.dart';
-export 'src/button.dart';
 export 'src/button_style.dart';
 export 'src/center.dart';
 export 'src/circular_progress_indicator.dart';

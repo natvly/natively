@@ -97,6 +97,7 @@ import 'package:natively/natively.dart';
 void main() {
   print(const AlertDialog<bool>(title: Text('Hosted')).runtimeType);
   print(showDialog<bool>.runtimeType);
+  print([AspectRatio, FractionallySizedBox, Wrap, ListTile, Section, FilledButton]);
 }
 """);
     await run(['pub', 'get']);
@@ -200,6 +201,37 @@ void main() {
               !result.stderr.toString().contains('installed host requires'))) {
         throw StateError('$args\n${result.stdout}\n${result.stderr}');
       }
+      if (args.first == 'create') {
+        final output = result.stdout.toString();
+        final app = args[1];
+        if (!output.contains('Got dependencies in `$app`.') ||
+            !output.contains('$app/lib/main.dart') ||
+            !output.contains(r'$ natively run') ||
+            output.contains('Building package executable') ||
+            output.contains('natively pub get')) {
+          throw StateError('Unexpected create output: $output');
+        }
+      }
+    }
+
+    final failed = await Process.run(
+      '$sdk/bin/natively',
+      ['create', 'retry_app'],
+      workingDirectory: temp.path,
+      environment: {
+        ...environment,
+        'NATIVELY_DART': dart,
+        'PUB_HOSTED_URL': 'invalid',
+      },
+    );
+    if (failed.exitCode == 0 ||
+        failed.stdout.toString().contains('All done!') ||
+        !failed.stderr.toString().contains('PUB_HOSTED_URL') ||
+        !failed.stderr.toString().contains('natively pub get') ||
+        !File('${temp.path}/retry_app/pubspec.yaml').existsSync()) {
+      throw StateError(
+        'Unexpected Pub failure handling: ${failed.stdout}\n${failed.stderr}',
+      );
     }
 
     for (final app in ['first_app', 'second_app']) {
@@ -208,7 +240,28 @@ void main() {
       if (Directory('$path/natively_sdk').existsSync()) {
         throw StateError('Unexpected snapshot');
       }
-      await cli(path, ['pub', 'get']);
+      for (final file in ['pubspec.lock', '.dart_tool/package_config.json']) {
+        if (!File('$path/$file').existsSync()) {
+          throw StateError('create did not resolve $app dependencies: $file');
+        }
+      }
+      final manifest =
+          loadYaml(File('$path/pubspec.yaml').readAsStringSync()) as YamlMap;
+      final dependencies = manifest['dependencies'] as YamlMap;
+      if (dependencies.length != 1 || !dependencies.containsKey('natively')) {
+        throw StateError('Unexpected starter dependencies: $dependencies');
+      }
+      final analysis = await Process.run(
+        dart,
+        ['analyze', '--fatal-infos', 'lib'],
+        workingDirectory: path,
+        environment: environment,
+      );
+      if (analysis.exitCode != 0) {
+        throw StateError(
+          'Starter analysis failed: ${analysis.stdout}\n${analysis.stderr}',
+        );
+      }
       final link = Link('$path/.dart_tool/natively');
       if (link.resolveSymbolicLinksSync() !=
           Directory(sdk).resolveSymbolicLinksSync()) {
@@ -223,6 +276,21 @@ void main() {
         throw StateError('Wrong JNI binding');
       }
       if (app == 'first_app' && args.contains('--build')) {
+        // Bootstrap the managed tool using normal Pub before switching the
+        // application to the isolated registry of candidate packages.
+        final runtime = await Process.run('$sdk/bin/natively', [
+          'runtime',
+          'verify',
+        ]);
+        if (runtime.exitCode != 0) {
+          final repair = await Process.run('$sdk/bin/natively', [
+            'runtime',
+            'repair',
+          ]);
+          if (repair.exitCode != 0) {
+            throw StateError('${repair.stdout}\n${repair.stderr}');
+          }
+        }
         await cli(path, [
           'build',
           'ios',

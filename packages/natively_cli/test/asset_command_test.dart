@@ -87,6 +87,12 @@ natively:
           ).readAsStringSync(),
           'first',
         );
+        expect(output, isEmpty);
+        await command.execute(
+          workingDirectory: project.path,
+          extraArgs: const ['--verbose'],
+          onProgress: output.add,
+        );
         expect(output, contains('✓ Synced 1 Natively asset.'));
       },
       skip: Platform.isWindows

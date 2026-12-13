@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18.1)
 project("natively_android")
 
-get_filename_component(NATIVELY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../../.." ABSOLUTE)
+get_filename_component(NATIVELY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../.dart_tool/natively" ABSOLUTE)
 
 find_library(log-lib log)
 
@@ -20,4 +20,11 @@ target_include_directories(
 target_link_libraries(
     natively_android
     ${log-lib}
+)
+
+target_compile_definitions(natively_android PRIVATE
+  Java_com_natively_counter_MainActivity_nativeIngressBeginHost=Java_com_example_counter_MainActivity_nativeIngressBeginHost
+  Java_com_natively_counter_MainActivity_nativeIngressEndHost=Java_com_example_counter_MainActivity_nativeIngressEndHost
+  Java_com_natively_counter_MainActivity_nativeIngressCapture=Java_com_example_counter_MainActivity_nativeIngressCapture
+  Java_com_natively_counter_MainActivity_nativeIngressRejectMalformedInitial=Java_com_example_counter_MainActivity_nativeIngressRejectMalformedInitial
 )

@@ -5,6 +5,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 // Internal architecture gate, before Scaffold public parameter admission.
 // The fixture uses the approved layout/Element adapters, not a second owner.
 class _Measured extends MultiChildLayoutWidget {
@@ -164,7 +166,7 @@ class _ConsumerState extends State<_Consumer> {
     return SizedBox(
       width: 400,
       height: 40,
-      child: Button(label: widget.aspect, onPressed: _noop),
+      child: FixedActionLeaf(label: widget.aspect, onPressed: _noop),
     );
   }
 }
@@ -474,7 +476,7 @@ void main() {
             bottom: 16,
             width: 56,
             height: 56,
-            child: Button(
+            child: FixedActionLeaf(
               key: ValueKey('action'),
               label: 'Action',
               onPressed: _noop,
@@ -545,7 +547,7 @@ void main() {
             itemExtent: 40,
             itemBuilder: (context, index) => SizedBox(
               height: 40,
-              child: Button(label: 'Item $index', onPressed: _noop),
+              child: FixedActionLeaf(label: 'Item $index', onPressed: _noop),
             ),
           ),
         ),

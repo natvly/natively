@@ -70,6 +70,36 @@ void main() {
       }''');
     }
 
+    test('config only forwards an explicit signing reset', () async {
+      final source = Directory('${tempDir.path}/source');
+      final fixture = createRuntimeFixture(
+        source,
+        flutterScript:
+            '''#!/bin/sh
+if [ "\$1" = config ]; then
+  echo "\$@" >> "${tempDir.path}/calls"
+  exit 17
+fi
+exit 0
+''',
+      );
+      await cache.ensureRuntime(fixture, localSourceOverride: source.path);
+      final runner = createDefaultCommandRunner(
+        cache: cache,
+        manifest: fixture,
+      );
+      final calls = File('${tempDir.path}/calls');
+      const reset = '--clear-ios-signing-settings';
+
+      expect(await runner.run(['config', '--help']), 0);
+      expect(await runner.run(['config']), 64);
+      expect(await runner.run(['config', reset, '--extra']), 64);
+      expect(calls.existsSync(), isFalse);
+
+      expect(await runner.run(['config', reset]), 17);
+      expect(calls.readAsLinesSync(), ['config $reset']);
+    }, skip: Platform.isWindows);
+
     test('info displays active runtime details', () async {
       createIncompleteRuntime(manifest);
       final cmd = RuntimeCommand(cache: cache, manifest: manifest);

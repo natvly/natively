@@ -8,6 +8,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void _noop() {}
 
 void main() {
@@ -24,7 +26,7 @@ void main() {
               SizedBox(
                 width: 60,
                 height: 30,
-                child: Button(label: 'B', onPressed: _noop),
+                child: FixedActionLeaf(label: 'B', onPressed: _noop),
               ),
             ],
           ),
@@ -57,7 +59,7 @@ void main() {
                 SizedBox(
                   width: 60,
                   height: 30,
-                  child: Button(label: 'B', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'B', onPressed: _noop),
                 ),
               ],
             ),
@@ -203,7 +205,7 @@ void main() {
               SizedBox(
                 width: 60,
                 height: 30,
-                child: Button(label: 'B', onPressed: _noop),
+                child: FixedActionLeaf(label: 'B', onPressed: _noop),
               ),
             ],
           ),
@@ -234,7 +236,7 @@ void main() {
                 SizedBox(
                   width: 60,
                   height: 30,
-                  child: Button(label: 'B', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'B', onPressed: _noop),
                 ),
               ],
             ),

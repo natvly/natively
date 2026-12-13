@@ -23,6 +23,7 @@ workspace:
 dev_dependencies:
   analyzer: ^14.3.0
   lints: ^6.1.0
+  natively:
   natively_engine:
   natively_foundation:
   natively_framework:

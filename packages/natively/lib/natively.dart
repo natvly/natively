@@ -108,7 +108,6 @@ export 'package:natively_widgets/natively_widgets.dart'
         BoxFit,
         BoxShadow,
         BoxShape,
-        Button,
         AppBar,
         AppBarTheme,
         AppBarThemeData,

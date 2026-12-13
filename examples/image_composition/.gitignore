@@ -1,6 +1,0 @@
-.dart_tool/
-build/
-.flutter-plugins-dependencies
-android/app/src/main/assets/natively_assets/
-ios/Runner/NativelyAssets/*
-!ios/Runner/NativelyAssets/.gitkeep

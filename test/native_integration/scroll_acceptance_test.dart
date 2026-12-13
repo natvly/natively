@@ -2,7 +2,7 @@
 //
 // Conforms to Phase 11 specification, docs/LAYOUT.md, and docs/NODE_MODEL.md.
 // Proves:
-//   - Primary Phase 11 Goal: SingleChildScrollView with Column, Text, Button, and SizedBox
+//   - Primary Phase 11 Goal: SingleChildScrollView with Column, Text, FixedActionLeaf, and SizedBox
 //   - Pure Dart-computed native child frames and content extent
 //   - Native UIScrollView representation with correct content properties
 //   - Retained native control identity across State updates
@@ -17,10 +17,12 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void main() {
   group('Phase 11 Scroll Acceptance', () {
     test(
-      'Primary Phase Goal: SingleChildScrollView with Column, Text, and Button',
+      'Primary Phase Goal: SingleChildScrollView with Column, Text, and FixedActionLeaf',
       () {
         final consumer = _RecordingConsumer();
         final controller = ScrollController();
@@ -72,7 +74,7 @@ void main() {
         expect(scrollNode.frame.width, 390.0);
         expect(scrollNode.frame.height, 844.0);
 
-        // Content height: Top (20) + 1000 + Button (48) + 1000 + Bottom (20) = 2088
+        // Content height: Top (20) + 1000 + FixedActionLeaf (48) + 1000 + Bottom (20) = 2088
         final contentH =
             scrollNode.properties['contentHeight'] as NativeDoubleValue;
         expect(contentH.value, 2088.0);
@@ -82,7 +84,7 @@ void main() {
         );
         final buttonId = buttonNode.id;
 
-        // Button positioned at y: 20 + 1000 = 1020
+        // FixedActionLeaf positioned at y: 20 + 1000 = 1020
         expect(buttonNode.frame.top, 1020.0);
 
         // 2. Programmatic jumpTo
@@ -110,7 +112,7 @@ void main() {
         // Zero layout invalidations caused by physical scrolling
         expect(root.layoutNode.needsLayout, isFalse);
 
-        // 4. State update: Button tap increments counter
+        // 4. State update: FixedActionLeaf tap increments counter
         root.dispatchEvent(
           NativeEventDescriptor(nodeId: buttonId, eventType: 'onPressed'),
           null,
@@ -119,7 +121,7 @@ void main() {
         engine.layoutOwner!.flushLayout();
         engine.flush();
 
-        // Identity preservation: Button and ScrollView retain same NativeNodeId
+        // Identity preservation: FixedActionLeaf and ScrollView retain same NativeNodeId
         final updatedButtonNode = engine.committedSnapshot.nodes[buttonId];
         expect(updatedButtonNode, isNotNull);
         expect(
@@ -166,7 +168,10 @@ class _ScrollAcceptanceWidgetState extends State<_ScrollAcceptanceWidget> {
             width: 200,
             height: 48,
 
-            child: Button(label: 'Increment ($_count)', onPressed: increment),
+            child: FixedActionLeaf(
+              label: 'Increment ($_count)',
+              onPressed: increment,
+            ),
           ),
 
           const SizedBox(height: 1000),

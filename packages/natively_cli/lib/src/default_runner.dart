@@ -3,6 +3,7 @@ import 'command_runner.dart';
 import 'commands/analyze.dart';
 import 'commands/build.dart';
 import 'commands/clean.dart';
+import 'commands/config.dart';
 import 'commands/create.dart';
 import 'commands/devices.dart';
 import 'commands/doctor.dart';
@@ -22,6 +23,7 @@ NativelyCommandRunner createDefaultCommandRunner({
 }) {
   final runner = NativelyCommandRunner();
   runner.addCommand(const CreateCommand());
+  runner.addCommand(ConfigCommand(cache: cache, manifest: manifest));
   runner.addCommand(const UpgradeCommand());
   runner.addCommand(RunCommand(cache: cache, manifest: manifest));
   runner.addCommand(BuildCommand(cache: cache, manifest: manifest));

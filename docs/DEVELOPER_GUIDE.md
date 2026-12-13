@@ -8,7 +8,7 @@ feature's status and platform limits.
 ## Start an application
 
 Use the [CLI workflow](CLI.md) to create a project with the matching native hosts
-and resolve its framework packages with `natively pub get`.
+and automatic package resolution. After cloning, run `natively pub get`.
 This complete `lib/main.dart` uses the public application import:
 
 ```dart
@@ -92,13 +92,13 @@ still report an error.
 | Create, run, build, assets and tooling | [CLI](CLI.md), [toolchain](TOOLCHAIN.md) | [CLI tests](../packages/natively_cli/test/) |
 | State, keys and inherited dependencies | [Reconciliation](RECONCILIATION.md) | [Framework tests](../packages/natively_framework/test/) |
 | Constraints, flex, stack and geometry | [Layout](LAYOUT.md), [API classifications](API_FIDELITY.md) | [Layout tests](../packages/natively_layout/test/), [conformance](../tool/conformance/README.md) |
-| Scrolling, primary content and keyboard behavior | [Supported scrolling contracts](SUPPORTED_SURFACE.md#layout) | [Scroll parity app](../examples/scroll_parity/), [widget tests](../packages/natively_widgets/test/) |
-| Text editing, focus, selection and IME | [Text input](TEXT_INPUT.md) | [Chat app](../examples/chat/), [widget tests](../packages/natively_widgets/test/) |
-| Navigation bars and retained tab content | [NavigationBar guide](NAVIGATION_BAR.md) | [Counter examples](../examples/counter/lib/) |
-| Native modal sheets and typed results | [Sheet guide](NATIVE_SHEETS.md) | [Sheet example](../examples/counter/lib/native_sheet_options_main.dart) |
-| Native menus and availability | [Menu guide](NATIVE_MENUS.md) | [Counter examples](../examples/counter/lib/) |
+| Scrolling, primary content and keyboard behavior | [Supported scrolling contracts](SUPPORTED_SURFACE.md#layout) | [widget tests](../packages/natively_widgets/test/) |
+| Text editing, focus, selection and IME | [Text input](TEXT_INPUT.md) | [Chat fixture](../test/fixtures/chat/), [widget tests](../packages/natively_widgets/test/) |
+| Navigation bars and retained tab content | [NavigationBar guide](NAVIGATION_BAR.md) | [Native acceptance fixtures](../test/fixtures/native_acceptance/dart/) |
+| Native modal sheets and typed results | [Sheet guide](NATIVE_SHEETS.md) | [Sheet fixture](../test/fixtures/native_acceptance/dart/navigation_sheet_main.dart) |
+| Native menus and availability | [Menu guide](NATIVE_MENUS.md) | [Native acceptance fixtures](../test/fixtures/native_acceptance/dart/) |
 | Native progress controls | [Circular progress guide](CIRCULAR_PROGRESS.md) | [Widget tests](../packages/natively_widgets/test/) |
-| Images and composition | [Supported image contracts](SUPPORTED_SURFACE.md) | [Image composition app](../examples/image_composition/) |
+| Images and composition | [Supported image contracts](SUPPORTED_SURFACE.md) | [Image tests](../packages/natively_widgets/test/) |
 | Handled errors, reload and restart | [Runtime lifecycle](RUNTIME_LIFECYCLE.md#framework-error-reporting) | [Managed build-error tests](../packages/natively/test/build_error_runtime_test.dart) |
 | Third-party Dart packages and extensions | [Package ecosystem](PACKAGE_ECOSYSTEM.md) | [Module boundaries](MODULE_BOUNDARIES.md) |
 

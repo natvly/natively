@@ -40,42 +40,35 @@ void main() {
       const command = CleanCommand();
       final outLines = <String>[];
 
-      // Execute with current directory set to projectDir
-      final prevDir = Directory.current;
-      try {
-        Directory.current = projectDir;
-        final code = await command.run([], onOut: outLines.add);
-        expect(code, equals(0));
+      final code = await IOOverrides.runZoned(
+        () => command.run([], onOut: outLines.add),
+        getCurrentDirectory: () => projectDir,
+      );
+      expect(code, equals(0));
 
-        // Artifact directories must be deleted
-        expect(Directory('${projectDir.path}/build').existsSync(), isFalse);
-        expect(
-          Directory('${projectDir.path}/.dart_tool').existsSync(),
-          isFalse,
-        );
-        expect(Directory('${projectDir.path}/ios/Pods').existsSync(), isFalse);
-        expect(
-          Directory('${projectDir.path}/android/.gradle').existsSync(),
-          isFalse,
-        );
+      // Artifact directories must be deleted
+      expect(Directory('${projectDir.path}/build').existsSync(), isFalse);
+      expect(Directory('${projectDir.path}/.dart_tool').existsSync(), isFalse);
+      expect(Directory('${projectDir.path}/ios/Pods').existsSync(), isFalse);
+      expect(
+        Directory('${projectDir.path}/android/.gradle').existsSync(),
+        isFalse,
+      );
 
-        // Runtime cache MUST be completely preserved
-        expect(
-          Directory('${runtimeCacheDir.path}/some_runtime_id').existsSync(),
-          isTrue,
-        );
+      // Runtime cache MUST be completely preserved
+      expect(
+        Directory('${runtimeCacheDir.path}/some_runtime_id').existsSync(),
+        isTrue,
+      );
 
-        final text = outLines.join('\n');
-        expect(text, contains('Cleaned 4 artifact directories successfully.'));
-        expect(
-          text,
-          contains(
-            'The managed Natively runtime cache (~/.natively/runtimes) was preserved.',
-          ),
-        );
-      } finally {
-        Directory.current = prevDir;
-      }
+      final text = outLines.join('\n');
+      expect(text, contains('Cleaned 4 artifact directories successfully.'));
+      expect(
+        text,
+        contains(
+          'The managed Natively runtime cache (~/.natively/runtimes) was preserved.',
+        ),
+      );
     });
 
     test('reports error when executed outside a Natively project', () async {
@@ -83,16 +76,13 @@ void main() {
       const command = CleanCommand();
       final errLines = <String>[];
 
-      final prevDir = Directory.current;
-      try {
-        Directory.current = emptyDir;
-        final code = await command.run([], onErr: errLines.add);
-        expect(code, equals(1));
-        expect(errLines.join('\n'), contains('No pubspec.yaml found'));
-      } finally {
-        Directory.current = prevDir;
-        emptyDir.deleteSync(recursive: true);
-      }
+      addTearDown(() => emptyDir.deleteSync(recursive: true));
+      final code = await IOOverrides.runZoned(
+        () => command.run([], onErr: errLines.add),
+        getCurrentDirectory: () => emptyDir,
+      );
+      expect(code, equals(1));
+      expect(errLines.join('\n'), contains('No pubspec.yaml found'));
     });
   });
 }

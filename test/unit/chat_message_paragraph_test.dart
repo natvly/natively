@@ -5,10 +5,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/chat_message.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/message_paragraph.dart';
+import '../fixtures/chat/features/chat/domain/chat_message.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/message_paragraph.dart';
 
 const _context = ConfiguredButtonMeasurementContext(
   platform: 1,

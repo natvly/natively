@@ -8,9 +8,7 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
-// Exercise the runnable fixture itself, rather than a test-only reconstruction.
-// ignore: avoid_relative_lib_imports
-import '../../../examples/counter/lib/app_bar_composition_main.dart';
+import 'support/app_bar_composition_fixture.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
@@ -47,7 +45,7 @@ class _Fixture {
   _Fixture({
     int platform = 2,
     MediaQueryData media = const MediaQueryData(size: Size(400, 800)),
-    Widget child = const AppBarCompositionExample(),
+    Widget child = const AppBarCompositionFixture(),
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
     root =
@@ -293,7 +291,7 @@ void main() {
   );
 
   test(
-    'actual example count 9/10/100/removal/return retains State, image, root and action',
+    'composed action count 9/10/100/removal/return retains State, image, root and action',
     () {
       final f = _Fixture();
       expect(f.hosts, hasLength(3));

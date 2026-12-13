@@ -37,10 +37,13 @@ package only when its contents match the candidate.
 
 Download and inspect the release's install.dart. Run `dart install.dart`
 and add `$HOME/.natively/sdk/current/bin` to PATH. Check `natively --version`,
-`natively doctor`, `natively create hello`, then run `natively pub get`,
+`natively doctor`, then `natively create hello`. Creation resolves packages
+and links the shared SDK. Use `--no-pub` to defer both until you run
+`natively pub get`. Verify the generated app with
 `natively build apk --debug` and `natively build ios --simulator --debug`
 in hello. Subsequent `natively upgrade` updates the shared SDK. Existing
-projects retain their package pins. Align the app's natively and
-natively_widgets versions with the installed release and run
+projects retain their package pins. The starter depends directly on
+`natively`, which brings in `natively_widgets` transitively. Align
+the app's `natively` version with the installed release and run
 `natively pub get` before building. Older vendored projects still use
 their own hosts and require a separate migration.

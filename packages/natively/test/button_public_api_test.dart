@@ -42,17 +42,7 @@ void main() {
     expect((button.ios! as IOSButtonStyle).controlSize, IOSControlSize.large);
   });
 
-  test('canonical Button fields accept a required nullable callback', () {
-    const disabled = Button(label: 'Save', onPressed: null);
-    void save() {}
-    final enabled = Button(label: 'Save', onPressed: save);
-
-    expect(disabled.label, 'Save');
-    expect(disabled.onPressed, isNull);
-    expect(enabled.onPressed, same(save));
-  });
-
-  test('canonical Button admits only the approved constructor', () async {
+  test('public entry points omit the generic Button', () async {
     var directory = Directory.current;
     File packageConfig;
     while (true) {
@@ -70,24 +60,20 @@ void main() {
     addTearDown(() => temporary.deleteSync(recursive: true));
     final fixtures = <String, String>{
       'positive':
-          "const a = Button(label: 'Save', onPressed: null);\n"
-          "final b = Button(label: 'Save', onPressed: () {});\n"
+          "const a = FilledButton(onPressed: null, child: Text('Save'));\n"
           "const IOSIconButtonConfiguration legacy = IOSIconButtonStyle(appearance: IOSIconButtonAppearance.glass);",
       'old-icon-control-size':
           'final a = IconButton(onPressed: null, icon: const Icon(null), iosControlSize: IOSControlSize.large);',
-      'missing-label': 'final a = Button(onPressed: null);',
-      'missing-callback': "final a = Button(label: 'Save');",
-      'old-title': "final a = Button(title: 'Save', onPressed: null);",
-      'extra-enabled':
-          "final a = Button(label: 'Save', onPressed: null, enabled: false);",
-      'wrong-label': 'final a = Button(label: 1, onPressed: null);',
-      'extra-child':
-          "final a = Button(label: 'Save', onPressed: null, child: const Text('Save'));",
+      "removed": "const a = Button(label: 'Save', onPressed: null);",
+      "removed-widgets": "const a = Button(label: 'Save', onPressed: null);",
     };
     for (final fixture in fixtures.entries) {
+      final package = fixture.key == 'removed-widgets'
+          ? 'natively_widgets'
+          : 'natively';
       final probe = File('${temporary.path}/${fixture.key}.dart')
         ..writeAsStringSync(
-          "import 'package:natively/natively.dart';\n${fixture.value}\nvoid main() {}\n",
+          "import 'package:$package/$package.dart';\n${fixture.value}\nvoid main() {}\n",
         );
       final result = await Process.run(Platform.resolvedExecutable, [
         'compile',
@@ -105,6 +91,9 @@ void main() {
       );
       if (fixture.key != 'positive') {
         expect(diagnostics, contains('Error:'), reason: fixture.key);
+        if (fixture.key.startsWith('removed')) {
+          expect(diagnostics, contains("Method not found: 'Button'"));
+        }
       }
     }
   }, timeout: const Timeout(Duration(minutes: 2)));

@@ -132,8 +132,8 @@ jobs:
           java-version: '17'
           cache: gradle
           cache-dependency-path: |
-            examples/counter/android/**/*.gradle*
-            examples/counter/android/gradle/wrapper/gradle-wrapper.properties
+            templates/app/android/**/*.gradle*
+            templates/app/android/gradle/wrapper/gradle-wrapper.properties
             packages/natively_cli/lib/src/manifest/runtime_manifest.json
 
       - name: Set up canonical development Dart

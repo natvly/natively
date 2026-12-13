@@ -37,9 +37,7 @@ class _AppBarSlotElement extends Element {
       return _AppBarTitleTextElement(candidate, configuration.bar);
     }
     if (configuration.role != 1 &&
-        (candidate is IconButton ||
-            candidate is TextButton ||
-            candidate is Button)) {
+        (candidate is IconButton || candidate is TextButton)) {
       return _ConfiguredButtonElement(candidate as NativeControl, hosted: true);
     }
     return _HostedContentElement(

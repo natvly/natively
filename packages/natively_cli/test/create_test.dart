@@ -7,6 +7,26 @@ import 'package:test/test.dart';
 
 void main() {
   late Directory tempDir;
+  late Directory cliSource;
+  late Directory sdk;
+  late CreateCommand command;
+
+  setUpAll(() async {
+    cliSource = File.fromUri(
+      (await Isolate.resolvePackageUri(
+        Uri.parse('package:natively_cli/natively_cli.dart'),
+      ))!,
+    ).parent.parent.parent.parent;
+    final root = Directory.systemTemp.createTempSync('natively-create-sdk-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    sdk = Directory('${root.path}/sdk');
+    final build = await Process.run('bash', [
+      'tool/distribution/sdk.sh',
+      sdk.path,
+    ], workingDirectory: cliSource.path);
+    expect(build.exitCode, 0, reason: '${build.stdout}\n${build.stderr}');
+    command = CreateCommand(sdkRoot: sdk);
+  });
 
   setUp(() {
     tempDir = Directory.systemTemp.createTempSync('natively_create_test_');
@@ -20,12 +40,57 @@ void main() {
 
   group('CreateCommand', () {
     test(
+      'the distributed template includes iOS and Android launcher artwork',
+      () async {
+        final app = await command.execute(
+          appName: 'icon_check',
+          outputDir: tempDir.path,
+        );
+
+        const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
+        const res = 'android/app/src/main/res';
+        final catalog = File(
+          '${cliSource.path}/templates/app/$ios/Contents.json',
+        );
+        final contents =
+            jsonDecode(catalog.readAsStringSync()) as Map<String, dynamic>;
+        final images = (contents['images'] as List)
+            .cast<Map<String, dynamic>>();
+        final artwork = <String>[
+          '$ios/Contents.json',
+          for (final image in images) '$ios/${image['filename']}',
+          for (final density in [
+            'mdpi',
+            'hdpi',
+            'xhdpi',
+            'xxhdpi',
+            'xxxhdpi',
+          ]) ...[
+            '$res/mipmap-$density/ic_launcher.png',
+            '$res/mipmap-$density/ic_launcher_foreground.png',
+          ],
+          for (final api in [26, 33])
+            '$res/mipmap-anydpi-v$api/ic_launcher.xml',
+        ];
+
+        for (final path in artwork) {
+          final source = File('${cliSource.path}/templates/app/$path');
+          final generated = File('${app.path}/$path');
+          expect(
+            generated.readAsBytesSync(),
+            source.readAsBytesSync(),
+            reason: path,
+          );
+        }
+      },
+    );
+
+    test(
       'scaffolds complete Natively project in path with spaces outside repository',
       () async {
         final outputWithSpaces = Directory('${tempDir.path}/path with spaces');
         outputWithSpaces.createSync(recursive: true);
 
-        const command = CreateCommand();
         await command.execute(
           appName: 'My Cool App',
           outputDir: outputWithSpaces.path,
@@ -38,28 +103,39 @@ void main() {
         final pubspec = File('${projectDir.path}/pubspec.yaml');
         expect(pubspec.existsSync(), isTrue);
         final pubspecContent = pubspec.readAsStringSync();
+        expect(pubspecContent, isNot(contains('{{')));
+        expect(pubspecContent, contains("publish_to: 'none'"));
+        for (final section in [
+          'publish_to:',
+          'version:',
+          'environment:',
+          'dependencies:',
+          'natively:',
+        ]) {
+          expect(
+            RegExp('\\n\\n(?:# [^\\n]*\\n)+$section').hasMatch(pubspecContent),
+            isTrue,
+            reason: section,
+          );
+        }
         expect(pubspecContent, contains('name: my_cool_app'));
         expect(
           pubspecContent,
-          contains('path: natively_sdk/packages/natively'),
+          contains('natively: ${RuntimeManifest.canonical.nativelyVersion}'),
+        );
+        expect(pubspecContent, isNot(contains('natively_widgets:')));
+        expect(pubspecContent, isNot(contains('dependency_overrides:')));
+        expect(pubspecContent, isNot(contains('path:')));
+        expect(
+          Directory('${projectDir.path}/natively_sdk').existsSync(),
+          isFalse,
+        );
+        expect(
+          File('${projectDir.path}/.natively-host').readAsStringSync().trim(),
+          'shared-v1',
         );
         expect(pubspecContent, contains('natively:\n  assets:\n    - assets/'));
         expect(Directory('${projectDir.path}/assets').existsSync(), isTrue);
-
-        // Vendored packages keep the files their own pubspecs declare.
-        final widgets =
-            '${projectDir.path}/natively_sdk/packages/natively_widgets';
-        final widgetsPubspec = File('$widgets/pubspec.yaml').readAsStringSync();
-        for (final match in RegExp(
-          r'^\s*-\s*(?:asset:\s*)?(assets/\S+)',
-          multiLine: true,
-        ).allMatches(widgetsPubspec)) {
-          expect(
-            File('$widgets/${match.group(1)}').existsSync(),
-            isTrue,
-            reason: '${match.group(1)} is declared but not vendored',
-          );
-        }
 
         // Check lib/main.dart
         final mainDart = File('${projectDir.path}/lib/main.dart');
@@ -69,15 +145,13 @@ void main() {
           mainContent,
           contains("import 'package:natively/natively.dart';"),
         );
-        expect(mainContent, contains('runApp(const CounterApp());'));
-        expect(
-          mainContent,
-          contains("import 'counter_app.dart' show CounterApp;"),
-        );
+        expect(mainContent, contains('runApp(const App());'));
+        expect(mainContent, contains("import 'src/app.dart';"));
         final counterApp = File(
-          '${projectDir.path}/lib/counter_app.dart',
+          '${projectDir.path}/lib/src/app.dart',
         ).readAsStringSync();
-        expect(counterApp, contains('class CounterApp'));
+        expect(counterApp, contains('class App'));
+        expect(counterApp, contains('NativeApp(home: HomeScreen())'));
         expect(counterApp, isNot(contains('package:counter/')));
 
         // Check android structure
@@ -134,13 +208,13 @@ void main() {
         );
         expect(
           File(
-            '${projectDir.path}/natively_sdk/native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt',
+            '${sdk.path}/native/android/src/main/kotlin/com/natively/android/NativelyNativeMenu.kt',
           ).existsSync(),
           isTrue,
         );
         expect(
           File(
-            '${projectDir.path}/natively_sdk/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift',
+            '${sdk.path}/native/ios/Sources/NativelyIos/NativelyIosHost+Validation.swift',
           ).readAsStringSync(),
           contains('struct NativelyNativeMenu'),
         );
@@ -158,12 +232,24 @@ void main() {
         expect(
           androidBuild,
           contains(
-            'res.srcDir("../../natively_sdk/native/android/src/main/res")',
+            'apply(from = "../../.dart_tool/natively/native/android/refresh-dependencies.gradle")',
+          ),
+        );
+        expect(
+          File(
+            '${sdk.path}/native/android/refresh-dependencies.gradle',
+          ).readAsStringSync(),
+          contains('androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'),
+        );
+        expect(
+          androidBuild,
+          contains(
+            'res.srcDir("../../.dart_tool/natively/native/android/src/main/res")',
           ),
         );
         for (final size in ['medium', 'large']) {
           final layout = File(
-            '${projectDir.path}/natively_sdk/native/android/src/main/res/layout/natively_appbar_$size.xml',
+            '${sdk.path}/native/android/src/main/res/layout/natively_appbar_$size.xml',
           ).readAsStringSync();
           expect(
             layout,
@@ -172,7 +258,7 @@ void main() {
         }
         expect(
           File(
-            '${projectDir.path}/natively_sdk/native/android/src/main/res/values/natively_appbar_ids.xml',
+            '${sdk.path}/native/android/src/main/res/values/natively_appbar_ids.xml',
           ).existsSync(),
           isTrue,
         );
@@ -199,22 +285,21 @@ void main() {
           }
         }
 
-        // Debug acceptance activities must compile outside the source checkout.
-        const sharedProbePath =
-            '../../natively_sdk/tool/native_navigation_probe/shared';
-        expect(androidBuild, contains('java.srcDir("$sharedProbePath")'));
+        expect(androidBuild, isNot(contains('native_navigation_probe')));
         expect(
-          androidBuild,
-          isNot(contains('../../../../tool/native_navigation_probe/shared')),
+          Directory('${projectDir.path}/lib').listSync().map(
+            (file) => file.uri.pathSegments
+                .where((segment) => segment.isNotEmpty)
+                .last,
+          ),
+          unorderedEquals(['main.dart', 'src']),
         );
-        final generatedSheet = File(
-          '${projectDir.path}/android/app/$sharedProbePath/com/natively/probe/ComposedSheet.java',
-        );
-        expect(generatedSheet.existsSync(), isTrue);
-        expect(
-          generatedSheet.readAsStringSync(),
-          contains('extends DialogFragment'),
-        );
+        final homeScreen = File(
+          '${projectDir.path}/lib/src/screens/home_screen.dart',
+        ).readAsStringSync();
+        expect(homeScreen, contains("Text('Increment')"));
+        expect(homeScreen, contains('FilledButton.tonal('));
+        expect(homeScreen, isNot(matches(RegExp(r'\bButton\('))));
 
         final androidKeepRules = File(
           '${projectDir.path}/android/app/proguard-rules.pro',
@@ -225,30 +310,30 @@ void main() {
           contains('com.natively.android.NativelyAndroidBridge'),
         );
         final generatedAndroidBridge = File(
-          '${projectDir.path}/natively_sdk/native/android/src/main/kotlin/com/natively/android/NativelyAndroidBridge.kt',
+          '${sdk.path}/native/android/src/main/kotlin/com/natively/android/NativelyAndroidBridge.kt',
         ).readAsStringSync();
         expect(
           generatedAndroidBridge,
           contains('@Keep\nobject NativelyAndroidBridge'),
         );
 
-        final generatedIngressJni = File(
-          '${projectDir.path}/natively_sdk/native/android/src/main/cpp/natively_android_jni.cpp',
+        final cmake = File(
+          '${projectDir.path}/android/app/src/main/cpp/CMakeLists.txt',
         ).readAsStringSync();
-        expect(
-          generatedIngressJni,
-          contains(
-            'Java_com_example_mycoolapp_MainActivity_nativeIngressCapture',
-          ),
-        );
-        expect(
-          generatedIngressJni,
-          isNot(
+        expect(cmake, contains('../../../../../.dart_tool/natively'));
+        for (final suffix in [
+          'BeginHost',
+          'EndHost',
+          'Capture',
+          'RejectMalformedInitial',
+        ]) {
+          expect(
+            cmake,
             contains(
-              'Java_com_natively_counter_MainActivity_nativeIngressCapture',
+              'Java_com_natively_counter_MainActivity_nativeIngress$suffix=Java_com_example_mycoolapp_MainActivity_nativeIngress$suffix',
             ),
-          ),
-        );
+          );
+        }
 
         final generatedAndroidPackage = Directory(
           '${projectDir.path}/android/app/src/main/kotlin/com/example/mycoolapp',
@@ -274,16 +359,11 @@ void main() {
           File('${projectDir.path}/ios/Runner/AppDelegate.swift').existsSync(),
           isTrue,
         );
-        // Counter's bootstrap is the generator's current source of truth. Protect the
+        // The app template's bootstrap is the generator's current source of truth. Protect the
         // complete controller, including both root and measured-route commits
         // during rotation, rather than maintaining another template.
-        final cliSource = File.fromUri(
-          (await Isolate.resolvePackageUri(
-            Uri.parse('package:natively_cli/natively_cli.dart'),
-          ))!,
-        ).parent.parent.parent.parent;
         final sourceBootstrap = File(
-          '${cliSource.path}/examples/counter/ios/Runner/AppDelegate.swift',
+          '${cliSource.path}/templates/app/ios/Runner/AppDelegate.swift',
         ).readAsStringSync();
         expect(
           File(
@@ -291,43 +371,6 @@ void main() {
           ).readAsStringSync(),
           sourceBootstrap,
         );
-
-        const ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
-        const res = 'android/app/src/main/res';
-        final catalog = File(
-          '${cliSource.path}/examples/counter/$ios/Contents.json',
-        );
-        final contents =
-            jsonDecode(catalog.readAsStringSync()) as Map<String, dynamic>;
-        final images = (contents['images'] as List)
-            .cast<Map<String, dynamic>>();
-        final artwork = <String>[
-          '$ios/Contents.json',
-          for (final image in images) '$ios/${image['filename']}',
-          for (final density in [
-            'mdpi',
-            'hdpi',
-            'xhdpi',
-            'xxhdpi',
-            'xxxhdpi',
-          ]) ...[
-            '$res/mipmap-$density/ic_launcher.png',
-            '$res/mipmap-$density/ic_launcher_foreground.png',
-          ],
-          for (final api in [26, 33])
-            '$res/mipmap-anydpi-v$api/ic_launcher.xml',
-        ];
-
-        for (final path in artwork) {
-          final source = File('${cliSource.path}/examples/counter/$path');
-          final generated = File('${projectDir.path}/$path');
-          expect(
-            generated.readAsBytesSync(),
-            source.readAsBytesSync(),
-            reason: path,
-          );
-        }
-
         final infoPlist = File('${projectDir.path}/ios/Runner/Info.plist');
         expect(infoPlist.existsSync(), isTrue);
         final infoPlistContent = infoPlist.readAsStringSync();
@@ -361,6 +404,7 @@ void main() {
           ),
         );
         expect(xcodeProject, isNot(contains('com.example.my_cool_app')));
+        expect(xcodeProject, contains('../.dart_tool/natively/native/ios/'));
         expect(xcodeProject, contains('NativelyTextStyleResolver.swift'));
         expect(xcodeProject, contains('NativelyMeasurementHost.swift'));
         expect(xcodeProject, contains('NativelyAssets in Resources'));
@@ -381,27 +425,10 @@ void main() {
           expect(xcodeProject, contains('$source in Sources'));
           expect(
             File(
-              '${projectDir.path}/natively_sdk/native/ios/Sources/NativelyIos/$source',
+              '${sdk.path}/native/ios/Sources/NativelyIos/$source',
             ).existsSync(),
             isTrue,
           );
-          // Counter is the create template; every maintained example must
-          // compile that same native host inventory without scratch insertion.
-          for (final example in [
-            'counter',
-            'chat',
-            'image_composition',
-            'scroll_parity',
-          ]) {
-            final maintainedProject = File(
-              '${cliSource.path}/examples/$example/ios/Runner.xcodeproj/project.pbxproj',
-            ).readAsStringSync();
-            expect(
-              maintainedProject,
-              contains('$source in Sources'),
-              reason: '$example omits native source $source',
-            );
-          }
         }
         final scheme = File(
           '${projectDir.path}/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme',
@@ -426,9 +453,8 @@ void main() {
       final stdout = <String>[];
       final stderr = <String>[];
 
-      const command = CreateCommand();
       final exitCode = await command.run(
-        ['Acme App', '--org', 'com.acme', '--output', output.path],
+        ['Acme App', '--org', 'com.acme', '--output', output.path, '--no-pub'],
         onOut: stdout.add,
         onErr: stderr.add,
       );
@@ -436,6 +462,9 @@ void main() {
       expect(exitCode, 0);
       expect(stderr, isEmpty);
       final projectDir = Directory('${output.path}/Acme App');
+      expect(File('${projectDir.path}/pubspec.lock').existsSync(), isFalse);
+      expect(stdout.join('\n'), contains('natively pub get'));
+      expect(stdout.join('\n'), contains('Acme App/lib/main.dart'));
       final androidBuild = File(
         '${projectDir.path}/android/app/build.gradle.kts',
       ).readAsStringSync();
@@ -468,7 +497,6 @@ void main() {
     });
 
     test('normalizes --org to lowercase', () async {
-      const command = CreateCommand();
       await command.execute(
         appName: 'Demo App',
         outputDir: tempDir.path,
@@ -495,7 +523,6 @@ void main() {
     });
 
     test('rejects invalid --org values', () async {
-      const command = CreateCommand();
       await expectLater(
         () => command.execute(
           appName: 'bad_org',
@@ -507,7 +534,6 @@ void main() {
     });
 
     test('rejects duplicate --org options', () async {
-      const command = CreateCommand();
       final stderr = <String>[];
       final exitCode = await command.run(
         ['demo', '--org', 'com.example', '--org', 'com.acme'],
@@ -524,7 +550,6 @@ void main() {
         ..createSync(recursive: true);
       File('${existingDir.path}/conflict.txt').writeAsStringSync('occupied');
 
-      const command = CreateCommand();
       await expectLater(
         () => command.execute(appName: 'existing_app', outputDir: tempDir.path),
         throwsA(isA<StateError>()),

@@ -48,7 +48,7 @@ phase=connectedDebugAndroidTest
   --app "$NATIVELY_ACCEPTANCE_APP" --results "$results")
 phase=smoke_launch_generated.dart
 dart "$repo/tool/smoke_launch_generated.dart" \
-  --app "$NATIVELY_ACCEPTANCE_APP" --cli "$repo/bin/natively" --device "$ANDROID_SERIAL"
+  --app "$NATIVELY_ACCEPTANCE_APP" --cli "${NATIVELY_ACCEPTANCE_CLI:-$(dirname "$NATIVELY_ACCEPTANCE_APP")/sdk/bin/natively}" --device "$ANDROID_SERIAL"
 
 phase=android_release_launch
 expected_text='Count: 0'

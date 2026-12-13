@@ -30,6 +30,38 @@ import 'ffi_measurement_service.dart';
 import 'hot_restart_stub.dart' if (dart.library.ui) 'hot_restart_real.dart';
 import 'system_color_schemes.dart';
 
+String _nativeCommitAdvice(NativelyHostException error, Widget? owner) {
+  final status = NativeHostErrorCode.tryFromCode(error.errorCode);
+  return switch (status) {
+    NativeHostErrorCode.errorInvalidNavigation when owner is AppBar =>
+      'AppBar has no Navigator ancestor. On iOS, AppBar needs a page '
+          'whose navigation controller can display the bar.\n'
+          'If App builds your Scaffold, use runApp(const NativeApp(home: App())); '
+          'or move the Scaffold into an existing Navigator page.',
+    NativeHostErrorCode.errorInvalidNavigation =>
+      'The host rejected a navigation update. Check that the affected page '
+          'or dialog belongs to the intended Navigator. If this repeats, report '
+          'the route and the navigation steps that triggered it.',
+    NativeHostErrorCode.errorPublicationScopeMismatch =>
+      'The update crossed a native content boundary. If this happened after '
+          'hot reload, try a hot restart. If it repeats, report the widget tree '
+          'before and after the change.',
+    NativeHostErrorCode.errorInvalidGeometry =>
+      'Check the affected layout for infinite or negative dimensions and '
+          'non-finite positions. Include the parent constraints in a bug report.',
+    NativeHostErrorCode.errorUnsupportedVersion ||
+    NativeHostErrorCode.errorUnsupportedViewType ||
+    NativeHostErrorCode.errorNavigationUnavailable ||
+    NativeHostErrorCode.errorPublicationPlatformUnavailable =>
+      'Check that the app packages and native SDK versions match. Run '
+          'natively pub get and rebuild the app after updating the native SDK.',
+    _ =>
+      'The native host could not apply the widget update. If this repeats, '
+          'report the triggering action, platform, natively --version output '
+          'and the full error below.',
+  };
+}
+
 /// Signature for reporting instrumentation metrics (commits, materialized nodes).
 typedef MetricsReportFn = void Function(int commits, int materialized);
 
@@ -1369,6 +1401,26 @@ void _runApp(Widget app) {
       if (failure.ancestry.isNotEmpty) return failure.ancestry;
 
       Element? owner;
+      // A navigation rejection alone does not identify the offending widget.
+      // Only diagnose a missing page when the mounted iOS tree proves it.
+      if (failure.error case NativelyHostException(:final errorCode)
+          when failure.phase == 'native commit' &&
+              errorCode == NativeHostErrorCode.errorInvalidNavigation.code &&
+              root.measurementContext?.platform == 1) {
+        void findUnownedBar(Element element) {
+          if (owner != null || !element.isActive) return;
+          if (element.widget is Navigator) return;
+          if (element.widget is AppBar) {
+            owner = element;
+            return;
+          }
+          element.visitChildren(findUnownedBar);
+        }
+
+        findUnownedBar(root);
+        return widgetAncestry(owner);
+      }
+
       final layoutNode = failure.layoutNode;
       if (layoutNode != null) {
         void findOwner(Element element) {
@@ -1438,6 +1490,9 @@ void _runApp(Widget app) {
         // Constraints are optional report metadata.
       }
       final context = [
+        if (failure.phase == 'native commit' &&
+            failure.error is NativelyHostException)
+          _nativeCommitAdvice(failure.error as NativelyHostException, owner),
         if (refill != null) refill.context,
         if (route != null) 'Destination: $route',
         if (creation != null) 'Widget creation: $creation',

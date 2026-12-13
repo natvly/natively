@@ -60,7 +60,11 @@ fi
 
 acceptance_root="$(mktemp -d "${TMPDIR:-/tmp}/natively-distribution.XXXXXX")"
 app="$acceptance_root/Natively Acceptance App"
-cli="$repo/bin/natively"
+# Use the candidate distribution, never the developer's activated release.
+bash "$repo/tool/distribution/sdk.sh" "$acceptance_root/sdk"
+cli="$acceptance_root/sdk/bin/natively"
+fixtures="$repo/test/fixtures/native_acceptance"
+
 
 # Distribution acceptance must not accidentally use Flutter SDK/runtime escape
 # hatches. Warm mode differs only in whether NATIVELY_HOME points at a fresh or
@@ -88,21 +92,45 @@ EOF
   fi
 fi
 
-"$cli" create "$app"
+"$cli" create "$app" --no-pub
+
+# Only this disposable test application sees unpublished candidate packages.
+# Keep overrides out of the generated pubspec and SDK archive.
+test ! -e "$app/natively_sdk"
+test -f "$app/.natively-host"
+dart "$repo/tool/distribution/stage.dart" "$acceptance_root/packages" > "$acceptance_root/order"
+{
+  echo 'dependency_overrides:'
+  while IFS= read -r package; do
+    printf '  %s:\n    path: ../packages/%s\n' "$package" "$package"
+  done < "$acceptance_root/order"
+} > "$app/pubspec_overrides.yaml"
+
+cp "$fixtures/dart/"*.dart "$app/lib/"
+if [[ "$target" == ios ]]; then
+  cp "$fixtures/RunnerTests.swift" "$app/ios/RunnerTests/"
+else
+  tests="$app/android/app/src/androidTest/kotlin/com/natively/android"
+  mkdir -p "$tests"
+  sed 's/com\.natively\.counter/com.example.nativelyacceptanceapp/g' \
+    "$fixtures/CounterAcceptanceTest.kt" > "$tests/CounterAcceptanceTest.kt"
+  cp -R "$fixtures/test" "$app/android/app/src/test"
+  cat "$fixtures/gradle.kts" >> "$app/android/app/build.gradle.kts"
+fi
 
 acceptance_surface="${NATIVELY_ACCEPTANCE_SURFACE:-default}"
 case "$acceptance_surface" in
   default) ;;
   scroll)
-    generated_main="$app/lib/main.dart"
-    if ! grep -F -q 'runApp(const CounterApp());' "$generated_main"; then
-      echo 'Generated Counter entry point did not match the expected canonical form.' >&2
-      exit 1
-    fi
-    generated_main_tmp="$generated_main.tmp"
-    sed 's/runApp(const CounterApp());/runApp(const CounterApp(showScrollSurface: true));/' \
-      "$generated_main" > "$generated_main_tmp"
-    mv "$generated_main_tmp" "$generated_main"
+    cat > "$app/lib/main.dart" <<'DART'
+import 'package:natively/natively.dart';
+
+import 'scroll_surface.dart';
+
+void main() {
+  runApp(const ScrollAcceptanceSurface());
+}
+DART
     ;;
   *)
     echo "Unsupported NATIVELY_ACCEPTANCE_SURFACE: $acceptance_surface" >&2
@@ -110,25 +138,11 @@ case "$acceptance_surface" in
     ;;
 esac
 
-# Make test reports available to the upload step even when Gradle fails.
-if [[ -n "${GITHUB_ENV:-}" ]]; then
-  echo "NATIVELY_ACCEPTANCE_APP=$app" >> "$GITHUB_ENV"
-  echo "NATIVELY_HOME=$NATIVELY_HOME" >> "$GITHUB_ENV"
-fi
-
 cd "$app"
 "$cli" pub get
 "$cli" runtime info
 
-source_checkout_reference=0
-while IFS= read -r generated_pubspec; do
-  if grep -F -q -- "$repo" "$generated_pubspec"; then
-    printf 'Generated source-checkout reference: %s\n' "$generated_pubspec" >&2
-    source_checkout_reference=1
-  fi
-done < <(find pubspec.yaml natively_sdk -type f -name pubspec.yaml -print 2>/dev/null)
-
-if [[ "$source_checkout_reference" -ne 0 ]]; then
+if grep -F -q -- "$repo" pubspec.yaml pubspec_overrides.yaml; then
   echo 'Generated dependencies reference the source checkout.' >&2
   exit 1
 fi
@@ -139,6 +153,12 @@ if [[ "$target" == "android" ]]; then
   "$cli" build apk --release
 else
   "$cli" build ios --debug --simulator
+fi
+
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "NATIVELY_ACCEPTANCE_CLI=$cli" >> "$GITHUB_ENV"
+  echo "NATIVELY_ACCEPTANCE_APP=$app" >> "$GITHUB_ENV"
+  echo "NATIVELY_HOME=$NATIVELY_HOME" >> "$GITHUB_ENV"
 fi
 
 printf 'Generated acceptance mode: %s\nGenerated acceptance surface: %s\nGenerated project: %s\nManaged cache: %s\n' \

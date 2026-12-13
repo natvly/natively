@@ -8,13 +8,15 @@ import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:natively_widgets/src/navigation/presentation_root.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 class _Content extends StatelessWidget {
   const _Content(this.observe);
   final void Function(BuildContext) observe;
   @override
   Widget build(BuildContext context) {
     observe(context);
-    return Button(label: 'Ready', onPressed: () {});
+    return FixedActionLeaf(label: 'Ready', onPressed: () {});
   }
 }
 
@@ -416,7 +418,7 @@ void main() {
         ),
       );
       final root = configuration(
-        Button(label: 'Result', onPressed: () {}),
+        FixedActionLeaf(label: 'Result', onPressed: () {}),
       ).createElement();
       root.mount(null, null);
       final owner = LayoutOwner();

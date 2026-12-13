@@ -39,6 +39,7 @@ import 'package:natively_widgets/src/navigation/navigator.dart'
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
+import '../../natively_widgets/test/support/fixed_action_leaf.dart';
 import 'fixtures/async_document_results.dart';
 
 final DynamicLibrary _processLib = DynamicLibrary.process();
@@ -247,7 +248,9 @@ class _AppBarLayoutFailurePage extends StatelessWidget {
 
       children: [
         const Scaffold(
-          appBar: AppBar(leading: Button(label: 'Back', onPressed: null)),
+          appBar: AppBar(
+            leading: TextButton(onPressed: null, child: Text('Back')),
+          ),
         ),
 
         body,
@@ -1226,12 +1229,12 @@ class _ButtonProbe extends StatelessWidget {
     return SizedBox(
       width: 200,
       height: 50,
-      child: Button(label: 'Probe', onPressed: onPressed),
+      child: FixedActionLeaf(label: 'Probe', onPressed: onPressed),
     );
   }
 }
 
-class _DiagnosticTypeButton extends Button {
+class _DiagnosticTypeButton extends FixedActionLeaf {
   const _DiagnosticTypeButton(this.typeUnavailable, {required super.onPressed})
     : super(label: 'Probe');
 
@@ -4565,7 +4568,7 @@ void main() {
     );
 
     test(
-      'legacy capability supports ordinary Text and generic Button, rejects configured type',
+      'legacy capability supports ordinary Text and raw native leaves, rejects configured controls',
       () {
         final bindings = _MockBindings();
         final adapter = _FakeAdapter();
@@ -4577,7 +4580,7 @@ void main() {
         );
         runApp(const Text('Ordinary'));
         adapter.drain();
-        runApp(const Button(label: 'Generic', onPressed: null));
+        runApp(const FixedActionLeaf(label: 'Generic', onPressed: null));
         adapter.drain();
         expect(measurement.contextQueries, 0);
         expect(measurement.fits, 0);
@@ -9633,6 +9636,52 @@ void main() {
       },
     );
 
+    for (final (status, platform) in [(-20, 1), (-20, 2), (-25, 1)]) {
+      test(
+        'native rejection $status on platform $platform scopes AppBar advice',
+        () {
+          final error = NativelyHostException(status);
+          final bindings = _MockBindings()
+            ..buttonAbi = 3
+            ..onApply = () => throw error;
+          final adapter = _FakeAdapter();
+          final reports = <FrameworkErrorDetails>[];
+          setFrameworkErrorObserver(reports.add);
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = platform,
+          );
+
+          runApp(
+            const Scaffold(
+              appBar: AppBar(title: Text('Counter')),
+
+              body: SizedBox(),
+            ),
+          );
+          adapter.drain();
+
+          final report = reports.single;
+          expect(report.exception, same(error));
+          expect(report.operation, 'native commit');
+          if (status == -20 && platform == 1) {
+            expect(report.context, contains('AppBar has no Navigator'));
+            expect(report.context, contains('NativeApp(home: App())'));
+            expect(report.context, contains('Widget ancestry: AppBar'));
+            expect(report.context, contains('Scaffold'));
+          } else if (status == -25) {
+            expect(report.context, contains('hot restart'));
+            expect(report.context, isNot(contains('NativeApp')));
+          } else {
+            expect(report.context, contains('navigation update'));
+            expect(report.context, isNot(contains('NativeApp')));
+          }
+        },
+      );
+    }
+
     test('NativeApp home mounts one initial native page', () async {
       final bindings = _MockBindings();
       final adapter = _FakeAdapter();
@@ -11748,7 +11797,8 @@ void main() {
             final before = session.engine.committedSnapshot;
             final buttons = <NativeControlElement>[];
             void findButtons(Element element) {
-              if (element is NativeControlElement && element.widget is Button) {
+              if (element is NativeControlElement &&
+                  element.widget is TextButton) {
                 buttons.add(element);
               }
               element.visitChildren(findButtons);
@@ -11885,7 +11935,10 @@ void main() {
               (line) => line.startsWith('Natively native event'),
             );
             expect(diagnostic, contains('"onPressed"'));
-            expect(diagnostic, contains('Button ← SizedBox ← _ButtonProbe'));
+            expect(
+              diagnostic,
+              contains('FixedActionLeaf ← SizedBox ← _ButtonProbe'),
+            );
             expect(diagnostic, contains('synchronous application callback'));
             expect(diagnostic, contains('bootstrap_test.dart'));
             expect(
@@ -12081,7 +12134,7 @@ void main() {
               SizedBox(
                 width: 200,
                 height: 50,
-                child: Button(
+                child: FixedActionLeaf(
                   label: 'Home action',
                   onPressed: () => staleHomePresses++,
                 ),

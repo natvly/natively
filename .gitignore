@@ -201,3 +201,4 @@ benchmark-results/
 
 examples/navigation
 examples/sample
+!templates/app/ios/Flutter/

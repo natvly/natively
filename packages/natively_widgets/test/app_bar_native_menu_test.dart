@@ -10,9 +10,7 @@ import 'package:natively_widgets/natively_widgets.dart' hide VoidCallback;
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
-// Exercise the same application fallback that ships in the runnable example.
-// ignore: avoid_relative_lib_imports
-import '../../../examples/counter/lib/native_menu_availability_main.dart';
+import 'support/app_bar_native_menu_fixture.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
@@ -1236,7 +1234,7 @@ void main() {
   });
 
   test(
-    'capability example selects a meaningful ordinary action before menus',
+    'capability fallback selects a meaningful ordinary action before menus',
     () {
       for (final runtime in [(16, 7), (17, 3), (17, 4), (27, 0)]) {
         for (final capability in [0, 1, 2, 3, 4, 5]) {
@@ -2443,7 +2441,10 @@ void main() {
           const TextButton(onPressed: null, child: Text('x')).enabled,
           false,
         );
-        expect(const Button(label: 'x', onPressed: null).callbacks, isEmpty);
+        expect(
+          const TextButton(onPressed: null, child: Text('x')).callbacks,
+          isEmpty,
+        );
       },
     );
 

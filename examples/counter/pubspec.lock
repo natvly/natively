@@ -17,98 +17,93 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
-  external_router_driver:
-    dependency: "direct main"
-    description:
-      path: "../external_router_driver"
-      relative: true
-    source: path
-    version: "0.1.0"
-  lints:
-    dependency: "direct dev"
-    description:
-      name: lints
-      sha256: "12f842a479589fea194fe5c5a3095abc7be0c1f2ddfa9a0e76aed1dbd26a87df"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.1.0"
   material_color_utilities:
     dependency: transitive
     description:
       name: material_color_utilities
-      sha256: "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
+      sha256: cda64b65529b9737e5c9bf7ef386c907f2a58707039a3033788030da927133d0
       url: "https://pub.dev"
     source: hosted
-    version: "0.13.0"
+    version: "0.13.1"
   natively:
     dependency: "direct main"
     description:
-      path: "../../packages/natively"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively
+      sha256: f98057e0496b258261730fe2ed5d5f205590f86b5b7ecee462d2e74723c32ba3
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_engine:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../packages/natively_engine"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_engine
+      sha256: "483afd700f72d850fefa0d54f32b77cc770269f7242b351a3645e8c1de35dffa"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_ffi:
-    dependency: "direct main"
+    dependency: transitive
     description:
-      path: "../../packages/natively_ffi"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_ffi
+      sha256: a5b65f4b6094014020b7b346c273751978e6813fddc12da30fba28b102a38465
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_foundation:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../packages/natively_foundation"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_foundation
+      sha256: "17bbf3623fa9d9a654252fcedb1868bde06d8b7731235b7d2441d22cd04b259a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_framework:
-    dependency: "direct main"
+    dependency: transitive
     description:
-      path: "../../packages/natively_framework"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_framework
+      sha256: c85e02aea3a0588e730ebf7343aef82d2cebd4ac25e7c1fb360db7d0e08d9639
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_geometry:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../packages/natively_geometry"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_geometry
+      sha256: c0ec17342467a9781699993f21a0cf1f2e40e73d4f52d2c1121bc9a1fa8f9989
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_layout:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../packages/natively_layout"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_layout
+      sha256: "41912db4465d01dfd7fe02bc6b5cb9735e3beaee0b4870da200c04849d9c9d57"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_native_model:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../packages/natively_native_model"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_native_model
+      sha256: "90a4d61fb74b34901ccaa28041084f8419b8f4f7c690de35dba1fbd77a7cdee3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_runtime:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../packages/natively_runtime"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_runtime
+      sha256: c10cfc5e54fc511e5bf05052ddadd3919f96ff2b30d7c0f17c724ab08e51a1a0
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   natively_widgets:
-    dependency: "direct main"
+    dependency: transitive
     description:
-      path: "../../packages/natively_widgets"
-      relative: true
-    source: path
-    version: "0.1.0"
+      name: natively_widgets
+      sha256: a2d22c71a7371fadc5a1521a343c1673a3989d289d4b4e390480eae1d7cb2181
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
 sdks:
-  dart: ">=3.12.0 <4.0.0"
+  dart: ">=3.13.0 <4.0.0"

@@ -8,6 +8,8 @@ import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:natively_widgets/src/navigation/transaction_commit.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 class _Consumer implements MutationConsumer {
   void Function(MutationBatch)? onConsume;
   @override
@@ -29,7 +31,7 @@ void main() {
                   textDirection: TextDirection.ltr,
                   content: metrics == null
                       ? null
-                      : Button(label: 'Home', onPressed: () {}),
+                      : FixedActionLeaf(label: 'Home', onPressed: () {}),
                 ),
               ],
             ),

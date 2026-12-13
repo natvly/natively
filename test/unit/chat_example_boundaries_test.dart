@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  final root = Directory('examples/chat/lib');
+  final root = Directory('test/fixtures/chat');
 
   test('Chat flat menu stays within the public native menu owner', () {
     final source = File(
-      'examples/chat/lib/features/chat/presentation/widgets/chat_options.dart',
+      'test/fixtures/chat/features/chat/presentation/widgets/chat_options.dart',
     ).readAsStringSync();
 
     expect(source, contains('return MenuAnchor('));
@@ -62,14 +62,14 @@ void main() {
 
   test('Counter contains no task-owned chat wiring', () {
     expect(
-      File('examples/counter/lib/chat_example.dart').existsSync(),
+      File('templates/app/lib/chat_example.dart.tmpl').existsSync(),
       isFalse,
     );
-    expect(Directory('examples/counter/lib/chat').existsSync(), isFalse);
+    expect(Directory('templates/app/lib/chat').existsSync(), isFalse);
     for (final file in Directory(
-      'examples/counter/lib',
-    ).listSync().whereType<File>()) {
-      if (!file.path.endsWith('.dart')) continue;
+      'templates/app/lib',
+    ).listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart.tmpl')) continue;
       expect(
         file.readAsStringSync(),
         isNot(contains("'chat/")),

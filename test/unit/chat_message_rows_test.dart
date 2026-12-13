@@ -1,13 +1,9 @@
 import 'package:test/test.dart';
 
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/data/in_memory_conversation.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/chat_message.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/chat_controller.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/message_rows.dart';
+import '../fixtures/chat/features/chat/data/in_memory_conversation.dart';
+import '../fixtures/chat/features/chat/domain/chat_message.dart';
+import '../fixtures/chat/features/chat/presentation/chat_controller.dart';
+import '../fixtures/chat/features/chat/presentation/message_rows.dart';
 
 import '../fixtures/chat_history_fixture.dart';
 

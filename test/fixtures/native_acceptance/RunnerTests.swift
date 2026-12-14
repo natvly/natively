@@ -9089,6 +9089,17 @@ final class RunnerTests: XCTestCase {
   }
 
   @MainActor
+  private static func sheetAcceptsInput(_ nav: UINavigationController, _ button: UIButton?) -> Bool {
+    // sendActions bypasses UIKit hit testing. A window can attach before the
+    // presentation finishes, while dismissal is still unavailable.
+    guard let sheet = nav.topViewController?.presentedViewController,
+          let button, sheet.sheetPresentationController != nil else { return false }
+    return !sheet.isBeingPresented && !sheet.isBeingDismissed &&
+      sheet.transitionCoordinator == nil && nav.transitionCoordinator == nil &&
+      button.isEnabled && button.window != nil && button.isDescendant(of: sheet.view)
+  }
+
+  @MainActor
   func testBrowsingActivityGuardedNestedSheetUsesNativePresenter() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -9124,13 +9135,12 @@ final class RunnerTests: XCTestCase {
     sceneDelegate.scene(scene, continue: activity)
     XCTAssertEqual(nav.viewControllers.count, 1)
     XCTAssertNil(button("Dismiss buy"))
-    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    try XCTUnwrap(button("Approve async premium")).sendActions(for: .touchUpInside)
 
     waitUntil("Guarded linked Premium and native sheet commit") {
       label("You Need to Pay for Premium")?.window != nil &&
-        button("Dismiss buy")?.window != nil &&
         nav.viewControllers.count == 1 &&
-        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+        Self.sheetAcceptsInput(nav, button("Dismiss buy"))
     }
     let premiumController = nav.topViewController
     let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
@@ -9146,6 +9156,7 @@ final class RunnerTests: XCTestCase {
     }
   }
 
+  @MainActor
   func testBrowsingActivityReplacesCommittedSheetWithPage() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -9184,10 +9195,9 @@ final class RunnerTests: XCTestCase {
     }
 
     deliver("/premium/buy")
-    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    try XCTUnwrap(button("Approve async premium")).sendActions(for: .touchUpInside)
     waitUntil("Linked native sheet commits") {
-      button("Dismiss buy")?.window != nil &&
-        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+      Self.sheetAcceptsInput(nav, button("Dismiss buy"))
     }
     let oldSheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
 
@@ -9200,6 +9210,7 @@ final class RunnerTests: XCTestCase {
     }
   }
 
+  @MainActor
   func testBrowsingActivityWaitsForActiveSheetDismissal() throws {
     let host = NativelyIosHost.shared
     func button(_ title: String) -> UIButton? {
@@ -9237,10 +9248,9 @@ final class RunnerTests: XCTestCase {
         nav.topViewController?.presentedViewController == nil
     }
     deliver("/premium/buy")
-    button("Approve async premium")?.sendActions(for: .touchUpInside)
+    try XCTUnwrap(button("Approve async premium")).sendActions(for: .touchUpInside)
     waitUntil("Linked sheet commits") {
-      button("Dismiss buy")?.window != nil &&
-        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+      Self.sheetAcceptsInput(nav, button("Dismiss buy"))
     }
     let sheet = try XCTUnwrap(nav.topViewController?.presentedViewController)
     let premium = nav.topViewController
@@ -9274,9 +9284,9 @@ final class RunnerTests: XCTestCase {
     waitUntil("UIKit sheet dismissal reaches its terminal event") {
       events.contains(4) && nav.topViewController?.presentedViewController == nil
     }
-    XCTAssertTrue(deliveredDuringDismissal,
-      "Warm callback must run while UIKit owns an active sheet dismissal")
-    guard deliveredDuringDismissal else { return }
+    guard deliveredDuringDismissal else {
+      return XCTFail("Warm callback must run during UIKit dismissal. Navigation events: \(events)")
+    }
     waitUntil("Queued warm Home replaces retained Premium") {
       nav.viewControllers.count == 1 &&
         nav.topViewController !== premium &&
@@ -9291,8 +9301,7 @@ final class RunnerTests: XCTestCase {
 
     try XCTUnwrap(button("Open async premium")).sendActions(for: .touchUpInside)
     waitUntil("Retained Home remains interactive after queued ingress") {
-      button("Dismiss buy")?.window != nil &&
-        nav.topViewController?.presentedViewController?.sheetPresentationController != nil
+      Self.sheetAcceptsInput(nav, button("Dismiss buy"))
     }
   }
 

@@ -23,24 +23,27 @@ jobs:
     name: iOS / ${{ matrix.group }}
     strategy:
       fail-fast: false
+      # Avoid requesting four Xcode runners at once when hosted capacity is limited.
+      max-parallel: 2
       matrix:
         # Keep each compiled app and its paired UI drivers on the same runner.
+        # Queue the longer groups first to make use of both slots.
         include:
-          - group: runtime
-            fixtures: >-
-              main.dart circular_progress_main.dart
-              navigation_policy_main.dart navigation_router_main.dart
-          - group: composition
-            fixtures: >-
-              app_bar_composition_main.dart app_bar_avatar_main.dart
-              managed_app_bar_body_acceptance.dart managed_app_bar_lifecycle_acceptance.dart
-              label_button_variants_main.dart
           - group: navigation
             fixtures: >-
               navigation_retirement_main.dart navigation_nested_retirement_main.dart
               navigation_sheet_retirement_sibling_main.dart navigation_modal_main.dart
               navigation_sheet_main.dart navigation_suffix_acceptance_main.dart
               navigation_public_main.dart navigation_interactive_acceptance_main.dart
+          - group: composition
+            fixtures: >-
+              app_bar_composition_main.dart app_bar_avatar_main.dart
+              managed_app_bar_body_acceptance.dart managed_app_bar_lifecycle_acceptance.dart
+              label_button_variants_main.dart
+          - group: runtime
+            fixtures: >-
+              main.dart circular_progress_main.dart
+              navigation_policy_main.dart navigation_router_main.dart
           - group: actions
             fixtures: icon_leaf_acceptance.dart icon_button_app_bar_demo.dart
     # The tab shell compiles against UIKit 27, including prominentTabIdentifier.

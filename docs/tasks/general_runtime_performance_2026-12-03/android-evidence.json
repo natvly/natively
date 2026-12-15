@@ -1,0 +1,1044 @@
+{
+  "date": "2026-12-03",
+  "target": "Pixel 10 Pro emulator, API 37, 60 Hz",
+  "mode": "Natively Chat Android profile",
+  "builds": {
+    "baselineSha1": "100590c9786e299b2e1d780e70d5ba4800eda515",
+    "fixedSha1": "080f08bb90120eb41b71c4751b65e189139083eb"
+  },
+  "notes": [
+    "Scroll comparison uses matched input and geometry. User fixtures are fetched live, with variable avatar/cache and host scheduling conditions.",
+    "SurfaceFlinger data is bounded to the layer history, about 64 records. Presentation gap counts only cover retained frames and can include times when the app did not request a frame.",
+    "Janky frames are Android gfxinfo classifications and distinct from presentation gap counts.",
+    "Activity Manager launch timing does not capture the first usable populated content. First snapshots verified both the shell and populated list."
+  ],
+  "baseline": {
+    "scroll": [
+      {
+        "scenario": "ordinary-up",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 76,
+        "androidJankyFrames": 14,
+        "androidP95FrameMs": 29,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 11,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          39,
+          76,
+          76
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 996
+      },
+      {
+        "scenario": "ordinary-down",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 71,
+        "androidJankyFrames": 17,
+        "androidP95FrameMs": 23,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 16,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          34,
+          71,
+          71
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 722
+      },
+      {
+        "scenario": "fast-up",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 85,
+        "androidJankyFrames": 7,
+        "androidP95FrameMs": 34,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 8,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          10,
+          85,
+          85
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1592
+      },
+      {
+        "scenario": "fast-down",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 83,
+        "androidJankyFrames": 4,
+        "androidP95FrameMs": 30,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 7,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          14,
+          83,
+          83
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1167
+      },
+      {
+        "scenario": "fling-up",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 140,
+        "androidJankyFrames": 18,
+        "androidP95FrameMs": 38,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 22,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          7,
+          140,
+          140
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2873
+      },
+      {
+        "scenario": "fling-down",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 132,
+        "androidJankyFrames": 7,
+        "androidP95FrameMs": 31,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 19,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          5,
+          132,
+          132
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2523
+      },
+      {
+        "scenario": "ordinary-up",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 71,
+        "androidJankyFrames": 19,
+        "androidP95FrameMs": 31,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 25,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          35,
+          71,
+          71
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1002
+      },
+      {
+        "scenario": "ordinary-down",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 66,
+        "androidJankyFrames": 22,
+        "androidP95FrameMs": 28,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 20,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          30,
+          66,
+          66
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 997
+      },
+      {
+        "scenario": "fast-up",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 86,
+        "androidJankyFrames": 7,
+        "androidP95FrameMs": 31,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 1,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          13,
+          86,
+          86
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1576
+      },
+      {
+        "scenario": "fast-down",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 89,
+        "androidJankyFrames": 7,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 3,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          15,
+          89,
+          90
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 3273
+      },
+      {
+        "scenario": "fling-up",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          11
+        ],
+        "androidRenderedFrames": 131,
+        "androidJankyFrames": 8,
+        "androidP95FrameMs": 31,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 17,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          5,
+          131,
+          131
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2529
+      },
+      {
+        "scenario": "fling-down",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 130,
+        "androidJankyFrames": 8,
+        "androidP95FrameMs": 36,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 19,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          5,
+          130,
+          130
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2507
+      },
+      {
+        "scenario": "ordinary-up",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 68,
+        "androidJankyFrames": 21,
+        "androidP95FrameMs": 29,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 18,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          31,
+          68,
+          68
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1015
+      },
+      {
+        "scenario": "ordinary-down",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 66,
+        "androidJankyFrames": 24,
+        "androidP95FrameMs": 34,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 27,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          30,
+          66,
+          66
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1002
+      },
+      {
+        "scenario": "fast-up",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 87,
+        "androidJankyFrames": 9,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 4,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          14,
+          87,
+          87
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1620
+      },
+      {
+        "scenario": "fast-down",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 87,
+        "androidJankyFrames": 6,
+        "androidP95FrameMs": 31,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 4,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          15,
+          87,
+          87
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1585
+      },
+      {
+        "scenario": "fling-up",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 128,
+        "androidJankyFrames": 10,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 64,
+        "availablePresentationGapsOver1_5Vsync": 18,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          5,
+          128,
+          128
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2512
+      },
+      {
+        "scenario": "fling-down",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 133,
+        "androidJankyFrames": 5,
+        "androidP95FrameMs": 27,
+        "availablePresentedFrames": 64,
+        "availablePresentationGapsOver1_5Vsync": 4,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          5,
+          133,
+          133
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2538
+      }
+    ],
+    "tabs": [
+      {
+        "name": "tabs",
+        "endChats": true,
+        "Total frames rendered": 90,
+        "Janky frames": 5,
+        "95th percentile": 21,
+        "presented": 59,
+        "hitchGaps": 1,
+        "presentSpanMs": 1754.208667
+      }
+    ],
+    "tabSequence": [
+      {
+        "flow": "tabs",
+        "selected": [
+          "Updates",
+          "Calls",
+          "Communities",
+          "Chats",
+          "You",
+          "Chats",
+          "Communities",
+          "Calls",
+          "Updates",
+          "Chats"
+        ],
+        "rowTaps": 0,
+        "scopes": [
+          "Chat"
+        ],
+        "processSurvived": true,
+        "returnedToChats": true,
+        "toolbarCrash": false,
+        "Total frames rendered": 83,
+        "Janky frames": 3,
+        "95th percentile": 22
+      }
+    ],
+    "flingOffsetVerification": [
+      {
+        "direction": "up",
+        "release": 6242450,
+        "eventsAfterRelease": 1,
+        "scrollOffsetSamples": 0,
+        "distinctOffsets": [],
+        "lastMsAfterRelease": null
+      },
+      {
+        "direction": "down",
+        "release": 6246110,
+        "eventsAfterRelease": 1,
+        "scrollOffsetSamples": 0,
+        "distinctOffsets": [],
+        "lastMsAfterRelease": null
+      }
+    ],
+    "startup": [
+      {
+        "kind": "cold",
+        "run": 1,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 830,
+        "firstSnapshotUpperBoundMs": 4663
+      },
+      {
+        "kind": "warm",
+        "run": 1,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 49,
+        "firstSnapshotUpperBoundMs": 2141
+      },
+      {
+        "kind": "cold",
+        "run": 2,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 917,
+        "firstSnapshotUpperBoundMs": 4641
+      },
+      {
+        "kind": "warm",
+        "run": 2,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 35,
+        "firstSnapshotUpperBoundMs": 2133
+      },
+      {
+        "kind": "cold",
+        "run": 3,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 851,
+        "firstSnapshotUpperBoundMs": 4565
+      },
+      {
+        "kind": "warm",
+        "run": 3,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 30,
+        "firstSnapshotUpperBoundMs": 2121
+      }
+    ],
+    "pageBurst": [
+      {
+        "flow": "page",
+        "selected": [],
+        "scopes": [
+          "Chat"
+        ],
+        "processSurvived": false,
+        "returnedToChats": false,
+        "toolbarCrash": true,
+        "verifiedRowClicks": 1
+      }
+    ],
+    "pageClickDeltaMs": [
+      0
+    ]
+  },
+  "fixed": {
+    "scroll": [
+      {
+        "scenario": "ordinary-up",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 77,
+        "androidJankyFrames": 12,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 64,
+        "availablePresentationGapsOver1_5Vsync": 13,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          39,
+          77,
+          77
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1021
+      },
+      {
+        "scenario": "ordinary-down",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 72,
+        "androidJankyFrames": 17,
+        "androidP95FrameMs": 19,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 16,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          35,
+          72,
+          72
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 692
+      },
+      {
+        "scenario": "fast-up",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 89,
+        "androidJankyFrames": 5,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 1,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          16,
+          89,
+          89
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1594
+      },
+      {
+        "scenario": "fast-down",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 81,
+        "androidJankyFrames": 6,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 0,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          14,
+          81,
+          81
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1163
+      },
+      {
+        "scenario": "fling-up",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 142,
+        "androidJankyFrames": 12,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 64,
+        "availablePresentationGapsOver1_5Vsync": 1,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          6,
+          142,
+          142
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2814
+      },
+      {
+        "scenario": "fling-down",
+        "trial": 1,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          11
+        ],
+        "androidRenderedFrames": 134,
+        "androidJankyFrames": 6,
+        "androidP95FrameMs": 28,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 1,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          6,
+          134,
+          134
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2532
+      },
+      {
+        "scenario": "ordinary-up",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 71,
+        "androidJankyFrames": 18,
+        "androidP95FrameMs": 26,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 14,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          34,
+          71,
+          71
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 982
+      },
+      {
+        "scenario": "ordinary-down",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 65,
+        "androidJankyFrames": 23,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 62,
+        "availablePresentationGapsOver1_5Vsync": 26,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          28,
+          65,
+          65
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1019
+      },
+      {
+        "scenario": "fast-up",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 85,
+        "androidJankyFrames": 8,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 11,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          13,
+          85,
+          85
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1576
+      },
+      {
+        "scenario": "fast-down",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 87,
+        "androidJankyFrames": 9,
+        "androidP95FrameMs": 36,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 13,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          14,
+          87,
+          87
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1626
+      },
+      {
+        "scenario": "fling-up",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 129,
+        "androidJankyFrames": 9,
+        "androidP95FrameMs": 27,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 2,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          6,
+          129,
+          129
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2516
+      },
+      {
+        "scenario": "fling-down",
+        "trial": 2,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 131,
+        "androidJankyFrames": 10,
+        "androidP95FrameMs": 36,
+        "availablePresentedFrames": 64,
+        "availablePresentationGapsOver1_5Vsync": 15,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          8,
+          131,
+          131
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2516
+      },
+      {
+        "scenario": "ordinary-up",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 73,
+        "androidJankyFrames": 15,
+        "androidP95FrameMs": 22,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 15,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          35,
+          73,
+          73
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 998
+      },
+      {
+        "scenario": "ordinary-down",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 71,
+        "androidJankyFrames": 17,
+        "androidP95FrameMs": 26,
+        "availablePresentedFrames": 62,
+        "availablePresentationGapsOver1_5Vsync": 27,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          34,
+          71,
+          71
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1004
+      },
+      {
+        "scenario": "fast-up",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          11,
+          10
+        ],
+        "androidRenderedFrames": 87,
+        "androidJankyFrames": 6,
+        "androidP95FrameMs": 32,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 16,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          14,
+          87,
+          87
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1613
+      },
+      {
+        "scenario": "fast-down",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 85,
+        "androidJankyFrames": 8,
+        "androidP95FrameMs": 34,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 18,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          13,
+          85,
+          85
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 1584
+      },
+      {
+        "scenario": "fling-up",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          10
+        ],
+        "androidRenderedFrames": 132,
+        "androidJankyFrames": 6,
+        "androidP95FrameMs": 31,
+        "availablePresentedFrames": 64,
+        "availablePresentationGapsOver1_5Vsync": 2,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          7,
+          132,
+          132
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2534
+      },
+      {
+        "scenario": "fling-down",
+        "trial": 3,
+        "rowsChanged": true,
+        "visibleRowCountBeforeAfter": [
+          10,
+          11
+        ],
+        "androidRenderedFrames": 132,
+        "androidJankyFrames": 5,
+        "androidP95FrameMs": 28,
+        "availablePresentedFrames": 63,
+        "availablePresentationGapsOver1_5Vsync": 1,
+        "renderedFrameCountAtReleaseAt3_5SecondsAndAfterSnapshot": [
+          7,
+          132,
+          132
+        ],
+        "finalAvailablePresentationAfterReleaseMs": 2502
+      }
+    ],
+    "tabs": [
+      {
+        "name": "tabs",
+        "endChats": true,
+        "Total frames rendered": 85,
+        "Janky frames": 11,
+        "95th percentile": 32,
+        "presented": 59,
+        "hitchGaps": 17,
+        "presentSpanMs": 1798.994501
+      }
+    ],
+    "tabSequence": [
+      {
+        "flow": "tabs",
+        "selected": [
+          "Updates",
+          "Calls",
+          "Communities",
+          "Chats",
+          "You",
+          "Chats",
+          "Communities",
+          "Calls",
+          "Updates",
+          "Chats"
+        ],
+        "rowTaps": 0,
+        "scopes": [
+          "Chat"
+        ],
+        "processSurvived": true,
+        "returnedToChats": true,
+        "toolbarCrash": false,
+        "Total frames rendered": 86,
+        "Janky frames": 7,
+        "95th percentile": 38
+      }
+    ],
+    "flingOffsetVerification": [
+      {
+        "direction": "up",
+        "release": 6256700,
+        "eventsAfterRelease": 1,
+        "scrollOffsetSamples": 0,
+        "distinctOffsets": [],
+        "lastMsAfterRelease": null
+      },
+      {
+        "direction": "down",
+        "release": 6260370,
+        "eventsAfterRelease": 1,
+        "scrollOffsetSamples": 0,
+        "distinctOffsets": [],
+        "lastMsAfterRelease": null
+      }
+    ],
+    "startup": [
+      {
+        "kind": "cold",
+        "run": 1,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 938,
+        "firstSnapshotUpperBoundMs": 4641
+      },
+      {
+        "kind": "warm",
+        "run": 1,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 43,
+        "firstSnapshotUpperBoundMs": 2143
+      },
+      {
+        "kind": "cold",
+        "run": 2,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 949,
+        "firstSnapshotUpperBoundMs": 5002
+      },
+      {
+        "kind": "warm",
+        "run": 2,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 21,
+        "firstSnapshotUpperBoundMs": 2104
+      },
+      {
+        "kind": "cold",
+        "run": 3,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 920,
+        "firstSnapshotUpperBoundMs": 4732
+      },
+      {
+        "kind": "warm",
+        "run": 3,
+        "processLifecycleVerified": true,
+        "androidActivityMs": 29,
+        "firstSnapshotUpperBoundMs": 2113
+      }
+    ],
+    "pagePacedVerification": [
+      {
+        "name": "page-open-1",
+        "openedVerified": true,
+        "Total frames rendered": 30,
+        "Janky frames": 3,
+        "95th percentile": 48,
+        "presented": 30,
+        "hitchGaps": 4,
+        "presentSpanMs": 504.400125
+      },
+      {
+        "name": "page-back-1",
+        "closedVerified": true,
+        "Total frames rendered": 18,
+        "Janky frames": 4,
+        "95th percentile": 65,
+        "presented": 17,
+        "hitchGaps": 4,
+        "presentSpanMs": 333.049084
+      },
+      {
+        "name": "page-open-2",
+        "openedVerified": true,
+        "Total frames rendered": 31,
+        "Janky frames": 3,
+        "95th percentile": 48,
+        "presented": 31,
+        "hitchGaps": 2,
+        "presentSpanMs": 526.055292
+      },
+      {
+        "name": "page-back-2",
+        "closedVerified": true,
+        "Total frames rendered": 19,
+        "Janky frames": 4,
+        "95th percentile": 48,
+        "presented": 18,
+        "hitchGaps": 4,
+        "presentSpanMs": 332.036958
+      },
+      {
+        "name": "page-open-3",
+        "openedVerified": true,
+        "Total frames rendered": 29,
+        "Janky frames": 4,
+        "95th percentile": 48,
+        "presented": 28,
+        "hitchGaps": 5,
+        "presentSpanMs": 491.942251
+      },
+      {
+        "name": "page-back-3",
+        "closedVerified": true,
+        "Total frames rendered": 21,
+        "Janky frames": 3,
+        "95th percentile": 34,
+        "presented": 21,
+        "hitchGaps": 4,
+        "presentSpanMs": 368.075584
+      }
+    ],
+    "pageBurst": [
+      {
+        "flow": "page",
+        "selected": [],
+        "scopes": [
+          "Chat"
+        ],
+        "processSurvived": true,
+        "returnedToChats": true,
+        "toolbarCrash": false,
+        "Total frames rendered": 162,
+        "Janky frames": 30,
+        "95th percentile": 57,
+        "verifiedRowClicks": 3
+      }
+    ],
+    "pageClickDeltaMs": [
+      0,
+      1400,
+      2785
+    ]
+  }
+}

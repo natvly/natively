@@ -262,10 +262,16 @@ final class ControlTests: XCTestCase {
         tap("Open inbox, 100 unread"); count(22)
         capture("restored")
         tap("Next title"); tap("Toggle large ordinary bar")
-        app.swipeDown(); app.swipeDown()
+        let list = try XCTUnwrap(listViewport(app, containing: "Toggle large ordinary bar"))
+        // Enter the scroll edge from a genuinely scrolled position. Pulling
+        // down on an already resting list may only produce an elastic bounce.
+        list.swipeUp()
+        list.swipeDown(velocity: .fast)
+        list.swipeDown(velocity: .fast)
+        Thread.sleep(forTimeInterval: 3)
         capture("ordinary-expanded")
         XCTAssertTrue(app.navigationBars.staticTexts["Workspace"].exists)
-        app.swipeUp()
+        list.swipeUp()
         // A screenshot during native deceleration does not establish settled collapse.
         Thread.sleep(forTimeInterval: 3)
         capture("ordinary-collapsed")
@@ -1048,6 +1054,15 @@ final class ControlTests: XCTestCase {
         }
     }
 
+    // The visible list can be covered at its center by its own controls.
+    // Ask UIKit for the target's scroll ancestor, then verify the actual
+    // target is hittable before tapping it.
+    private func listViewport(_ app: XCUIApplication, containing name: String) -> XCUIElement? {
+        app.scrollViews.containing(.button, identifier: name).allElementsBoundByIndex.last {
+            $0.frame.intersects(app.frame) && !$0.frame.isEmpty
+        }
+    }
+
     func testNativelyManagedAppBarPublicFlow() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: acceptanceBundleIdentifier)
@@ -1059,9 +1074,10 @@ final class ControlTests: XCTestCase {
         func reach(_ name: String) -> XCUIElement {
             for _ in 0..<8 {
                 let target = app.buttons.matching(identifier: name).allElementsBoundByIndex.last
-                let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable })
+                let viewport = listViewport(app, containing: name)
                 if let target, target.isHittable {
                     if name.hasSuffix("action") { return target }
+                    if viewport == nil && app.frame.contains(target.frame) { return target }
                     if let viewport {
                         let bars = app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable }
                         let covered = bars.contains { $0.frame.intersects(target.frame) }
@@ -1069,8 +1085,15 @@ final class ControlTests: XCTestCase {
                     }
                 }
                 guard let target, let viewport else {
-                    XCTFail("Missing measured target/viewport: \(name)")
-                    return app.buttons[name]
+                    // A lazy row has no accessibility ancestor until scrolled into view.
+                    if let list = app.scrollViews.allElementsBoundByIndex.last(where: {
+                        !$0.frame.isEmpty && $0.frame.intersects(app.frame)
+                    }) {
+                        list.swipeUp()
+                    } else {
+                        Thread.sleep(forTimeInterval: 0.25)
+                    }
+                    continue
                 }
                 let earlier = target.frame.midY < viewport.frame.midY
                 viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.25 : 0.8))
@@ -1116,7 +1139,7 @@ final class ControlTests: XCTestCase {
         try capture("detail")
         // UIKit's content-pop gesture must begin outside native controls. The
         // visually narrow labels are hosted by full-width button hit targets.
-        let viewport = app.scrollViews.allElementsBoundByIndex.last!
+        let viewport = try XCTUnwrap(app.scrollViews.allElementsBoundByIndex.last)
         let visible = viewport.frame.intersection(app.frame)
         let occupied = app.buttons.allElementsBoundByIndex.filter { $0.isHittable }.map(\.frame)
             + app.navigationBars.allElementsBoundByIndex.filter { $0.isHittable }.map(\.frame)
@@ -1227,13 +1250,20 @@ final class ControlTests: XCTestCase {
                 let matches = app.buttons.matching(identifier: name).allElementsBoundByIndex
                 if let target = matches.last(where: { $0.isHittable }) {
                     if name.hasSuffix("action") { return target }
-                    let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable })!
-                    if viewport.frame.contains(target.frame) { return target }
+                    let visible = listViewport(app, containing: name)?.frame ?? app.frame
+                    if visible.contains(target.frame) { return target }
                 }
                 guard let target = matches.last,
-                      let viewport = app.scrollViews.allElementsBoundByIndex.last(where: { $0.isHittable }) else {
-                    XCTFail("Missing measured target/viewport: \(name)")
-                    return app.buttons[name]
+                      let viewport = listViewport(app, containing: name) else {
+                    // A lazy row has no accessibility ancestor until scrolled into view.
+                    if let list = app.scrollViews.allElementsBoundByIndex.last(where: {
+                        !$0.frame.isEmpty && $0.frame.intersects(app.frame)
+                    }) {
+                        list.swipeUp()
+                    } else {
+                        Thread.sleep(forTimeInterval: 0.25)
+                    }
+                    continue
                 }
                 let earlier = target.frame.midY < viewport.frame.midY
                 viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: earlier ? 0.2 : 0.8))

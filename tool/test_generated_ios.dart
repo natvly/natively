@@ -49,6 +49,9 @@ Future<void> main(List<String> args) async {
   }
 
   final repo = File.fromUri(Platform.script).parent.parent;
+  final cli =
+      environment['NATIVELY_ACCEPTANCE_CLI'] ??
+      '${Directory(appPath).absolute.parent.path}/sdk/bin/natively';
   final app = Directory(appPath).absolute;
   final source = File('${app.path}/ios/RunnerTests/RunnerTests.swift');
 
@@ -57,6 +60,16 @@ Future<void> main(List<String> args) async {
     groups = selectIosGroups(source.readAsStringSync());
   } on FormatException catch (error) {
     _fail(error.message);
+  }
+  final fixtures = environment['NATIVELY_IOS_FIXTURES'];
+  if (fixtures != null) {
+    final selected = <IosSelection>[];
+    for (final fixture in fixtures.trim().split(RegExp(r'\s+'))) {
+      final matching = groups.where((group) => group.entrypoint == fixture);
+      if (matching.isEmpty) _fail('Unknown iOS fixture: $fixture');
+      selected.addAll(matching);
+    }
+    groups = selected;
   }
   if (only.isNotEmpty) {
     final names = {for (final group in groups) group.name};
@@ -97,7 +110,9 @@ Future<void> main(List<String> args) async {
   ).absolute..createSync(recursive: true);
   // URI tests deliver NSUserActivity directly; no live domain association is
   // claimed. Supply the existing fixture's app-owned allowlist through the CLI.
-  final links = File('${repo.path}/examples/counter/natively_links.json');
+  final links = File(
+    '${repo.path}/test/fixtures/native_acceptance/natively_links.json',
+  );
   final appLinks = File('${app.path}/natively_links.json');
   // The example app already owns this file; copying onto itself would empty it.
   if (links.absolute.resolveSymbolicLinksSync() !=
@@ -228,6 +243,10 @@ Future<void> main(List<String> args) async {
         );
         for (final (setting, value, marker) in steps) {
           await simulatorUi(setting, value);
+          final applied = await simulatorUi(setting);
+          stdout.writeln(
+            "Simulator $setting requested $value, observed $applied",
+          );
           await waitForOutput(
             observer.log,
             observer.done,
@@ -263,7 +282,7 @@ Future<void> main(List<String> args) async {
     }
     final edited = original.replaceFirst(before, after);
 
-    final runtime = await Process.run('${repo.path}/bin/natively', [
+    final runtime = await Process.run(cli, [
       'runtime',
       'info',
       '--machine',
@@ -295,6 +314,13 @@ Future<void> main(List<String> args) async {
     const timeout = Duration(seconds: 60);
     ({Process process, Future<int> done, File log})? attach;
     try {
+      // Cold simulator startup precedes the app's live reload deadline.
+      await waitForOutput(
+        observer.log,
+        observer.done,
+        'The Dart VM service is listening on',
+        const Duration(minutes: 5),
+      );
       await waitForOutput(
         observer.log,
         observer.done,
@@ -329,7 +355,7 @@ Future<void> main(List<String> args) async {
       await waitForOutput(
         attach.log,
         attach.done,
-        'Flutter run key commands.',
+        'Natively run key commands.',
         timeout,
       );
 
@@ -434,7 +460,7 @@ Future<void> main(List<String> args) async {
         ? ['--dart-define=NATIVELY_GATE_E_RECOVERY=true']
         : const <String>[];
     if (built != group.entrypoint) {
-      var status = await run('${repo.path}/bin/natively', [
+      var status = await run(cli, [
         'build',
         'ios',
         '--debug',

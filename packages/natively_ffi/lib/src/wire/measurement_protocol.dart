@@ -31,6 +31,27 @@ abstract final class NativelyMeasurementProtocol {
   /// Current protocol ABI version. Version 1 remains a host-supported legacy format.
   static const int version = 2;
 
+  /// Independently negotiated stock Switch measurement (ADR-0070).
+  static const int switchVersion = 31;
+  static const int switchRecordKind = 7;
+  static const int switchRequestLength = 16;
+
+  /// Independently negotiated stock Slider measurement (ADR-0071).
+  static const int sliderVersion = 32;
+  static const int sliderRecordKind = 8;
+  static const int sliderRequestLength = 24;
+
+  /// Independently negotiated native LinearProgressIndicator fitting (ADR-0072).
+  static const int linearProgressVersion = 33;
+  static const int linearProgressRecordKind = 9;
+  static const int linearProgressRequestLength = 32;
+
+  /// Independently negotiated stock SegmentedButton fitting (ADR-0073).
+  static const int segmentedButtonVersion = 34;
+  static const int segmentedButtonRecordKind = 10;
+  static const int segmentedButtonRecordHeaderLength = 16;
+  static const int segmentedButtonMaxTitleBytes = 32768;
+
   /// Separately negotiated configured-button/context framing (ADR-0037).
   static const int configuredButtonVersion = 3;
   static const int styledButtonVersion = 4;

@@ -5,9 +5,9 @@ final class NativeThemeTests: XCTestCase {
     func testAccentOnlyAndInvalidDeclarations() throws {
         let palette = try XCTUnwrap(NativelyThemePalette.decode("[1,1,4279665482,null]"))
         XCTAssertEqual(palette.brightness, 1)
-        XCTAssertEqual(palette.accent, 0xff16834a)
+        XCTAssertEqual(palette.accent, .literal(NativelyColorComponents(argb: 0xff16834a)))
         XCTAssertNil(palette.roles)
-        for encoded in ["[]", "[2,1,null,null]", "[true,1,null,null]",
+        for encoded in ["[]", "[3,1,null,null]", "[true,1,null,null]",
                         "[1,2,null,null]", "[1,1,-1,null]",
                         "[1,1,4294967296,null]", "[1,1,1.5,null]",
                         "[1,1,null,{}]", "[1,1,null,null,0,0]"] {
@@ -236,14 +236,14 @@ final class NativeSelectedIconTests: XCTestCase {
 
         let background = prefix + #"{"version":15,"badges":["8",""],"iosBadgeAppearance":{"backgroundColor":4278190335}}]"#
         bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(background)))
-        XCTAssertEqual(item.badgeColor, NativelyTextStyleResolver.resolveColor(0xff0000ff))
+        XCTAssertEqual(item.badgeColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff0000ff)))
         XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor, .orange)
 
         let foreground = prefix + #"{"version":15,"badges":["8",""],"iosBadgeAppearance":{"foregroundColor":4294967040}}]"#
         bar.configure(try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(foreground)))
         XCTAssertEqual(item.badgeColor, .purple)
         XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor,
-                       NativelyTextStyleResolver.resolveColor(0xffffff00))
+                       NativelyTextStyleResolver.resolveColor(UInt32(0xffffff00)))
         XCTAssertEqual(item.badgeValue, "8")
         XCTAssertEqual(bar.items?.last?.badgeValue, "")
 
@@ -288,9 +288,9 @@ final class NativeSelectedIconTests: XCTestCase {
         let both = destinations + #"{"version":15,"badges":["2",null],"iosMinimizeBehavior":"onScrollDown","iosBadgeAppearance":{"backgroundColor":4278255360,"foregroundColor":4278190080}}]"#
         let paint = try XCTUnwrap(NativelyNavigationBarView.Configuration.decode(both))
         bar.configure(paint)
-        XCTAssertEqual(item.badgeColor, NativelyTextStyleResolver.resolveColor(0xff00ff00))
+        XCTAssertEqual(item.badgeColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff00ff00)))
         XCTAssertEqual(item.badgeTextAttributes(for: .normal)?[.foregroundColor] as? UIColor,
-                       NativelyTextStyleResolver.resolveColor(0xff000000))
+                       NativelyTextStyleResolver.resolveColor(UInt32(0xff000000)))
         XCTAssertNil(independent.badgeColor)
         XCTAssertEqual(item.badgeValue, "2")
         XCTAssertEqual(controller.selectedIndex, 1)
@@ -304,7 +304,7 @@ final class NativeSelectedIconTests: XCTestCase {
         bar.detachSearch()
         XCTAssertEqual(item.badgeColor, originalBackground)
         XCTAssertEqual(item.badgeTextAttributes(for: .normal) as NSDictionary?, originalText)
-        XCTAssertEqual(independent.badgeColor, NativelyTextStyleResolver.resolveColor(0xff00ff00))
+        XCTAssertEqual(independent.badgeColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff00ff00)))
     }
 
     @MainActor
@@ -1063,7 +1063,7 @@ final class NativeThemedButtonTests: XCTestCase {
             let button = NativelyMeasurementHost.makeConfiguredButton(input)
             let identity = ObjectIdentifier(button)
             XCTAssertNil(button.configuration?.baseForegroundColor)
-            XCTAssertEqual(button.tintColor, NativelyTextStyleResolver.resolveColor(0xff16834a))
+            XCTAssertEqual(button.tintColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff16834a)))
             button.isHighlighted = true
             var next = input
             next.nativeTheme = nil

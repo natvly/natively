@@ -7,11 +7,14 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import 'app_bar_theme.dart';
+import 'color_resolution.dart';
 import 'color_scheme.dart';
 import 'divider_theme.dart';
 import 'icon_button_theme.dart';
 import 'label_button_themes.dart';
+import 'media_query.dart';
 import 'navigation/navigation_bar_theme_data.dart';
+import 'text_button.dart' show IOSButtonStyle;
 import 'text_button_theme.dart';
 import 'text_style.dart';
 
@@ -65,6 +68,18 @@ final class GroupedListThemeData {
   int get hashCode => backgroundColor.hashCode;
 }
 
+final class ButtonThemeData {
+  const ButtonThemeData({this.ios});
+  final IOSButtonStyle? ios;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ButtonThemeData && other.ios == ios;
+
+  @override
+  int get hashCode => ios.hashCode;
+}
+
 /// Experimental native theme values with per-control semantic color mapping.
 /// Null tokens preserve the existing native defaults and font metric contract.
 final class ThemeData {
@@ -77,6 +92,7 @@ final class ThemeData {
     this.backgroundColor,
     this.accentColor,
     this.textStyle,
+    this.buttonTheme = const ButtonThemeData(),
     this.textButtonTheme = const TextButtonThemeData(),
     this.filledButtonTheme = const FilledButtonThemeData(),
     this.outlinedButtonTheme = const OutlinedButtonThemeData(),
@@ -107,6 +123,7 @@ final class ThemeData {
 
   /// Application fallback for text-button component themes; defaults to empty style data.
   final TextButtonThemeData textButtonTheme;
+  final ButtonThemeData buttonTheme;
 
   /// Application fallback for filled-button component themes, including tonal.
   final FilledButtonThemeData filledButtonTheme;
@@ -167,6 +184,7 @@ final class ThemeData {
     Color? backgroundColor,
     Color? accentColor,
     TextStyle? textStyle,
+    ButtonThemeData? buttonTheme,
     TextButtonThemeData? textButtonTheme,
     FilledButtonThemeData? filledButtonTheme,
     OutlinedButtonThemeData? outlinedButtonTheme,
@@ -183,6 +201,7 @@ final class ThemeData {
     backgroundColor: backgroundColor ?? this.backgroundColor,
     accentColor: accentColor ?? this.accentColor,
     textStyle: textStyle ?? this.textStyle,
+    buttonTheme: buttonTheme ?? this.buttonTheme,
     textButtonTheme: textButtonTheme ?? this.textButtonTheme,
     filledButtonTheme: filledButtonTheme ?? this.filledButtonTheme,
     outlinedButtonTheme: outlinedButtonTheme ?? this.outlinedButtonTheme,
@@ -204,6 +223,7 @@ final class ThemeData {
           other.backgroundColor == backgroundColor &&
           other.accentColor == accentColor &&
           other.textStyle == textStyle &&
+          other.buttonTheme == buttonTheme &&
           other.textButtonTheme == textButtonTheme &&
           other.filledButtonTheme == filledButtonTheme &&
           other.outlinedButtonTheme == outlinedButtonTheme &&
@@ -222,6 +242,7 @@ final class ThemeData {
     backgroundColor,
     accentColor,
     textStyle,
+    buttonTheme,
     textButtonTheme,
     filledButtonTheme,
     outlinedButtonTheme,
@@ -389,7 +410,7 @@ Color? groupedListBackgroundOf(BuildContext context) {
   final scaffold = ScaffoldSurfaceScope.maybeOf(context);
   final surface = scaffold?.explicitColor ?? themedPageSurfaceOf(context);
   if (surface != null &&
-      surface.alpha < 255 &&
+      (surface.isAdaptiveColor || surface.a < 1) &&
       surface == scaffold?.paintedColor) {
     // The Scaffold already composites this fill with its own backdrop.
     return const Color(0x00000000);
@@ -442,85 +463,107 @@ NavigationBarThemeData navigationBarThemeOf(BuildContext context) {
 /// Colors are paint inputs and never part of an intrinsic measurement request.
 Map<String, NativeValue> nativeThemeProperties(
   BuildContext context,
-  ConfiguredButtonMeasurementContext? host,
-) {
-  if (context.getInheritedWidgetOfExactType<Theme>() == null) return const {};
-  final scheme = Theme.colorSchemeOf(context);
-  final accent = Theme.accentColorOf(context);
+  ConfiguredButtonMeasurementContext? host, {
+  Color? accentOverride,
+}) {
+  final hasTheme = context.getInheritedWidgetOfExactType<Theme>() != null;
+  if (!hasTheme && accentOverride == null) return const {};
+  final scheme = hasTheme ? Theme.colorSchemeOf(context) : null;
+  final accent =
+      accentOverride ?? (hasTheme ? Theme.accentColorOf(context) : null);
   if (scheme == null && accent == null) return const {};
   requireNativeThemeCapability(host);
-  final surface = Theme.backgroundColorOf(context) ?? scheme?.surface;
+  final surface = hasTheme
+      ? Theme.backgroundColorOf(context) ?? scheme?.surface
+      : null;
   final roles = scheme == null
       ? null
-      : <String, int>{
-          'primary': scheme.primary.value,
-          'onPrimary': scheme.onPrimary.value,
-          'primaryContainer': scheme.primaryContainer.value,
-          'onPrimaryContainer': scheme.onPrimaryContainer.value,
-          'primaryFixed': scheme.primaryFixed.value,
-          'primaryFixedDim': scheme.primaryFixedDim.value,
-          'onPrimaryFixed': scheme.onPrimaryFixed.value,
-          'onPrimaryFixedVariant': scheme.onPrimaryFixedVariant.value,
-          'secondary': scheme.secondary.value,
-          'onSecondary': scheme.onSecondary.value,
-          'secondaryContainer': scheme.secondaryContainer.value,
-          'onSecondaryContainer': scheme.onSecondaryContainer.value,
-          'secondaryFixed': scheme.secondaryFixed.value,
-          'secondaryFixedDim': scheme.secondaryFixedDim.value,
-          'onSecondaryFixed': scheme.onSecondaryFixed.value,
-          'onSecondaryFixedVariant': scheme.onSecondaryFixedVariant.value,
-          'tertiary': scheme.tertiary.value,
-          'onTertiary': scheme.onTertiary.value,
-          'tertiaryContainer': scheme.tertiaryContainer.value,
-          'onTertiaryContainer': scheme.onTertiaryContainer.value,
-          'tertiaryFixed': scheme.tertiaryFixed.value,
-          'tertiaryFixedDim': scheme.tertiaryFixedDim.value,
-          'onTertiaryFixed': scheme.onTertiaryFixed.value,
-          'onTertiaryFixedVariant': scheme.onTertiaryFixedVariant.value,
-          'error': scheme.error.value,
-          'onError': scheme.onError.value,
-          'errorContainer': scheme.errorContainer.value,
-          'onErrorContainer': scheme.onErrorContainer.value,
-          'surface': scheme.surface.value,
-          'onSurface': scheme.onSurface.value,
-          'surfaceDim': scheme.surfaceDim.value,
-          'surfaceBright': scheme.surfaceBright.value,
-          'surfaceContainerLowest': scheme.surfaceContainerLowest.value,
-          'surfaceContainerLow': scheme.surfaceContainerLow.value,
-          'surfaceContainer': scheme.surfaceContainer.value,
-          'surfaceContainerHigh': scheme.surfaceContainerHigh.value,
-          'surfaceContainerHighest': scheme.surfaceContainerHighest.value,
-          'onSurfaceVariant': scheme.onSurfaceVariant.value,
-          'outline': scheme.outline.value,
-          'outlineVariant': scheme.outlineVariant.value,
-          'shadow': scheme.shadow.value,
-          'scrim': scheme.scrim.value,
-          'inverseSurface': scheme.inverseSurface.value,
-          'onInverseSurface': scheme.onInverseSurface.value,
-          'inversePrimary': scheme.inversePrimary.value,
-          'surfaceTint': scheme.surfaceTint.value,
+      : <String, Color>{
+          'primary': scheme.primary,
+          'onPrimary': scheme.onPrimary,
+          'primaryContainer': scheme.primaryContainer,
+          'onPrimaryContainer': scheme.onPrimaryContainer,
+          'primaryFixed': scheme.primaryFixed,
+          'primaryFixedDim': scheme.primaryFixedDim,
+          'onPrimaryFixed': scheme.onPrimaryFixed,
+          'onPrimaryFixedVariant': scheme.onPrimaryFixedVariant,
+          'secondary': scheme.secondary,
+          'onSecondary': scheme.onSecondary,
+          'secondaryContainer': scheme.secondaryContainer,
+          'onSecondaryContainer': scheme.onSecondaryContainer,
+          'secondaryFixed': scheme.secondaryFixed,
+          'secondaryFixedDim': scheme.secondaryFixedDim,
+          'onSecondaryFixed': scheme.onSecondaryFixed,
+          'onSecondaryFixedVariant': scheme.onSecondaryFixedVariant,
+          'tertiary': scheme.tertiary,
+          'onTertiary': scheme.onTertiary,
+          'tertiaryContainer': scheme.tertiaryContainer,
+          'onTertiaryContainer': scheme.onTertiaryContainer,
+          'tertiaryFixed': scheme.tertiaryFixed,
+          'tertiaryFixedDim': scheme.tertiaryFixedDim,
+          'onTertiaryFixed': scheme.onTertiaryFixed,
+          'onTertiaryFixedVariant': scheme.onTertiaryFixedVariant,
+          'error': scheme.error,
+          'onError': scheme.onError,
+          'errorContainer': scheme.errorContainer,
+          'onErrorContainer': scheme.onErrorContainer,
+          'surface': scheme.surface,
+          'onSurface': scheme.onSurface,
+          'surfaceDim': scheme.surfaceDim,
+          'surfaceBright': scheme.surfaceBright,
+          'surfaceContainerLowest': scheme.surfaceContainerLowest,
+          'surfaceContainerLow': scheme.surfaceContainerLow,
+          'surfaceContainer': scheme.surfaceContainer,
+          'surfaceContainerHigh': scheme.surfaceContainerHigh,
+          'surfaceContainerHighest': scheme.surfaceContainerHighest,
+          'onSurfaceVariant': scheme.onSurfaceVariant,
+          'outline': scheme.outline,
+          'outlineVariant': scheme.outlineVariant,
+          'shadow': scheme.shadow,
+          'scrim': scheme.scrim,
+          'inverseSurface': scheme.inverseSurface,
+          'onInverseSurface': scheme.onInverseSurface,
+          'inversePrimary': scheme.inversePrimary,
+          'surfaceTint': scheme.surfaceTint,
         };
-  for (final value in [
-    if (accent != null) accent.value,
-    if (surface != null) surface.value,
-    ...?roles?.values,
-  ]) {
-    if (value < 0 || value > 0xffffffff) {
-      throw ArgumentError.value(
-        value,
-        'color',
-        'Expected unsigned 32-bit ARGB.',
-      );
-    }
-  }
+  final projectedRoles = roles?.map(
+    (name, color) => MapEntry(
+      name,
+      projectColorForHost(
+        color,
+        context,
+        asIOSViewTint: name == 'primary' || name == 'onSurfaceVariant',
+      ).toColorRecord(),
+    ),
+  );
+  final projectedAccent = accent == null
+      ? null
+      : projectColorForHost(
+          accent,
+          context,
+          asIOSViewTint: true,
+        ).toColorRecord();
+  final projectedSurface = surface == null
+      ? null
+      : projectColorForHost(surface, context).toColorRecord();
+  final advanced = [
+    projectedAccent,
+    projectedSurface,
+    ...?projectedRoles?.values,
+  ].any((value) => value != null && value is! int);
   return {
     'nativeTheme': NativeValue.string(
       jsonEncode([
-        1,
-        Theme.brightnessOf(context) == Brightness.dark ? 0 : 1,
-        accent?.value,
-        roles,
-        if (surface != null) surface.value,
+        advanced ? 2 : 1,
+        (hasTheme
+                    ? Theme.brightnessOf(context)
+                    : MediaQuery.maybeOf(context)?.platformBrightness) ==
+                Brightness.dark
+            ? 0
+            : 1,
+        projectedAccent,
+        projectedRoles,
+        ?projectedSurface,
       ]),
     ),
   };

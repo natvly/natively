@@ -9,6 +9,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void _noop() {}
 
 void main() {
@@ -28,7 +30,7 @@ void main() {
                   child: SizedBox(
                     width: 50,
                     height: 30,
-                    child: Button(label: 'Moved', onPressed: _noop),
+                    child: FixedActionLeaf(label: 'Moved', onPressed: _noop),
                   ),
                 ),
               ],
@@ -66,7 +68,7 @@ void main() {
                     child: SizedBox(
                       width: 50,
                       height: 30,
-                      child: Button(label: 'Moved', onPressed: _noop),
+                      child: FixedActionLeaf(label: 'Moved', onPressed: _noop),
                     ),
                   ),
                 ],
@@ -119,7 +121,7 @@ void main() {
                   top: 10,
                   width: 100,
                   height: 40,
-                  child: Button(label: 'Resize', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'Resize', onPressed: _noop),
                 ),
               ],
             ),
@@ -155,7 +157,7 @@ void main() {
                     top: 10,
                     width: 120,
                     height: 40,
-                    child: Button(label: 'Resize', onPressed: _noop),
+                    child: FixedActionLeaf(label: 'Resize', onPressed: _noop),
                   ),
                 ],
               ),
@@ -195,7 +197,7 @@ void main() {
                 child: SizedBox(
                   width: 40,
                   height: 20,
-                  child: Button(label: 'Partial', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'Partial', onPressed: _noop),
                 ),
               ),
               Positioned(
@@ -203,7 +205,7 @@ void main() {
                 top: 5,
                 width: 30,
                 height: 30,
-                child: Button(label: 'FullyFixed', onPressed: _noop),
+                child: FixedActionLeaf(label: 'FullyFixed', onPressed: _noop),
               ),
             ],
           ),
@@ -250,7 +252,7 @@ void main() {
                   child: SizedBox(
                     width: 40,
                     height: 20,
-                    child: Button(label: 'Partial', onPressed: _noop),
+                    child: FixedActionLeaf(label: 'Partial', onPressed: _noop),
                   ),
                 ),
                 Positioned(
@@ -258,7 +260,7 @@ void main() {
                   top: 5,
                   width: 30,
                   height: 30,
-                  child: Button(label: 'FullyFixed', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'FullyFixed', onPressed: _noop),
                 ),
               ],
             ),
@@ -366,7 +368,7 @@ void main() {
                   top: 10,
                   width: 80,
                   height: 80,
-                  child: Button(label: 'First', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'First', onPressed: _noop),
                 ),
                 Positioned(
                   key: key2,
@@ -374,7 +376,7 @@ void main() {
                   top: 30,
                   width: 80,
                   height: 80,
-                  child: Button(label: 'Second', onPressed: _noop),
+                  child: FixedActionLeaf(label: 'Second', onPressed: _noop),
                 ),
               ],
             ),
@@ -416,7 +418,7 @@ void main() {
                     top: 30,
                     width: 80,
                     height: 80,
-                    child: Button(label: 'Second', onPressed: _noop),
+                    child: FixedActionLeaf(label: 'Second', onPressed: _noop),
                   ),
                   Positioned(
                     key: key1,
@@ -424,7 +426,7 @@ void main() {
                     top: 10,
                     width: 80,
                     height: 80,
-                    child: Button(label: 'First', onPressed: _noop),
+                    child: FixedActionLeaf(label: 'First', onPressed: _noop),
                   ),
                 ],
               ),

@@ -84,6 +84,22 @@ restores the native zero override. UIKit owns indicator layout, travel,
 bounce, visibility and thumb interaction. Older hosts keep their
 existing track and scroll content geometry.
 
+## Ordinary lazy scroll indicator under a standalone footer
+
+For an ordinary vertical lazy viewport with a native scrollbar, the
+Scaffold already resolves the part of its floating footer outside the
+scroll owner's automatic adjustment. The lazy viewport projects that
+clearance to the bottom edge of the UIKit indicator. When the tab
+controller physically hosts the scroll, the existing clearance is zero
+and UIKit controls the whole track. Content padding, scroll range and
+gesture ownership continue to follow the existing layout contract.
+
+This uses an independent optional host capability. A host without it
+continues to draw its existing indicator. A nested Scaffold that inherits
+its footer must also invalidate the enclosing footer owner's geometry
+when its primary scroll mounts or retires, including after asynchronous
+content replaces a loading state.
+
 ## Ordinary standalone grouped viewport
 
 UIKit ListTile capability 9 includes capability 8. On iOS 26 and later,

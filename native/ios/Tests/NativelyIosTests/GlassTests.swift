@@ -15,7 +15,7 @@ final class GlassTests: XCTestCase {
         let control = UIButton(frame: CGRect(x: 0, y: 0, width: 50, height: 30))
         glass.foreground.addSubview(control)
 
-        let tint = NativelyTextStyleResolver.resolveColor(0x66008000)
+        let tint = NativelyTextStyleResolver.resolveColor(UInt32(0x66008000))
         let authored = try XCTUnwrap(NativelyGlassAppearance.decode("[1,true,1711308800,[2,18,0,7,0]]"))
         glass.applyAppearance(authored)
         glass.applyTransparencyPreference(false)
@@ -124,7 +124,7 @@ final class GlassTests: XCTestCase {
         XCTAssertEqual(first.effectiveRadius(corner: .topLeft), 25, accuracy: 0.01)
         let styled = try XCTUnwrap(first.effect as? UIGlassEffect)
         XCTAssertTrue(styled.isInteractive)
-        XCTAssertEqual(styled.tintColor, NativelyTextStyleResolver.resolveColor(0xff008000))
+        XCTAssertEqual(styled.tintColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff008000)))
         XCTAssertTrue(root.hitTest(CGPoint(x: 35, y: 25), with: nil) === button)
         XCTAssertTrue(root.hitTest(CGPoint(x: 76, y: 25), with: nil) === behind)
 
@@ -159,6 +159,136 @@ final class GlassTests: XCTestCase {
         XCTAssertNil(reset.tintColor)
     }
 
+    func testGlassRemovalPublishesInItsNativeContentContainer() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive })
+        let previousWindow = scene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            previousWindow?.makeKey()
+        }
+
+        var types = ["GlassContainer"]
+        if #available(iOS 26.0, *) { types.append("GlassGroup") }
+        for type in types {
+            let host = NativelyIosHost()
+            host.rootView = controller.view
+            defer { host.reset() }
+            XCTAssertEqual(host.setPresentationController(controller), .ok)
+            XCTAssertEqual(apply(host, [
+                node(1, "UIView"), node(2, type),
+                node(3, "UIButton"), node(4, "UIButton"), node(5, "UIView"),
+                frame(1, [0, 0, 200, 100]), frame(2, [0, 0, 160, 60]),
+                frame(3, [0, 0, 60, 44]), frame(4, [70, 0, 60, 44]),
+                frame(5, [0, 70, 40, 20]),
+                child(3, parent: 1, id: 2), child(3, parent: 1, id: 5, index: 1),
+                child(3, parent: 2, id: 3), child(3, parent: 2, id: 4, index: 1),
+            ]), .ok)
+            XCTAssertEqual(host.mountContentRoot(1), .ok)
+            controller.view.layoutIfNeeded()
+
+            let glass = try XCTUnwrap(host.nativeView(2))
+            let kept = try XCTUnwrap(host.nativeView(3))
+            let removed = try XCTUnwrap(host.nativeView(4))
+            let content = try XCTUnwrap(removed.superview)
+            XCTAssertFalse(content === glass)
+            XCTAssertTrue(kept.superview === content)
+
+            let identity = NativelyPublicationIdentity(sessionEpoch: host.navigationEpoch,
+                boundaryNodeId: 2, publicationId: 1, expectedPublishedGeneration: 0, candidateRootId: 0)
+            XCTAssertEqual(host.openPublication(.init(identity: identity, oldRootId: 5, scopeKind: 0)),
+                           .publicationScopeMismatch)
+            XCTAssertEqual(host.openPublication(.init(identity: identity, oldRootId: 4, scopeKind: 0)), .ok)
+            XCTAssertTrue(removed.accessibilityElementsHidden)
+            XCTAssertFalse(kept.accessibilityElementsHidden)
+            XCTAssertEqual(host.stagePublication(.init(identity: identity, revision: 1,
+                requirements: [], mutations: [])), .ok)
+
+            let publish = NativelyPublicationPublish(identity: identity, stageRevision: 1, mutationBytes: Data(),
+                mutations: [.removeChild(parentId: 2, childId: 4), .deleteNode(id: 4)])
+            XCTAssertEqual(host.publishPublication(publish), .ok)
+            XCTAssertNil(host.nativeView(4))
+            XCTAssertNil(removed.superview)
+            XCTAssertTrue(host.nativeView(2) === glass)
+            XCTAssertTrue(host.nativeView(3) === kept)
+            XCTAssertEqual(content.subviews, [kept])
+        }
+    }
+
+    func testGlassMorphPreservesCommittedFramesAndReleasesDepartedViews() throws {
+        guard #available(iOS 26.0, *), !UIAccessibility.isReduceMotionEnabled else {
+            throw XCTSkip("Glass morph requires native glass with motion enabled")
+        }
+        XCTAssertEqual(natively_ios_glass_morph_version(), 1)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive })
+        let previousWindow = scene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        let host = NativelyIosHost()
+        host.rootView = controller.view
+        defer {
+            host.reset()
+            window.isHidden = true
+            previousWindow?.makeKey()
+        }
+
+        XCTAssertEqual(apply(host, [
+            node(1, "GlassGroup"), node(2, "GlassContainer"), node(3, "UILabel"),
+            flag(1, "glassMorph"), flag(2, "glassForegroundBlur"), spacing(1, 10),
+            frame(1, [0, 0, 130, 60]), frame(2, [35, 0, 60, 60]), frame(3, [10, 10, 40, 40]),
+            child(3, parent: 1, id: 2), child(3, parent: 2, id: 3),
+        ]), .ok)
+        XCTAssertEqual(host.mountContentRoot(1), .ok)
+        let group = try XCTUnwrap(host.nativeView(1) as? NativelyGlassView)
+        let retained = try XCTUnwrap(host.nativeView(2))
+        let label = try XCTUnwrap(host.nativeView(3) as? UILabel)
+        label.text = "Left"
+        group.layoutIfNeeded()
+
+        XCTAssertEqual(apply(host, [
+            node(4, "GlassContainer"), node(5, "UILabel"), flag(4, "glassForegroundBlur"),
+            frame(2, [0, 0, 60, 60]), frame(4, [70, 0, 60, 60]), frame(5, [10, 10, 40, 40]),
+            child(3, parent: 1, id: 4, index: 1), child(3, parent: 4, id: 5),
+        ]), .ok)
+        XCTAssertEqual(retained.frame, CGRect(x: 0, y: 0, width: 60, height: 60))
+        XCTAssertTrue(host.nativeView(3) === label)
+        XCTAssertNotNil(retained.layer.animation(forKey: "natively.glassMorph.geometry"))
+        XCTAssertNotNil(label.layer.animation(forKey: "natively.glassMorph.foreground"))
+
+        var deletion = Data([2])
+        put(UInt64(5), into: &deletion)
+        var surfaceDeletion = Data([2])
+        put(UInt64(4), into: &surfaceDeletion)
+        XCTAssertEqual(apply(host, [
+            child(5, parent: 4, id: 5), deletion,
+            child(5, parent: 1, id: 4), surfaceDeletion, frame(2, [35, 0, 60, 60]),
+        ]), .ok)
+        XCTAssertNil(host.nativeView(4))
+        XCTAssertNil(host.nativeView(5))
+        XCTAssertTrue(host.nativeView(2) === retained)
+        XCTAssertEqual(retained.frame.minX, 35)
+        let replicas = group.contentView.subviews.filter { $0 !== retained }
+        XCTAssertEqual(replicas.count, 1)
+        XCTAssertTrue(replicas.allSatisfy { !$0.isUserInteractionEnabled && $0.accessibilityElementsHidden })
+    }
+
+    private func flag(_ id: UInt64, _ name: String) -> Data {
+        var body = Data([7])
+        put(id, into: &body)
+        string(name, into: &body)
+        body.append(contentsOf: [1, 1])
+        return body
+    }
+
     private func node(_ id: UInt64, _ type: String) -> Data {
         var body = Data([1])
         put(id, into: &body)
@@ -177,7 +307,7 @@ final class GlassTests: XCTestCase {
         var body = Data([opcode])
         put(parent, into: &body)
         put(id, into: &body)
-        put(index, into: &body)
+        if opcode != 5 { put(index, into: &body) }
         return body
     }
 

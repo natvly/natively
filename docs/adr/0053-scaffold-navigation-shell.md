@@ -145,6 +145,9 @@ its normal keyboard and floating-action exclusions. It offers the full
 body viewport only along the active, single-body composition path to an
 outer primary scroll candidate. Nested Scaffolds without their own bottom
 chrome and the selected child of an IndexedStack can carry that path.
+A LayoutBuilder carries the path through its current built child. The measured
+Scaffold rechecks discovery after body layout so a builder that mounts or
+removes a scroll is reflected in the viewport and resting clearance.
 When a managed standard AppBar gives a grouped tab body its full
 viewport, that same retained body can keep the viewport while inactive
 under the same standalone clearance owner, obstruction and window
@@ -197,18 +200,16 @@ amendment below describes its native scroll association.
 
 ### Residual safe area for ordinary page content
 
-The Scaffold's measured body outlet consumes the residual safe area for
-ordinary iOS and Android bodies. The Navigator's existing route-content
-outlet provides the same policy for a bare ordinary page. A nested Scaffold,
-detached presentation or native automatic-inset scroll keeps ownership of its
-own viewport. For a static body, the outlet insets the content without moving
-the route or Scaffold background. A directly owned nonautomatic scroll adds
-the residual edges to authored content padding, preserving the scrolling
-viewport. Both paths remove only the edges they consume from descendant
-`MediaQuery`; a nested `SafeArea` therefore contributes its own minimum or
-authored padding once. Existing bar, keyboard and accessory reservations are
-measured first. Explicit Scaffold body extension and separate sheet and
-overlay policies retain their existing geometry.
+Static Scaffold bodies and bare ordinary pages fill their allocated body or
+route rectangle. They pass the residual safe-area insets to descendants.
+An explicit SafeArea consumes the requested edges. This supersedes the
+previous default of padding every static body. Applications that depended on
+that default should wrap the foreground that needs protection in SafeArea.
+
+Measured bars, keyboard clearance, sheet and overlay geometry retain their
+own policies. Scroll viewports keep their existing content-inset behavior.
+The body outlet does not inspect or classify decorative and interactive
+children to determine their safe area.
 
 ## Native label policy, tooltips and paired availability
 

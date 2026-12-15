@@ -6,7 +6,7 @@
 //   - Pure Dart-computed native child frames
 //   - Overlapping child ordering
 //   - Retained native control identity across State updates
-//   - Button event round-trip
+//   - FixedActionLeaf event round-trip
 //   - Complete virtualization of layout-only nodes (0 NativeNodes for Stack/Positioned)
 
 import 'package:natively_engine/natively_engine.dart';
@@ -16,10 +16,12 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void main() {
   group('Phase 8 Stack Acceptance', () {
     test(
-      'Stack acceptance tree with non-positioned base, positioned Text, and positioned Button',
+      'Stack acceptance tree with non-positioned base, positioned Text, and positioned FixedActionLeaf',
       () {
         final consumer = _RecordingConsumer();
         final fakeMeasurement = FakeIntrinsicMeasurementService()
@@ -64,7 +66,7 @@ void main() {
         engine.flush();
 
         // Verify layout virtualization:
-        // 1 root (UIView) + 2 Text (NativeParagraph) + 1 Button (UIButton) = 4 native nodes
+        // 1 root (UIView) + 2 Text (NativeParagraph) + 1 FixedActionLeaf (UIButton) = 4 native nodes
         // Stack, Positioned, SizedBox MUST NOT produce NativeNodes
         expect(engine.committedSnapshot.nodeCount, 4);
         final viewTypes =
@@ -104,11 +106,11 @@ void main() {
         // Overlay Text: Positioned(left: 20, top: 50, width: 80, height: 20)
         expect(overlayNode.frame, const Rect.fromLTWH(20, 50, 80, 20));
 
-        // Action Button: Positioned(right: 15, bottom: 20, width: 100, height: 44)
+        // Action FixedActionLeaf: Positioned(right: 15, bottom: 20, width: 100, height: 44)
         // x = 300 - 15 - 100 = 185, y = 300 - 20 - 44 = 236
         expect(buttonNode.frame, const Rect.fromLTWH(185, 236, 100, 44));
 
-        // Verify subviews / child order: [Background, Overlay, Button]
+        // Verify subviews / child order: [Background, Overlay, FixedActionLeaf]
         final rootId = engine.committedSnapshot.rootId;
         expect(engine.committedSnapshot[rootId!]?.children, [
           bgId,
@@ -194,7 +196,7 @@ class _StackAcceptanceWidgetState extends State<_StackAcceptanceWidget> {
           bottom: 20,
           width: 100,
           height: 44,
-          child: Button(
+          child: FixedActionLeaf(
             label: 'Tap Me',
             onPressed: () => setState(() => count++),
           ),

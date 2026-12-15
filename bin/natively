@@ -4,4 +4,4 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-exec dart run "$REPO_ROOT/packages/natively_cli/bin/natively.dart" "$@"
+exec "${NATIVELY_DART:-dart}" --packages="$REPO_ROOT/.dart_tool/package_config.json" "$REPO_ROOT/packages/natively_cli/bin/natively.dart" "$@"

@@ -6,28 +6,17 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/data/in_memory_conversation.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/chat_message.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/conversation_repository.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/chat_controller.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/chat_screen.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/chat_call_icon.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/chat_options.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/contact_header.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/day_separator.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/message_bubble.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/widgets/message_list.dart';
+import '../fixtures/chat/features/chat/data/in_memory_conversation.dart';
+import '../fixtures/chat/features/chat/domain/chat_message.dart';
+import '../fixtures/chat/features/chat/domain/conversation_repository.dart';
+import '../fixtures/chat/features/chat/presentation/chat_controller.dart';
+import '../fixtures/chat/features/chat/presentation/chat_screen.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/chat_call_icon.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/chat_options.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/contact_header.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/day_separator.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/message_bubble.dart';
+import '../fixtures/chat/features/chat/presentation/widgets/message_list.dart';
 
 import '../fixtures/chat_history_fixture.dart';
 
@@ -586,7 +575,7 @@ void main() {
 
       fixture.safePadding(const EdgeInsets.only(left: 24, right: 7, top: 18));
 
-      // Scaffold consumes the safe edges for this ordinary body. The list
+      // The explicit SafeArea consumes the remaining side insets. The list
       // contributes 16 more points on each side in its own coordinates.
       final nodes = fixture.engine.committedSnapshot.nodes;
       final scroll = nodes.values.singleWhere(

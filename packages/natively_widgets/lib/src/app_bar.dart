@@ -234,7 +234,7 @@ class AppBar extends NativeControl {
   /// the application retains and disposes the external search controller.
   final AppBarSearch? search;
 
-  /// One admitted Button/TextButton/IconButton, optionally through component wrappers.
+  /// One admitted TextButton/IconButton, optionally through component wrappers.
   /// Its callback owns the action; custom leading does not implicitly pop a route.
   /// UIKit custom/hidden back can disable native back swipes; no synthetic gesture
   /// fallback is installed.
@@ -535,9 +535,7 @@ class _AppBarElement extends NativeControlElement {
     if (candidate is _AppBarContents) {
       return _AppBarContentsElement(candidate, this);
     }
-    if (candidate is TextButton ||
-        candidate is IconButton ||
-        candidate is Button) {
+    if (candidate is TextButton || candidate is IconButton) {
       return _ConfiguredButtonElement(candidate as NativeControl, hosted: true);
     }
     if (candidate.runtimeType == Text) {
@@ -883,7 +881,17 @@ class _AppBarElement extends NativeControlElement {
         ),
       if (_supportsPaint && paint.any((color) => color != null))
         'appBarPaint': NativeValue.string(
-          jsonEncode([1, for (final color in paint) color?.value]),
+          jsonEncode([
+            1,
+            for (var index = 0; index < paint.length; index++)
+              paint[index] == null
+                  ? null
+                  : projectColorForHost(
+                      paint[index]!,
+                      this,
+                      asIOSViewTint: index == 1,
+                    ).toColorRecord(),
+          ]),
         ),
       if (contents?.search case final _AppBarSearchElement element)
         'searchNode': NativeValue.int(element.nativeId.value),
@@ -1003,11 +1011,7 @@ class _AppBarElement extends NativeControlElement {
     }
 
     int representation(_ConfiguredButtonElement element) =>
-        !element._hostedControl
-        ? 0
-        : element.widget is Button
-        ? 2
-        : 1;
+        !element._hostedControl ? 0 : 1;
     final properties = _configuration!;
     final request = StaticAppBarMeasurementRequest(
       context: context,
@@ -1064,7 +1068,9 @@ class _AppBarElement extends NativeControlElement {
       searchPlacement: bar.search?.placement.index ?? 0,
       searchEntry: bar.search?.entry.index ?? 0,
       searchHint: bar.search?.hintText ?? '',
-      searchColor: bar.search?.queryTextStyle?.color?.value,
+      searchColor: bar.search?.queryTextStyle?.color?.isLegacyColor == true
+          ? bar.search!.queryTextStyle!.color!.toARGB32()
+          : null,
       searchFamily: bar.search?.queryTextStyle?.fontFamily,
       searchSize: bar.search?.queryTextStyle?.fontSize,
       searchWeight: bar.search?.queryTextStyle?.fontWeight?.value,
@@ -1262,13 +1268,7 @@ class _AppBarContentsElement extends Element {
 }
 
 void _validateAppBarColor(Color color) {
-  if (color.value < 0 || color.value > 0xffffffff) {
-    throw ArgumentError.value(
-      color,
-      'AppBar paint',
-      'Expected unsigned 32-bit ARGB.',
-    );
-  }
+  color.toColorRecord();
 }
 
 class _AppBarTitleTextElement extends Element {
@@ -1313,7 +1313,7 @@ class _AppBarTitleTextElement extends Element {
           theme.foregroundColor;
       if (color != null) {
         _validateAppBarColor(color);
-        properties['textColor'] = NativeValue.color(color.value);
+        properties['textColor'] = NativeValue.fromColor(color);
       }
     }
     if (isSubtitle || bar.root.measurementContext?.platform == 2) {

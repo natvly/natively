@@ -5,7 +5,7 @@ Natively's original code is licensed under Apache-2.0. Third-party materials
 retain their original licences. The following notices apply where included.
 
 Flutter-derived color, theme and icon definitions retain the Flutter Authors'
-BSD-3-Clause terms. See
+BSD-3-Clause terms. See natively_foundation/THIRD_PARTY_COLOR_LICENSE,
 natively_widgets/FLUTTER_LICENSE and natively_widgets/assets/NOTICE.md.
 Google's unmodified Material Icons font carries CC BY 4.0 attribution and
 terms in natively_widgets/assets/MaterialIcons_NOTICE.md and

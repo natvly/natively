@@ -6,6 +6,32 @@ import UIKit
 /// ADR-0038 kind 3: live SF Symbols, resolved by name and weight, with direction
 /// chosen in Dart as a fixed variant. Expected images come from UIKit directly.
 final class AdaptiveIconTests: XCTestCase {
+    func testSmallControlRetainsUIKitInsetsInBothAppearances() throws {
+        var input = NativelyMeasurementHost.ButtonConfiguration(title: "Edit")
+        input.iosNativeStyle = true
+        input.iosAppearance = 4
+        input.iosControlSize = 2
+        let button = NativelyMeasurementHost.makeConfiguredButton(input)
+        var stock = UIButton.Configuration.filled()
+        stock.buttonSize = .small
+        stock.title = "Edit"
+        stock.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var result = attributes
+            result.font = UIFont.systemFont(ofSize: 14)
+            return result
+        }
+        let reference = UIButton(configuration: stock)
+
+        for appearance in [UIUserInterfaceStyle.light, .dark] {
+            button.overrideUserInterfaceStyle = appearance
+            reference.overrideUserInterfaceStyle = appearance
+            let actual = try XCTUnwrap(button.configuration)
+            XCTAssertEqual(actual.buttonSize, .small)
+            XCTAssertEqual(actual.contentInsets, reference.configuration?.contentInsets)
+            XCTAssertEqual(button.sizeThatFits(.zero), reference.sizeThatFits(.zero))
+        }
+    }
+
     func testExpandedStylesFitIndependentUIKitFactories() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Includes glass factories") }
         let factories: [UIButton.Configuration] = [

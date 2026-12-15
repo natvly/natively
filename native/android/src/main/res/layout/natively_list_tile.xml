@@ -51,9 +51,10 @@
                 android:layout_marginStart="12dp"
                 android:importantForAccessibility="no" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/natively_list_tile_accessory"
-                style="?attr/materialIconButtonStyle"
+            <ViewStub
+                android:id="@+id/natively_list_tile_accessory_stub"
+                android:inflatedId="@+id/natively_list_tile_accessory"
+                android:layout="@layout/natively_list_tile_accessory"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="12dp" />

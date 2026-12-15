@@ -47,3 +47,34 @@ changes. Reject other versions before building. Existing 0.1.0 installations
 must upgrade the CLI before resolving newer transitive packages. Retain
 pubspec.lock on existing apps. Verify the documented pair with real package
 manifests and a mismatched version before releasing.
+
+### Phase 15 public release
+
+The maintainer requires PR checks before merge and automatic publication after
+the merged revision passes CI. A release updates the CLI and ten packages
+together. Version 0.2.0-beta.1 requires matching native hosts. The previous exception
+for 0.1.0 on 0.1.1 does not extend across this boundary. Android and iOS are
+the only supported application targets. The macOS SDK installation prerequisite
+does not indicate macOS app support.
+
+GitHub verifies the merged main revision, creates its version tag and dispatches
+a workflow on that tag for pub.dev OIDC. The publishing job must recheck the
+SHA and both suites before uploading. Publish dependencies first, verify the
+remote package contents, then publish the SDK assets on GitHub. A rerun can
+resume a partial upload only if the already published files match.
+
+## 2026-12-12 — shared projects from a checkout CLI
+
+The owner requires ordinary create to use the distributed SDK even when a
+path-activated CLI shadows the installed executable. This supersedes the
+ADR-0010 snapshot default. Generate app files only. Pin the hosted packages
+to the active installation and use shared-v1 for all new projects. A checkout
+resolves the installer's current generation. An installed CLI stays bound to
+its own generation. Fail clearly if no installation exists. Keep existing
+unmarked applications unchanged.
+
+The original 0.1.1 installation contains the old demo inventory. For that
+release only, the checkout supplies the clean app template without the later
+NativelyColor.swift and refresh Gradle references. Keep its installed native
+sources immutable. New installations own their complete templates. Verify
+with real pub.dev resolution and both native builds.

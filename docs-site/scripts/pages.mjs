@@ -30,6 +30,7 @@ export const guides = [
   guide('adaptive-layout', 'Adaptive screens', 'Use window width, safe areas, and reading direction to lay out a screen.', 'Build an app'),
   guide('scrolling', 'Lists & scrolling', 'Build long lists, control scroll position, and work with native insets.', 'Build an app'),
   guide('text-and-images', 'Text & images', 'Load a bundled image, show a fallback, and let users select and copy text.', 'Build an app'),
+  guide('colors', 'Native and numeric colors', 'Use UIKit colors, Android system palettes and native theme colors with explicit cross-platform fallbacks.', 'Build an app'),
   guide('theming', 'Theming', 'Set up light and dark palettes and style individual controls.', 'Build an app'),
   guide('forms', 'Text entry & validation', 'Build a profile form with native fields, keyboard actions, and validation.', 'Add behavior'),
   guide('actions', 'Buttons, menus & progress', 'Add native actions and give people feedback while work runs.', 'Add behavior'),
@@ -73,6 +74,10 @@ export const topics = [
     'ios-presentation-with-a-navigationshell': 'choose-where-tabs-appear',
     'paired-uikit-presentation-and-scroll-minimization': 'choose-where-tabs-appear',
   }),
+  {
+    ...topic('native-dialogs', 'Native dialogs', 'Present a native alert, declare actions, and handle typed results.', 'Navigate'),
+    source: 'packages/natively/doc/native_dialogs.md',
+  },
   topic('native-sheets', 'Modal sheets', 'Open a modal bottom sheet, return a result, and choose its size on iOS and Android.', 'Navigate', {
     'routed-and-imperative-example': 'open-a-sheet-and-return-a-result',
     'configuration-lifetime': 'change-options',

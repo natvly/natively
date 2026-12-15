@@ -7,6 +7,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 void main() {
   group('ScrollController', () {
     test('initial state and attachment lifecycle', () {
@@ -524,7 +526,7 @@ void main() {
                 child: SizedBox(
                   width: 200,
                   height: 48,
-                  child: Button(label: 'Probe', onPressed: () {}),
+                  child: FixedActionLeaf(label: 'Probe', onPressed: () {}),
                 ),
               ),
             ),

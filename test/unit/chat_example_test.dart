@@ -1,12 +1,8 @@
 import 'package:test/test.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/data/in_memory_conversation.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/data/local_fixtures.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/chat_message.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/presentation/chat_controller.dart';
+import '../fixtures/chat/features/chat/data/in_memory_conversation.dart';
+import '../fixtures/chat/features/chat/data/local_fixtures.dart';
+import '../fixtures/chat/features/chat/domain/chat_message.dart';
+import '../fixtures/chat/features/chat/presentation/chat_controller.dart';
 
 void main() {
   test('empty send preserves messages and selected reply', () {

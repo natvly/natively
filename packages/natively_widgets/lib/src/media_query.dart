@@ -68,16 +68,22 @@ class MediaQueryData {
   /// geometry is recomputed when the user changes system text size.
   final double textScaleFactor;
 
-  /// The parts of the display that are partially obscured by system UI,
-  /// typically by the hardware display notch or the system status bar.
+  /// Remaining safe-area padding in logical pixels, measured from each edge.
+  ///
+  /// The native window computes each edge as
+  /// `max(0, viewPadding - viewInsets)`. A descendant scope can consume some
+  /// of that padding, such as when a `SafeArea` has already applied it.
   final EdgeInsets padding;
 
-  /// The parts of the display that are partially obscured by system UI,
-  /// independent of whether the on-screen keyboard is currently visible.
+  /// Safe-area padding for system bars and display cutouts, independent of
+  /// [viewInsets] such as the on-screen keyboard.
+  ///
+  /// Values are in logical pixels and scoped to this media data. An ancestor
+  /// can adjust them when it consumes an inset.
   final EdgeInsets viewPadding;
 
-  /// The parts of the display that are completely obscured by system UI,
-  /// typically by the device's keyboard.
+  /// Areas fully covered by system UI, measured in logical pixels from each
+  /// edge. A docked keyboard typically produces a bottom inset.
   final EdgeInsets viewInsets;
 
   /// Areas along the display edges where the operating system consumes
@@ -359,21 +365,31 @@ class MediaQuery extends InheritedModel<Object> {
     )?.data.textScaleFactor;
   }
 
-  /// Returns the [EdgeInsets] padding from the closest [MediaQuery] instance.
+  /// Returns the remaining safe-area padding from the closest [MediaQuery].
+  ///
+  /// Use this for manual safe-area layout. Read it where the padding will be
+  /// applied so an inset already consumed by an ancestor is counted once.
   ///
   /// Subscribes only to changes in [MediaQueryData.padding].
   static EdgeInsets paddingOf(BuildContext context) {
     return _lookupAspect(context, _MediaQueryAspect.padding).padding;
   }
 
-  /// Returns the [EdgeInsets] viewPadding from the closest [MediaQuery] instance.
+  /// Returns safe-area padding independent of keyboard occlusion from the
+  /// closest [MediaQuery].
+  ///
+  /// Use this to keep a safe-area gap as the keyboard opens or closes.
   ///
   /// Subscribes only to changes in [MediaQueryData.viewPadding].
   static EdgeInsets viewPaddingOf(BuildContext context) {
     return _lookupAspect(context, _MediaQueryAspect.viewPadding).viewPadding;
   }
 
-  /// Returns the [EdgeInsets] viewInsets from the closest [MediaQuery] instance.
+  /// Returns the edge insets fully covered by system UI in the closest
+  /// [MediaQuery], such as the bottom inset of a docked keyboard.
+  ///
+  /// Use this for custom keyboard avoidance when the surrounding layout does
+  /// not already account for the keyboard.
   ///
   /// Subscribes only to changes in [MediaQueryData.viewInsets].
   static EdgeInsets viewInsetsOf(BuildContext context) {

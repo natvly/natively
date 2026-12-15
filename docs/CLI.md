@@ -1,8 +1,14 @@
 # Natively CLI reference
 
+**0.2.0-beta.1 is a preview for iOS and Android.** To try it, download
+`install.dart` from the matching [GitHub prerelease](https://github.com/natvly/natively/releases)
+and run `dart install.dart` on macOS. New apps pin `natively` to `0.2.0-beta.1`
+and resolve dependencies automatically. The stable installer
+stays on the stable channel. The beta installer follows beta releases.
+
 ## Install on macOS
 
-Use stable Dart 3.12 or later in the Dart 3 series. The project verifies
+The CLI supports Dart 3.12 or later in the Dart 3 series. The starter app requires Dart 3.13 or later. The project verifies
 against Dart 3.13.2. Download and inspect the installer attached to the
 [latest stable SDK release](https://github.com/natvly/natively/releases/latest).
 It downloads the matching SDK archive over HTTPS and verifies the release
@@ -18,8 +24,8 @@ natively doctor
 Add the PATH line to your shell profile to keep it across sessions.
 Use `natively upgrade` to update the shared SDK. It retains the previous
 installation and leaves project dependencies alone. To move a hosted app
-to the new version, update both `natively` and `natively_widgets` in the app's
-pubspec to match the SDK, run `natively pub get` and rebuild. Use
+to the new version, update `natively` and any directly imported framework packages
+in the app's pubspec to match the SDK, run `natively pub get` and rebuild. Use
 `natively pub upgrade` to refresh dependencies within their current constraints.
 
 For an app created with 0.1.0, keep `pubspec.lock` and run `natively upgrade`
@@ -33,7 +39,6 @@ natively create "My Counter"
 # Or choose your own reverse-DNS organization:
 # natively create "My Counter" --org com.acme
 cd "My Counter"
-natively pub get
 natively run -d <device-id>
 natively build apk --debug
 natively build ios --debug --simulator
@@ -47,9 +52,10 @@ through a generated `.dart_tool/natively` link. Check in `.natively-host` and
 `pubspec.lock`. Run `natively pub get` after cloning or cleaning. The CLI
 checks all resolved framework versions before linking the host.
 
-The source checkout still generates a self-contained `natively_sdk/` for
-framework development under ADR-0010. Existing vendored projects continue
-to use their local snapshot until migrated.
+Creation resolves packages automatically. Use `natively create hello --no-pub`
+to defer resolution and linking until `natively pub get`. A checkout CLI uses
+the installed SDK too. Existing vendored projects retain their local snapshot
+until migrated.
 
 Application identifiers default to `com.example.<appname>` for both Android and
 iOS. The app-name segment is derived from the Dart package name with underscores
@@ -235,6 +241,6 @@ update to honor the managed runner's startup pause:
    Use `null` in other builds. The engine completes initialization with the
    supplied VM flags.
 
-The [canonical Android activity](../examples/counter/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
+The [canonical Android activity](../templates/app/android/app/src/main/kotlin/com/natively/counter/MainActivity.kt)
 shows the mapping. The Dart entry point still starts after the root view is
 ready.

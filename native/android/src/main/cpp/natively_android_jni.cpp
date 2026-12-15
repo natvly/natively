@@ -352,6 +352,47 @@ uint32_t natively_android_native_theme_abi_version(void) {
 }
 
 __attribute__((visibility("default")))
+uint32_t natively_android_color_abi_version(void) {
+    return 2;
+}
+
+// Bounded synchronous color snapshot. No caller buffers survive this call.
+__attribute__((visibility("default")))
+int32_t natively_android_resolve_color(uint64_t node_id, const uint8_t* record,
+                                      uint32_t length, double* rgba, uint32_t* space) {
+    if (!record || !rgba || !space) return -1;
+    if (length == 0 || node_id == 0) return -2;
+    if (memchr(record, 0, length)) return -12;
+    bool attached = false;
+    JNIEnv* env = get_jni_env(&attached);
+    if (!env) return -19;
+    ensure_bridge_class(env);
+    if (!s_bridge_class) { release_jni_env(attached); return -19; }
+    jmethodID method = env->GetStaticMethodID(s_bridge_class, "resolveColor", "(JLjava/lang/String;Ljava/nio/ByteBuffer;)I");
+    if (!method) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        release_jni_env(attached); return -19;
+    }
+    // Canonical color descriptions contain only JSON numbers and ASCII names.
+    std::string encoded(reinterpret_cast<const char*>(record), length);
+    jstring input = env->NewStringUTF(encoded.c_str());
+    alignas(double) uint8_t output[40] = {};
+    jobject buffer = env->NewDirectByteBuffer(output, sizeof(output));
+    int32_t result = -19;
+    if (input && buffer) result = env->CallStaticIntMethod(s_bridge_class, method,
+        static_cast<jlong>(node_id), input, buffer);
+    if (env->ExceptionCheck()) { env->ExceptionClear(); result = -12; }
+    if (result == 0) {
+        memcpy(rgba, output, sizeof(double) * 4);
+        memcpy(space, output + sizeof(double) * 4, sizeof(uint32_t));
+    }
+    if (input) env->DeleteLocalRef(input);
+    if (buffer) env->DeleteLocalRef(buffer);
+    release_jni_env(attached);
+    return result;
+}
+
+__attribute__((visibility("default")))
 uint32_t natively_android_label_button_variants_abi_version(void) {
     return 1;
 }
@@ -864,6 +905,14 @@ extern "C" __attribute__((visibility("default"))) int32_t natively_android_scrol
 extern "C" __attribute__((visibility("default"))) int32_t natively_android_scroll_paging_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_list_section_heading_version() { return 1; }
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_list_tile_version() { return 8; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_switch_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_slider_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_linear_progress_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_segmented_button_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_refresh_indicator_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_time_picker_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_date_picker_abi_version(void) { return 1; }
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_floating_dialog_abi_version(void) { return 1; }
 
 extern "C" __attribute__((visibility("default")))
 uint32_t natively_android_app_bar_subtree_abi_version(void) { return 3; }
@@ -878,3 +927,5 @@ extern "C" __attribute__((visibility("default"))) uint32_t natively_android_para
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_text_paragraph_options_version(void) { return 2; }
 
 extern "C" __attribute__((visibility("default"))) uint32_t natively_android_navigation_artwork_version() { return 1; }
+
+extern "C" __attribute__((visibility("default"))) uint32_t natively_android_stock_dialog_abi_version(void) { return 5; }

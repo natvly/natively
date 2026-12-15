@@ -48,18 +48,21 @@ class NavigationActivity extends InheritedWidget {
   const NavigationActivity({
     required this.active,
     this.nativeActionEligible,
+    this.canRequestDetachedOrdinaryRemoval,
     this.pageCanPop = false,
     this.isSheet = false,
     this.fitsScaffoldContent = false,
     this.isTabPage = false,
     this.belowBarPrimaryScroll = false,
     this.preparesInitialTabForAppearance = false,
+    this.hasMeasuredViewport = true,
     this.onContentFailure,
     this.blocksFailedLayoutRetry,
     this.describeContentFailure,
     required super.child,
   });
   final bool active;
+  final bool hasMeasuredViewport;
 
   /// Page-stack position only; a presented sheet is not an implied up target.
   final bool pageCanPop;
@@ -106,6 +109,9 @@ class NavigationActivity extends InheritedWidget {
   /// before a committed transition has rebuilt the mounted widget tree.
   final bool Function()? nativeActionEligible;
 
+  /// Whether this retained page may ask the native owner for commit-time proof.
+  final bool Function()? canRequestDetachedOrdinaryRemoval;
+
   static bool acceptsNativeAction(BuildContext context) {
     final activity = context
         .getInheritedWidgetOfExactType<NavigationActivity>();
@@ -122,6 +128,7 @@ class NavigationActivity extends InheritedWidget {
   @override
   bool updateShouldNotify(NavigationActivity oldWidget) =>
       active != oldWidget.active ||
+      hasMeasuredViewport != oldWidget.hasMeasuredViewport ||
       pageCanPop != oldWidget.pageCanPop ||
       isSheet != oldWidget.isSheet ||
       fitsScaffoldContent != oldWidget.fitsScaffoldContent ||

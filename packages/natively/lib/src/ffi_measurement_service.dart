@@ -25,6 +25,69 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
   void resetMetrics() => transport.resetMetrics();
 
   @override
+  List<MeasurementResult> measureSegmentedButtonBatch(
+    List<SegmentedButtonMeasurementRequest> requests,
+  ) {
+    final fits = transport.measureSegmentedButtonBatch([
+      for (final request in requests)
+        (serial: request.serial, titles: request.titles),
+    ]);
+
+    return [
+      for (final fit in fits)
+        MeasurementResult(size: Size(fit.width, fit.height)),
+    ];
+  }
+
+  @override
+  List<MeasurementResult> measureLinearProgressBatch(
+    List<LinearProgressMeasurementRequest> requests,
+  ) {
+    final fits = transport.measureLinearProgressBatch([
+      for (final request in requests)
+        (
+          serial: request.serial,
+          width: request.width,
+          indeterminate: request.indeterminate,
+        ),
+    ]);
+
+    return [
+      for (final fit in fits)
+        MeasurementResult(size: Size(fit.width, fit.height)),
+    ];
+  }
+
+  @override
+  List<MeasurementResult> measureSliderBatch(
+    List<SliderMeasurementRequest> requests,
+  ) {
+    final fits = transport.measureSliderBatch([
+      for (final request in requests)
+        (serial: request.serial, width: request.width),
+    ]);
+
+    return [
+      for (final fit in fits)
+        MeasurementResult(size: Size(fit.width, fit.height)),
+    ];
+  }
+
+  @override
+  List<MeasurementResult> measureSwitchBatch(
+    List<SwitchMeasurementRequest> requests,
+  ) {
+    final fits = transport.measureSwitchBatch([
+      for (final request in requests) request.serial,
+    ]);
+
+    return [
+      for (final fit in fits)
+        MeasurementResult(size: Size(fit.width, fit.height)),
+    ];
+  }
+
+  @override
   List<MeasurementResult> measureListTileBatch(
     List<ListTileMeasurementRequest> requests,
   ) {
@@ -140,6 +203,7 @@ class FfiMeasurementService extends IntrinsicMeasurementService {
       nativeImageVersion: context.nativeImageVersion,
       decorationImageStretchVersion: context.decorationImageStretchVersion,
       iosGlassVersion: context.iosGlassVersion,
+      iosGlassMorphVersion: context.iosGlassMorphVersion,
       glassFallbackVersion: context.glassFallbackVersion,
       paragraphMetricsVersion: context.paragraphMetricsVersion,
       passiveAppBarActionsVersion: context.passiveAppBarActionsVersion,

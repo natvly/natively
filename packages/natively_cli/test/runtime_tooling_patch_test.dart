@@ -26,6 +26,30 @@ void main() {
     );
   });
 
+  test('interactive run help identifies the Natively command', () {
+    final additions = runtimeToolingPatch
+        .split('\n')
+        .where((line) => line.startsWith('+'))
+        .join('\n');
+    expect(
+      additions,
+      contains("logger.printStatus('Natively run key commands.')"),
+    );
+    expect(
+      additions,
+      contains(
+        'Detach (terminate "natively run" but leave application running).',
+      ),
+    );
+    expect(additions, isNot(contains('Flutter run key commands.')));
+    expect(additions, isNot(contains('terminate "flutter run"')));
+    expect(additions, contains('The DevTools debugger and profiler'));
+    expect(additions, contains('Open DevTools.'));
+    expect(additions, contains('natively config --clear-ios-signing-settings'));
+    expect(additions, isNot(contains('flutter config ')));
+    expect(additions, isNot(contains('Flutter DevTools')));
+  });
+
   for (final settings in [
     {'diff.noprefix': 'true'},
     {'diff.mnemonicPrefix': 'true'},

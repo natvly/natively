@@ -11,7 +11,7 @@ internal class NativelyNavigationTransaction(
     val before = before.toList()
     val desired = desired.toList()
     private val incoming = this.desired.filter { next ->
-        this.before.none { it.presentation == next.presentation }
+        next.sheetOptions?.stockDialog == null && this.before.none { it.presentation == next.presentation }
     }.map { it.presentation }.toSet()
     private val generations = mutableMapOf<Long, Long>()
     private val ready = mutableMapOf<Long, Long>()
@@ -23,6 +23,7 @@ internal class NativelyNavigationTransaction(
     private var terminalBytes: ByteArray? = null
     private var releasedBytes: ByteArray? = null
     private var terminalProjection: List<NativelyNavigationPresentation>? = null
+    private var terminalPickerResult: NativelyPickerResult? = null
 
     val terminalEvidence: ByteArray? get() = terminalBytes?.copyOf()
     val releaseEvidence: ByteArray? get() = releasedBytes?.copyOf()
@@ -63,18 +64,20 @@ internal class NativelyNavigationTransaction(
     }
 
     /** Called from a native terminal observation, with the actual owned roots. */
-    fun settle(outcome: Int, actual: List<NativelyNavigationPresentation>, error: Int = 0): ByteArray {
+    fun settle(outcome: Int, actual: List<NativelyNavigationPresentation>, error: Int = 0,
+               pickerResult: NativelyPickerResult? = null): ByteArray {
         check(phase in 0..2)
         terminalBytes?.let {
-            check(outcome == terminalOutcome && actual == terminalProjection)
+            check(outcome == terminalOutcome && actual == terminalProjection && pickerResult == terminalPickerResult)
             return it.copyOf()
         }
         check(outcome in 0..2 && (outcome == 2 || phase == 1))
         check(actual == if (outcome == 0) desired else before)
         val revision = identity.revision + if (outcome == 0) 1L else 0L
-        val bytes = NativelyNavigationEvents.settled(identity, outcome, revision, error, actual)
+        val bytes = NativelyNavigationEvents.settled(identity, outcome, revision, error, actual, pickerResult)
         terminalOutcome = outcome
         terminalProjection = actual.toList()
+        terminalPickerResult = pickerResult
         terminalBytes = bytes
         phase = 2
         return bytes.copyOf()

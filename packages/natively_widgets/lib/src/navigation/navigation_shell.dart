@@ -4,12 +4,18 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:natively_foundation/natively_foundation.dart'
-    show Color, TextDirection, ValueChanged, reportFrameworkError;
+    show
+        Color,
+        ColorDescription,
+        TextDirection,
+        ValueChanged,
+        reportFrameworkError;
 import 'package:natively_framework/natively_framework.dart';
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
 import '../borders.dart';
+import '../color_resolution.dart';
 import '../directionality.dart';
 import '../icon.dart';
 import '../media_query.dart';
@@ -858,7 +864,13 @@ class _StandaloneNavigationBar extends NativeControl {
       ),
       if (element.root.measurementContext?.platform == 2 && bottomInset != 0)
         'navigationBarBottomInset': NativeValue.double(bottomInset),
-      ...nativeThemeProperties(element, element.root.measurementContext),
+      ...nativeThemeProperties(
+        element,
+        element.root.measurementContext,
+        accentOverride: element.root.measurementContext?.platform == 1
+            ? NavigationBarTheme.of(element).ios?.selectedItemColor
+            : null,
+      ),
     };
   }
 
@@ -1036,6 +1048,7 @@ class _StandaloneNavigationBarElement extends NativeControlElement {
       bar.destinations,
       bar.style,
       root.measurementContext,
+      owner: this,
       direction: bar.rightToLeft ? TextDirection.rtl : TextDirection.ltr,
       iosBadgeAppearance: bar.badgeAppearance,
       iosStandardAppearance: bar.standardAppearance,
@@ -2327,6 +2340,7 @@ class _NativeTabShellElement extends NativeControlElement {
       shell.destinations,
       shell.style,
       root.measurementContext,
+      owner: this,
       paired: true,
       direction: shell.direction,
       ios: shell.ios,
@@ -2339,7 +2353,13 @@ class _NativeTabShellElement extends NativeControlElement {
     final artwork = _navigationArtworkAssociation(child);
     return {
       if (artwork != null) 'navigationArtwork': NativeValue.string(artwork),
-      ...nativeThemeProperties(this, root.measurementContext),
+      ...nativeThemeProperties(
+        this,
+        root.measurementContext,
+        accentOverride: root.measurementContext?.platform == 1
+            ? NavigationBarTheme.of(this).ios?.selectedItemColor
+            : null,
+      ),
       'navigationShell': NativeValue.string(
         jsonEncode([
           shell.selectedIndex,
@@ -2376,18 +2396,44 @@ class _NativeTabShellElement extends NativeControlElement {
   }
 }
 
-Map<String, int>? _iosBarPaint(IOSNavigationBarAppearance? appearance) {
+Map<String, Object>? _iosBarPaint(
+  BuildContext? owner,
+  IOSNavigationBarAppearance? appearance,
+) {
   final colors = {
-    'backgroundColor': ?appearance?.backgroundColor?.value,
-    'separatorColor': ?appearance?.separatorColor?.value,
+    'backgroundColor': ?appearance?.backgroundColor == null
+        ? null
+        : projectColorForHost(
+            appearance!.backgroundColor!,
+            owner,
+          ).toColorRecord(),
+    'separatorColor': ?appearance?.separatorColor == null
+        ? null
+        : projectColorForHost(
+            appearance!.separatorColor!,
+            owner,
+          ).toColorRecord(),
   };
   return colors.isEmpty ? null : colors;
 }
 
-Map<String, int>? _badgePaint(NavigationBarBadgeAppearance? appearance) {
+Map<String, Object>? _badgePaint(
+  BuildContext? owner,
+  NavigationBarBadgeAppearance? appearance,
+) {
   final colors = {
-    'backgroundColor': ?appearance?.backgroundColor?.value,
-    'foregroundColor': ?appearance?.foregroundColor?.value,
+    'backgroundColor': ?appearance?.backgroundColor == null
+        ? null
+        : projectColorForHost(
+            appearance!.backgroundColor!,
+            owner,
+          ).toColorRecord(),
+    'foregroundColor': ?appearance?.foregroundColor == null
+        ? null
+        : projectColorForHost(
+            appearance!.foregroundColor!,
+            owner,
+          ).toColorRecord(),
   };
   return colors.isEmpty ? null : colors;
 }
@@ -2396,6 +2442,7 @@ Map<String, Object?>? _navigationBarOptions(
   List<NavigationDestination> destinations,
   NavigationBarThemeData style,
   ConfiguredButtonMeasurementContext? context, {
+  BuildContext? owner,
   bool paired = false,
   TextDirection? direction,
   IOSNavigationBarOptions? ios,
@@ -2439,7 +2486,7 @@ Map<String, Object?>? _navigationBarOptions(
   final sendsAndroidLabelControls = capability >= 5 && labelControls.isNotEmpty;
   final androidAppearance = androidStyle != null
       ? {
-          ..._androidNavigationAppearance(androidStyle, direction),
+          ..._androidNavigationAppearance(androidStyle, direction, owner),
           if (sendsAndroidLayout) ...layout,
           if (sendsAndroidExpanded) ...expanded,
           if (sendsAndroidLabelControls) ...labelControls,
@@ -2481,12 +2528,13 @@ Map<String, Object?>? _navigationBarOptions(
       context?.platform == 1 &&
           context?.iosNavigationBarBadgeAppearanceVersion == 1
       ? _badgePaint(
+          owner,
           ios?.badgeAppearance ?? iosBadgeAppearance ?? style.badgeAppearance,
         )
       : null;
   final sendsBadgeAppearance = badgeAppearance != null;
   final androidBadgeAppearance = android && capability >= 6
-      ? _badgePaint(style.badgeAppearance)
+      ? _badgePaint(owner, style.badgeAppearance)
       : null;
   if (androidBadgeAppearance != null) version = 6;
   final barAppearance =
@@ -2495,12 +2543,14 @@ Map<String, Object?>? _navigationBarOptions(
           context?.iosNavigationBarAppearanceVersion == 1
       ? {
           'standard': ?_iosBarPaint(
+            owner,
             ios?.standardAppearance ??
                 iosStandardAppearance ??
                 style.ios?.standardAppearance,
           ),
           if (paired)
             'scrollEdge': ?_iosBarPaint(
+              owner,
               ios?.scrollEdgeAppearance ?? style.ios?.scrollEdgeAppearance,
             ),
         }
@@ -2511,9 +2561,15 @@ Map<String, Object?>? _navigationBarOptions(
     if (android && style.labelBehavior != null)
       'labels': style.labelBehavior!.name,
     if (android && style.backgroundColor != null)
-      'backgroundColor': style.backgroundColor!.value,
+      'backgroundColor': projectColorForHost(
+        style.backgroundColor!,
+        owner,
+      ).toColorRecord(),
     if (android && style.indicatorColor != null)
-      'indicatorColor': style.indicatorColor!.value,
+      'indicatorColor': projectColorForHost(
+        style.indicatorColor!,
+        owner,
+      ).toColorRecord(),
     if (android && style.elevation != null) 'elevation': style.elevation,
     if (sendsAndroidAppearance) 'androidAppearance': androidAppearance,
     if (android &&
@@ -2643,6 +2699,7 @@ void _validateAndroidNavigationLengths(Map<String, double?> lengths) {
 Map<String, Object?> _androidNavigationAppearance(
   AndroidNavigationBarAppearance appearance,
   TextDirection? direction,
+  BuildContext? owner,
 ) {
   final shape = appearance.indicatorShape;
   Object? indicator;
@@ -2692,12 +2749,18 @@ Map<String, Object?> _androidNavigationAppearance(
   if (size != null && (!size.isFinite || size <= 0)) {
     throw ArgumentError.value(size, 'iconSize', 'Must be positive and finite.');
   }
-  List<int?>? resolve(
+  List<Object?>? resolve(
     WidgetStateProperty<Color?>? property,
     List<Set<WidgetState>> states,
   ) {
     if (property == null) return null;
-    final colors = [for (final state in states) property.resolve(state)?.value];
+    final colors = [
+      for (final state in states)
+        if (property.resolve(state) case final color?)
+          projectColorForHost(color, owner).toColorRecord()
+        else
+          null,
+    ];
     return colors.any((color) => color != null) ? colors : null;
   }
 
@@ -2724,7 +2787,9 @@ Map<String, Object?> _androidNavigationAppearance(
     'labelTint': ?resolve(appearance.labelColor, tintStates),
     'iconTint': ?resolve(appearance.iconColor, tintStates),
     'iconSize': ?size,
-    'shadowColor': ?appearance.shadowColor?.value,
+    'shadowColor': ?appearance.shadowColor == null
+        ? null
+        : projectColorForHost(appearance.shadowColor!, owner).toColorRecord(),
   };
 }
 

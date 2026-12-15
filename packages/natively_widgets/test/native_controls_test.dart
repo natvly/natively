@@ -7,6 +7,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/testing.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 void main() {
   for (final scroll in [false, true]) {
     for (final rich in [false, true]) {
@@ -189,12 +191,12 @@ void main() {
   );
 
   test(
-    'compatible Button replacement invokes latest closure without native change',
+    'compatible FixedActionLeaf replacement invokes latest closure without native change',
     () {
       var first = 0;
       var second = 0;
       final root = NativeControlRoot(
-        child: Button(label: 'Press', onPressed: () => first++),
+        child: FixedActionLeaf(label: 'Press', onPressed: () => first++),
       ).createElement();
       root.mount(null, null);
       root.layoutNode.layout(BoxConstraints.tight(const Size(200, 50)));
@@ -209,7 +211,7 @@ void main() {
       );
       root.update(
         NativeControlRoot(
-          child: Button(label: 'Press', onPressed: () => second++),
+          child: FixedActionLeaf(label: 'Press', onPressed: () => second++),
         ),
       );
       final after = root.materialiseIncremental(before);
@@ -308,7 +310,7 @@ void main() {
     final root = const NativeControlRoot(
       child: Phase4VerticalFixture(
         first: Text('A'),
-        second: Button(label: 'B', onPressed: _noop),
+        second: FixedActionLeaf(label: 'B', onPressed: _noop),
       ),
     ).createElement();
     root.mount(null, null);

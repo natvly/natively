@@ -5,6 +5,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 void main() {
   test('inactive non-positioned children size the stack at a null index', () {
     final fixture = _Fixture(
@@ -378,7 +380,10 @@ class _PaneState extends State<_Pane> {
       width: 100,
       height: 48,
 
-      child: Button(label: widget.name, onPressed: () => activations++),
+      child: FixedActionLeaf(
+        label: widget.name,
+        onPressed: () => activations++,
+      ),
     );
   }
 }

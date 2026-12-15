@@ -137,6 +137,16 @@ public class NativelyLabel: UILabel {
 }
 
 public class NativelyTextField: UITextField, UITextFieldDelegate {
+    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if let nodeId { host?.applyDecorationLayers(view: self, nodeId: nodeId) }
+    }
+
+    public override func tintColorDidChange() {
+        super.tintColorDidChange()
+        if let nodeId { host?.applyDecorationLayers(view: self, nodeId: nodeId) }
+    }
+
     public var nodeId: UInt64?
     public weak var host: NativelyIosHost?
 
@@ -157,7 +167,12 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
     public var numberSigned = false
     public var numberDecimal = false
     public var nativelyPlaceholder: String?
-    public var nativelyPlaceholderColor: UInt32?
+    var nativelyPlaceholderColorValue: NativelyColor?
+    public var nativelyPlaceholderColor: UInt32? {
+        get { if case .literal(let color)? = nativelyPlaceholderColorValue { return color.argb }; return nil }
+        set { nativelyPlaceholderColorValue = newValue.map { .literal(NativelyColorComponents(argb: $0)) } }
+    }
+
     public var nativelyPlaceholderFontSize: Double?
     public var nativelyPlaceholderFontWeight: UInt16?
     public var nativelyPlaceholderFontStyle: UInt8?
@@ -202,8 +217,8 @@ public class NativelyTextField: UITextField, UITextFieldDelegate {
                 fontStyle: nativelyPlaceholderFontStyle ?? 0
             )
         }
-        if let color = nativelyPlaceholderColor {
-            attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
+        if let color = nativelyPlaceholderColorValue {
+            attributes[.foregroundColor] = color.uiColor()
         }
         attributedPlaceholder = NSAttributedString(string: text, attributes: attributes)
     }
@@ -501,8 +516,8 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
             placeholderLabel.font = NativelyTextStyleResolver.resolveFont(
                 fontFamily: family, fontSize: size, fontWeight: weight, fontStyle: style)
         }
-        if case .colorValue(let color) = nativelyPlaceholderStyle["placeholderColor"] {
-            placeholderLabel.textColor = NativelyTextStyleResolver.resolveColor(color)
+        if let color = nativelyPlaceholderStyle["placeholderColor"]?.uiColor {
+            placeholderLabel.textColor = color
         }
         placeholderLabel.textAlignment = textAlignment
         placeholderLabel.isHidden = !(text ?? "").isEmpty
@@ -514,6 +529,16 @@ public class NativelyTextView: UITextView, UITextViewDelegate {
         placeholderLabel.frame = CGRect(
             x: inset.left + padding, y: inset.top, width: width, height: size.height)
     }
+    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if let nodeId { host?.applyDecorationLayers(view: self, nodeId: nodeId) }
+    }
+
+    public override func tintColorDidChange() {
+        super.tintColorDidChange()
+        if let nodeId { host?.applyDecorationLayers(view: self, nodeId: nodeId) }
+    }
+
     public var nodeId: UInt64?
     public weak var host: NativelyIosHost?
 
@@ -961,6 +986,18 @@ final class NativelyParagraphLabel: NativelyLabel {}
 /// engine owns all shaping, line breaking and truncation; no text is shortened
 /// or replayed.
 final class NativelyParagraph: UIView {
+    var paintEnvironmentChanged: (() -> Void)?
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        paintEnvironmentChanged?()
+    }
+
+    override func tintColorDidChange() {
+        super.tintColorDidChange()
+        paintEnvironmentChanged?()
+    }
+
     let label = NativelyParagraphLabel()
 
     var softWrap = true

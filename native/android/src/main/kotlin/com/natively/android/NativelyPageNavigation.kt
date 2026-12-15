@@ -39,6 +39,7 @@ internal class NativelyPageNavigation(
     internal val navigatorNodeId: Long get() = navigator
     private val fragments = linkedMapOf<Long, NativelyRouteFragment>()
     private val sheets = mutableMapOf<Long, NativelySheetFragment>()
+    private val pickers = mutableMapOf<Long, NativelyPickerDialog>()
     private val backStackEntries = mutableSetOf<String>()
     private var committed = emptyList<NativelyNavigationPresentation>()
     private var revision = 0L
@@ -72,6 +73,14 @@ internal class NativelyPageNavigation(
                 releasing.values.flatMap { it.before + it.desired }
             return presentations.map { it.root }.toSet()
         }
+
+    fun updateStockAlert(root: Long, update: NativelyAlertUpdate) {
+        pickers.values.firstOrNull { it.presentationRoot == root }?.updateStockAlert(update)
+    }
+
+    fun updateStockAlertAppearance(root: Long) {
+        pickers.values.firstOrNull { it.presentationRoot == root }?.refreshStockAlert()
+    }
 
     fun releasableRoots(command: NativelyNavigationCommand): Set<Long>? {
         if (!acceptsControl(command) || command.action != 4) return null
@@ -197,6 +206,7 @@ internal class NativelyPageNavigation(
         if (ownerAttached) manager.removeOnBackStackChangedListener(backObserver)
         fragments.values.forEach { it.closeSession() }
         sheets.values.forEach { it.closeSession(dismissNative = false) }
+        pickers.values.forEach { it.closeSession(dismissNative = false) }
         active = null
         failedPreparation = null
         reconciliationIncoming = emptyList()
@@ -233,6 +243,7 @@ internal class NativelyPageNavigation(
         // A sheet's route belongs to its child FragmentManager. Dismiss the
         // wrapper after pending additions attach it, before removing pages.
         sheets.values.forEach { it.closeSession(dismissNative = !destroying) }
+        pickers.values.forEach { it.closeSession(dismissNative = !destroying) }
         if (!destroying) {
             // FragmentManager may assign a new transaction ID when it restores
             // an interrupted predictive pop. Our entry name survives restoration.
@@ -253,6 +264,7 @@ internal class NativelyPageNavigation(
         }
         fragments.clear()
         sheets.clear()
+        pickers.clear()
         backStackEntries.clear()
         if (!destroying && owner.isAdded) {
             activity.supportFragmentManager.beginTransaction().setReorderingAllowed(true)
@@ -402,6 +414,22 @@ internal class NativelyPageNavigation(
             committed.last().kind == 0 || removed.lastOrNull()?.kind == 2) &&
             incoming.dropLast(1).all { it.kind == 0 })
         require(incoming.all { rootUnowned(it.root) }) { "Incoming route root already has an owner" }
+        incoming.forEach { page ->
+            val options = page.sheetOptions ?: return@forEach
+            val context = requireNotNull(host.context)
+            options.stockDialog?.extra?.validateResources(context)
+            if (options.dialogBinding != null || options.stockDialog?.extra?.binding != null) {
+                require(context.applicationContext is NativelyDialogProvider) {
+                    "The Android Application must implement NativelyDialogProvider"
+                }
+            }
+        }
+        require(incoming.none { it.isStockOverlay } || push) {
+            "A stock dialog must be pushed as a single overlay"
+        }
+        require(incoming.none { it.sheetOptions?.floatingDialogDismissible != null } || push) {
+            "A floating dialog must be pushed as a single overlay"
+        }
         return desired
     }
 
@@ -413,7 +441,15 @@ internal class NativelyPageNavigation(
         val incoming = desired.drop(prefix)
         val push = incoming.size == 1 && prefix == committed.size
         val transaction = NativelyNavigationTransaction(command.identity, committed, desired)
-        if (incoming.isNotEmpty() && !push) {
+        if (push && incoming.single().isStockOverlay) {
+            val route = incoming.single()
+            active = transaction
+            val picker = NativelyPickerDialog(host, manager, transaction, route,
+                shown = ::observeSettlement,
+                terminal = { dismissed -> onPickerDismissed(route.presentation, dismissed) })
+            pickers[route.presentation] = picker
+            picker.show("natively:$epoch:$navigator:${route.presentation}")
+        } else if (incoming.isNotEmpty() && !push) {
             active = transaction
             reconciliationIncoming = incoming
             val operation = manager.beginTransaction().setReorderingAllowed(true)
@@ -517,10 +553,15 @@ internal class NativelyPageNavigation(
         if (command.identity != transaction.identity) return false
         failedPreparation?.let { return it == command }
         return when (command.action) {
-            2 -> fragments[command.presentation]?.acceptsContentReady(command.identity, command.generation) == true
+            2 -> pickers[command.presentation]?.acceptsContentReady(command.identity, command.generation)
+                ?: (fragments[command.presentation]?.acceptsContentReady(command.identity, command.generation) == true)
             3 -> transaction.acceptsBegin(command.identity) && transaction.desired
                 .filter { next -> transaction.before.none { it.presentation == next.presentation } }
-                .all { fragments[it.presentation]?.acceptsBegin(command.identity, it.presentation in readyInBatch) == true }
+                .all {
+                    val ready = it.presentation in readyInBatch
+                    pickers[it.presentation]?.acceptsBegin(command.identity, ready)
+                        ?: (fragments[it.presentation]?.acceptsBegin(command.identity, ready) == true)
+                }
             7 -> transaction.phase == 0 && transaction.before.size == 1 &&
                 transaction.desired.size == 2 && transaction.desired.first() == transaction.before.single() &&
                 transaction.desired.all { it.kind == 0 } &&
@@ -602,7 +643,8 @@ internal class NativelyPageNavigation(
         if (closed || faulted) return false
         val transaction = active ?: return false
         if (command.action != 2 || command.identity != transaction.identity) return false
-        return fragments[command.presentation]?.contentReady(command.identity, command.generation) == true
+        return pickers[command.presentation]?.contentReady(command.identity, command.generation)
+            ?: (fragments[command.presentation]?.contentReady(command.identity, command.generation) == true)
     }
 
     fun begin(command: NativelyNavigationCommand): Boolean {
@@ -610,6 +652,13 @@ internal class NativelyPageNavigation(
         val transaction = active ?: return false
         if (command.action != 3 || command.identity != transaction.identity) return false
         val incoming = transaction.desired.filter { next -> transaction.before.none { it.presentation == next.presentation } }
+        val picker = incoming.singleOrNull()?.let { pickers[it.presentation] }
+        if (picker != null) {
+            if (!picker.acceptsBegin(command.identity) || !transaction.requestBegin(command.identity)) return false
+            emit(picker.publish(command.identity))
+            observeSettlement()
+            return true
+        }
         if (incoming.any { !fragments.getValue(it.presentation).canBegin(command.identity) }) return false
         if (!transaction.requestBegin(command.identity)) return false
         if (incoming.isNotEmpty()) {
@@ -626,12 +675,29 @@ internal class NativelyPageNavigation(
         }
         val firstExit = transaction.before[transaction.desired.size]
         if (firstExit.kind == 2) {
-            sheets.getValue(firstExit.presentation).requestHidden()
+            requestOverlayHidden(firstExit.presentation)
         } else {
             manager.popBackStack("natively:$epoch:$navigator:${firstExit.presentation}",
                 FragmentManager.POP_BACK_STACK_INCLUSIVE)
         }
         return true
+    }
+
+    private fun requestOverlayHidden(presentation: Long) {
+        val picker = pickers[presentation]
+        if (picker != null) picker.requestHidden() else sheets.getValue(presentation).requestHidden()
+    }
+
+    private fun onPickerDismissed(presentation: Long, picker: NativelyPickerDialog) {
+        if (closed || faulted || pickers[presentation] !== picker ||
+            committed.lastOrNull()?.presentation != presentation) return
+        if (retirement != null) {
+            retirementHidingSheet = false
+            activity.window.decorView.post { drainRetirement() }
+            return
+        }
+        onSheetInteractionStarted()
+        observeSettlement()
     }
 
     private fun onSheetInteractionStarted() {
@@ -660,9 +726,11 @@ internal class NativelyPageNavigation(
             val outgoingSheet = transaction.before.lastOrNull()?.takeIf { it.kind == 2 &&
                 transaction.desired.none { desired -> desired.presentation == it.presentation } }
             if (outgoingSheet != null) {
-                val sheet = sheets[outgoingSheet.presentation] ?: return
-                if (!sheet.isTerminalHidden) {
-                    sheet.requestHidden()
+                val presentation = outgoingSheet.presentation
+                val hidden = pickers[presentation]?.isTerminalHidden
+                    ?: sheets[presentation]?.isTerminalHidden ?: return
+                if (!hidden) {
+                    requestOverlayHidden(presentation)
                     return
                 }
             }
@@ -673,15 +741,18 @@ internal class NativelyPageNavigation(
             return
         }
         if (reconciliationApplying) return
-        val actual = fragments.values.mapNotNull { it.observedPresentation }
+        val actual = fragments.values.mapNotNull { it.observedPresentation } +
+            pickers.values.mapNotNull { it.observedPresentation }
         val expected = if (nativeCancellation) transaction.before else transaction.desired
         if (actual != expected) return
         if (transaction.identity.transaction % 2L == 0L &&
             transaction.before.last().kind != 2 &&
             manager.backStackEntryCount != expected.size - 1) return
-        val top = fragments[actual.last().presentation] ?: return
-        if (actual.last().kind != 1) top.setCoveredByPresentation(false)
-        if (!top.isResumed) return
+        if (!actual.last().isStockOverlay) {
+            val top = fragments[actual.last().presentation] ?: return
+            if (actual.last().kind != 1) top.setCoveredByPresentation(false)
+            if (!top.isResumed) return
+        }
         // FragmentManager may report its new stack before the terminal Back
         // callback. That callback installs the acknowledgement guard; only then
         // may this native outcome be published to Dart.
@@ -689,7 +760,14 @@ internal class NativelyPageNavigation(
             transaction.before.last().kind != 2 && backGuard == null) return
         if (nativeCancellation) interactiveFocus?.takeIf { it.isAttachedToWindow }?.requestFocus()
         interactiveFocus = null
-        val event = transaction.settle(if (nativeCancellation) 1 else 0, actual)
+        val selection = transaction.before.lastOrNull()
+            ?.takeIf { transaction.identity.transaction % 2L == 0L && it !in actual }
+            ?.let { outgoing ->
+                pickers[outgoing.presentation]?.confirmedSelection?.let {
+                    NativelyPickerResult(outgoing.presentation, it)
+                }
+            }
+        val event = transaction.settle(if (nativeCancellation) 1 else 0, actual, pickerResult = selection)
         committed = actual.toList()
         revision = transaction.identity.revision + if (nativeCancellation) 0 else 1
         releaseSlot(transaction)
@@ -781,6 +859,7 @@ internal class NativelyPageNavigation(
         if (exits.any { fragments[it]?.view != null }) return false
         exits.forEach {
             sheets.remove(it)?.closeSession()
+            pickers.remove(it)?.closeSession()
             fragments.remove(it)?.onPresentationChanged = null
         }
         val event = transaction.released(command, exits) ?: return false
@@ -840,6 +919,13 @@ internal class NativelyPageNavigation(
             manager.isStateSaved || activity.supportFragmentManager.isStateSaved) return
         val sheet = committed.lastOrNull()?.takeIf { it.kind == 2 }
             ?.let { sheets[it.presentation] }
+        val picker = committed.lastOrNull()?.let { pickers[it.presentation] }
+        if (picker != null && !picker.isTerminalHidden) {
+            if (retirementHidingSheet) return
+            retirementHidingSheet = true
+            picker.requestHidden()
+            return
+        }
         if (sheet != null && sheet.isAdded && !sheet.isTerminalHidden) {
             if (retirementHidingSheet) return
             retirementHidingSheet = true

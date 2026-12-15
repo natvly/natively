@@ -122,4 +122,13 @@ None for Phase 14E.
   ADR-0043 an accepted tracked-relocation amendment.
 
 - [ADR-0063 · AppBar component theme](0063-appbar-component-theme.md)
+- [ADR-0070 · Stock native Switch](0070-stock-native-switch.md)
+- [ADR-0071 · Continuous native Slider](0071-continuous-native-slider.md)
+- [ADR-0072 · Adaptive native LinearProgressIndicator](0072-adaptive-linear-progress.md)
+- [ADR-0073 · Stock single-selection SegmentedButton](0073-stock-single-selection-segmented-button.md)
+- [ADR-0074 · Native pull-to-refresh on an ordinary scroll](0074-native-scroll-refresh.md)
+- [ADR-0075 · Native time picker](0075-native-time-picker.md)
+- [ADR-0076 · Native civil-date picker](0076-native-date-picker.md)
+- [ADR-0077 · Native retained-content dialogs](0077-native-retained-dialog.md)
+- [ADR-0078 · Color values and native resolution](0078-color-values-and-native-resolution.md)
 - [ADR-0079 · Hosted framework and remote SDK distribution (transition)](0079-hosted-framework-distribution.md)

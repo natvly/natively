@@ -11,6 +11,8 @@ import 'package:natively_widgets/src/native_control.dart';
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 class _Leaf extends NativeControl {
   const _Leaf();
   @override
@@ -129,7 +131,7 @@ void main() {
           SizedBox(
             width: 200,
             height: 50,
-            child: Button(
+            child: FixedActionLeaf(
               label: 'Child action',
               onPressed: () => childActions++,
             ),

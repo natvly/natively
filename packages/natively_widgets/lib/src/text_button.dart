@@ -10,8 +10,8 @@ import 'app_bar_envelope.dart';
 import 'app_bar_theme.dart';
 import 'attributed_text.dart';
 import 'borders.dart';
-import 'button.dart';
 import 'button_style.dart';
+import 'color_resolution.dart';
 import 'decorated_box.dart';
 import 'decoration.dart' show Clip, BoxDecoration;
 import 'directionality.dart';
@@ -129,6 +129,22 @@ bool _iosBarItemBackgrounds(
 
 void _validateIOSButtonStyle(IOSButtonStyle? nativeStyle) {
   if (nativeStyle == null) return;
+  for (final size in [
+    nativeStyle.visualSize,
+    nativeStyle.minimumTapTargetSize,
+  ]) {
+    if (size != null &&
+        (!size.width.isFinite ||
+            !size.height.isFinite ||
+            size.width < 0 ||
+            size.height < 0)) {
+      throw ArgumentError.value(
+        size,
+        'iOS button size',
+        'Expected finite, nonnegative dimensions.',
+      );
+    }
+  }
   for (final value in [nativeStyle.cornerRadius, nativeStyle.borderWidth]) {
     if (value != null && (!value.isFinite || value < 0)) {
       throw ArgumentError(
@@ -178,6 +194,7 @@ class TextButton extends _LabelButton {
     super.onHover,
     super.onFocusChange,
     super.style,
+    super.android,
     super.ios,
     super.focusNode,
     super.autofocus,
@@ -197,6 +214,7 @@ class TextButton extends _LabelButton {
     ValueChanged<bool>? onHover,
     ValueChanged<bool>? onFocusChange,
     ButtonStyle? style,
+    ButtonStyle? android,
     IOSButtonConfiguration? ios,
     FocusNode? focusNode,
     bool autofocus = false,
@@ -213,6 +231,7 @@ class TextButton extends _LabelButton {
       onHover: onHover,
       onFocusChange: onFocusChange,
       style: style,
+      android: android,
       ios: ios,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -289,10 +308,6 @@ class TextButton extends _LabelButton {
 
   @override
   int get _labelProfile => _LabelButton.text;
-
-  // Reuse the configured path for the generic Button's explicit iOS request.
-  static NativeControlElement createConfiguredElement(NativeControl button) =>
-      _ConfiguredButtonElement(button);
 }
 
 abstract class _LabelButton extends NativeControl {
@@ -303,6 +318,7 @@ abstract class _LabelButton extends NativeControl {
     this.onHover,
     this.onFocusChange,
     this.style,
+    this.android,
     this.ios,
     this.focusNode,
     this.autofocus = false,
@@ -336,11 +352,13 @@ abstract class _LabelButton extends NativeControl {
   /// Local style overrides, resolved ahead of component theme and native defaults.
   /// Null values fall through. Only the documented native ButtonStyle subset is
   /// admitted; the [ios] declaration can change the applicable style sources.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
 
-  /// IOSButtonStyle selects native appearance and geometry. Shared textStyle,
-  /// foregroundColor and iconColor still supply content styling; explicit iOS
-  /// foregroundColor wins. Other shared style/theme fields remain isolated.
+  /// Material configuration for Android.
+  final ButtonStyle? android;
+
+  /// Selects native appearance and geometry independently of Material styles.
   /// IOSBarItemStyle configures an AppBar action. Android preserves
   /// its Material style sources; either platform rejects a wrong-context case.
   final IOSButtonConfiguration? ios;
@@ -390,9 +408,7 @@ abstract class _LabelButton extends NativeControl {
       );
     }
     context.ensureNativeConfigurationReady();
-    return context._genericButton
-        ? (context.widget as Button).properties
-        : context.configuredProperties;
+    return context.configuredProperties;
   }
 
   @override
@@ -468,7 +484,7 @@ class _TextButtonOverlay extends WidgetStateProperty<Color?> {
     // State colours without a fallback leave other states to the native default.
     final value = color;
     if (value == null) return null;
-    if (value.value == 0) return value;
+    if (!value.isAdaptiveColor && value.toARGB32() == 0) return value;
 
     final alpha =
         states.contains(WidgetState.pressed) ||
@@ -478,9 +494,7 @@ class _TextButtonOverlay extends WidgetStateProperty<Color?> {
         ? 0x14
         : null;
 
-    return alpha == null
-        ? null
-        : Color((value.value & 0x00ffffff) | (alpha << 24));
+    return alpha == null ? null : value.withValues(alpha: alpha / 255);
   }
 }
 
@@ -491,8 +505,7 @@ class _ButtonInputs extends NativeControl {
   final NativeControl control;
 
   @override
-  Widget? get child =>
-      control is Button ? Text((control as Button).label) : control.child;
+  Widget? get child => control.child;
 
   @override
   NativeViewType get viewType => control.viewType;
@@ -502,9 +515,7 @@ class _ButtonInputs extends NativeControl {
 
   @override
   LayoutNode createLayoutNode(NativeControlRootElement root) =>
-      control is Button
-      ? _ConfiguredButtonLayoutNode(root)
-      : control.createLayoutNode(root);
+      control.createLayoutNode(root);
 
   @override
   void updateLayoutNode(LayoutNode node, NativeControlRootElement root) =>
@@ -518,27 +529,13 @@ class _ButtonInputs extends NativeControl {
   ) => control.updateLayoutContext(context, node, root);
 
   @override
-  Map<String, NativeValue> computeProperties(BuildContext? context) {
-    if (control is! Button) return control.computeProperties(context);
-    if (context is! _ConfiguredButtonElement) {
-      throw StateError('Button requires its configured element.');
-    }
-    context.ensureNativeConfigurationReady();
-    return context._genericButton
-        ? {
-            ...control.properties,
-            if (context._menuAnchor case final anchor?)
-              'menuAnchor': anchor._descriptor(context),
-          }
-        : context.configuredProperties;
-  }
+  Map<String, NativeValue> computeProperties(BuildContext? context) =>
+      control.computeProperties(context);
 
   IconButton? get iconButton =>
       control is IconButton ? control as IconButton : null;
   IOSButtonConfiguration? get ios => switch (control) {
-    _LabelButton(:final ios) ||
-    IconButton(:final ios) ||
-    Button(:final ios) => ios,
+    _LabelButton(:final ios) || IconButton(:final ios) => ios,
     _ => throw StateError('Not a configured button.'),
   };
   IOSButtonStyle? get _iosStyle =>
@@ -547,9 +544,7 @@ class _ButtonInputs extends NativeControl {
       ios is IOSBarItemStyle ? ios as IOSBarItemStyle : null;
 
   VoidCallback? get onPressed => switch (control) {
-    _LabelButton(:final onPressed) ||
-    IconButton(:final onPressed) ||
-    Button(:final onPressed) => onPressed,
+    _LabelButton(:final onPressed) || IconButton(:final onPressed) => onPressed,
     _ => null,
   };
   VoidCallback? get onLongPress => switch (control) {
@@ -596,7 +591,6 @@ class _ButtonInputs extends NativeControl {
 
   bool get enabled => switch (control) {
     _LabelButton(:final enabled) || IconButton(:final enabled) => enabled,
-    Button(:final onPressed) => onPressed != null,
     _ => throw StateError('Not a configured button.'),
   };
 
@@ -604,7 +598,7 @@ class _ButtonInputs extends NativeControl {
   Map<String, Function> get callbacks => control.callbacks;
 
   void _validatePlatformStyle() {
-    _validateIOSButtonStyle(_iosStyle);
+    // Validate the combined style once the mounted component theme is known.
     iconButton?._validatePlatformStyle();
   }
 }
@@ -628,7 +622,7 @@ class _ConfiguredButtonElement extends NativeControlElement
   @override
   Map<String, NativeValue> get properties {
     ensureNativeConfigurationReady();
-    return _genericButton ? super.properties : configuredProperties;
+    return configuredProperties;
   }
 
   Map<String, NativeValue> get configuredProperties {
@@ -665,14 +659,112 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   _ButtonInputs get button => control;
 
-  // Generic Button keeps its original finite-tight, unconfigured native path
-  // until an explicit iOS configuration is requested. The element stays stable
-  // when that configuration is added or cleared.
-  bool get _genericButton =>
-      !hosted &&
-      super.control is Button &&
-      (root.measurementContext?.platform != 1 ||
-          (super.control as Button).ios == null);
+  ({ButtonStyle? legacy, ButtonStyle? android, IOSButtonStyle? ios})
+  get _componentStyles {
+    switch (button.control) {
+      case FilledButton():
+        final theme = FilledButtonTheme.of(this);
+        return (legacy: theme.style, android: theme.android, ios: theme.ios);
+      case OutlinedButton():
+        final theme = OutlinedButtonTheme.of(this);
+        return (legacy: theme.style, android: theme.android, ios: theme.ios);
+      case ElevatedButton():
+        final theme = ElevatedButtonTheme.of(this);
+        return (legacy: theme.style, android: theme.android, ios: theme.ios);
+      case IconButton():
+        final theme = IconButtonTheme.of(this);
+        return (legacy: theme.style, android: theme.android, ios: theme.ios);
+      case TextButton():
+        final theme = TextButtonTheme.of(this);
+        return (legacy: theme.style, android: theme.android, ios: theme.ios);
+      default:
+        final ios =
+            root.measurementContext?.platform == 1 &&
+                !hosted &&
+                getInheritedWidgetOfExactType<Theme>() != null
+            ? Theme.of(this).buttonTheme.ios
+            : null;
+        return (legacy: null, android: null, ios: ios);
+    }
+  }
+
+  (ButtonStyle?, ButtonStyle?) _platformButtonStyles(
+    ({ButtonStyle? legacy, ButtonStyle? android, IOSButtonStyle? ios}) theme,
+  ) {
+    if (root.measurementContext?.platform == 1 &&
+        (button.ios != null || !hosted && theme.ios != null)) {
+      return (button.iconButton?._localStyle(null), null);
+    }
+    final android = switch (button.control) {
+      _LabelButton(:final android) || IconButton(:final android) => android,
+      _ => null,
+    };
+    if (root.measurementContext?.platform == 2 &&
+        (android != null || theme.android != null)) {
+      return (
+        button.iconButton?._localStyle(android) ?? android,
+        theme.android,
+      );
+    }
+    return (
+      button.iconButton?._localStyle(button.style) ?? button.style,
+      theme.legacy,
+    );
+  }
+
+  IOSButtonStyle? _resolveIOSStyle(IOSButtonStyle? inherited) {
+    final local = button._iosStyle;
+    if (hosted || root.measurementContext?.platform != 1) return local;
+    if (inherited == null) {
+      _validateIOSButtonStyle(local);
+      return local;
+    }
+    final cornerStyle = local?.cornerStyle ?? inherited.cornerStyle;
+    final result = IOSButtonStyle(
+      controlSize: local?.controlSize ?? inherited.controlSize,
+      visualSize: local?.visualSize ?? inherited.visualSize,
+      minimumTapTargetSize:
+          local?.minimumTapTargetSize ?? inherited.minimumTapTargetSize,
+      symbolSize: local?.symbolSize ?? inherited.symbolSize,
+      symbolWeight: local?.symbolWeight ?? inherited.symbolWeight,
+      appearance: local?.appearance ?? inherited.appearance,
+      foregroundColor: local?.foregroundColor ?? inherited.foregroundColor,
+      backgroundColor: local?.backgroundColor ?? inherited.backgroundColor,
+      contentInsets: local?.contentInsets ?? inherited.contentInsets,
+      cornerStyle: cornerStyle,
+      cornerRadius:
+          local?.cornerRadius ??
+          (cornerStyle == IOSButtonCornerStyle.fixed ||
+                  cornerStyle == IOSButtonCornerStyle.dynamic
+              ? inherited.cornerRadius
+              : null),
+      borderColor: local?.borderColor ?? inherited.borderColor,
+      borderWidth: local?.borderWidth ?? inherited.borderWidth,
+      foregroundStateColors: _mergeStateColors(
+        local?.foregroundStateColors,
+        inherited.foregroundStateColors,
+      ),
+      backgroundStateColors: _mergeStateColors(
+        local?.backgroundStateColors,
+        inherited.backgroundStateColors,
+      ),
+    );
+    _validateIOSButtonStyle(result);
+    return result;
+  }
+
+  IOSButtonStateColors? _mergeStateColors(
+    IOSButtonStateColors? local,
+    IOSButtonStateColors? inherited,
+  ) {
+    if (local == null || inherited == null) return local ?? inherited;
+    return IOSButtonStateColors(
+      disabled: local.disabled ?? inherited.disabled,
+      highlighted: local.highlighted ?? inherited.highlighted,
+      selected: local.selected ?? inherited.selected,
+      focused: local.focused ?? inherited.focused,
+    );
+  }
 
   bool get _isIOSSystemIcon =>
       hosted &&
@@ -704,6 +796,19 @@ class _ConfiguredButtonElement extends NativeControlElement
   IOSBarItemStyle? get _hostedBarStyle {
     if (!hosted) return null;
     if (button._iosBarItem case final explicit?) return explicit;
+    if (root.measurementContext?.platform == 1 && button.ios == null) {
+      final themed = AppBarTheme.of(this).iosBarItemStyle;
+      if (themed != null) {
+        if (_isIOSSystemIcon &&
+            (_iconSource != null || _composedContent?.artwork == true)) {
+          return themed;
+        }
+        if (themed._prominent) {
+          // UIKit exposes a bar-item glyph tint only for image actions.
+          return IOSBarItemStyle.prominent(fill: themed.fill);
+        }
+      }
+    }
     if (!_isIOSSystemIcon) return null;
 
     final states = _styleStates;
@@ -742,8 +847,14 @@ class _ConfiguredButtonElement extends NativeControlElement
   bool get _ordinaryRequiresHostedControl {
     final icon = button.iconButton;
     if (_composedContent != null || icon == null) return true;
-    return icon._requiresHostedControl ||
-        IconButtonTheme.of(this).style != null;
+    final component = _componentStyles;
+    final styles = _platformButtonStyles(component);
+    final android = root.measurementContext?.platform == 2;
+    final hasLocalStyle =
+        android && (icon.android != null || component.android != null)
+        ? icon.android != null
+        : icon.style != null;
+    return icon._requiresHostedControl(hasLocalStyle) || styles.$2 != null;
   }
 
   WidgetStatesController get states =>
@@ -819,12 +930,12 @@ class _ConfiguredButtonElement extends NativeControlElement
     if (_menuAnchor == null || !_usesDirectIOSMenu) ...button.callbacks,
     if (_menuAnchor != null) 'nativeMenuSelect': _menuAnchor!._select,
     if (_menuAnchor != null) 'nativeMenuLifecycle': _menuAnchor!._observe,
-    if (!_genericButton && (!hosted || _hostedControl))
+    if (!hosted || _hostedControl)
       'buttonPressed': (Object? payload) =>
           _nativeState('buttonPressed', payload),
-    if (!_genericButton && (!hosted || _hostedControl))
+    if (!hosted || _hostedControl)
       'buttonHover': (Object? payload) => _nativeState('buttonHover', payload),
-    if (!_genericButton && (!hosted || _hostedControl))
+    if (!hosted || _hostedControl)
       'buttonFocus': (Object? payload) => _nativeState('buttonFocus', payload),
   };
 
@@ -1067,10 +1178,10 @@ class _ConfiguredButtonElement extends NativeControlElement
   ({double? size, Color? color, FontWeight? weight}) _composedIconDefaults(
     BuildContext context,
   ) {
-    final local = button.iconButton!._localStyle;
-    final theme = IconButtonTheme.of(context).style;
+    final component = _componentStyles;
+    final (local, theme) = _platformButtonStyles(component);
     final ios = root.measurementContext?.platform == 1
-        ? button._iosStyle
+        ? _resolveIOSStyle(component.ios)
         : null;
     final active = {
       ...states.value,
@@ -1087,14 +1198,14 @@ class _ConfiguredButtonElement extends NativeControlElement
             ? _hostedBarStyle?.foregroundColor
             : null) ??
         ios?.foregroundColor ??
-        local.iconColor?.resolve(active) ??
+        local?.iconColor?.resolve(active) ??
         theme?.iconColor?.resolve(active) ??
-        local.foregroundColor?.resolve(active) ??
+        local?.foregroundColor?.resolve(active) ??
         theme?.foregroundColor?.resolve(active);
     return (
       size:
           ios?.symbolSize ??
-          local.iconSize?.resolve(active) ??
+          local?.iconSize?.resolve(active) ??
           theme?.iconSize?.resolve(active),
       color: tint,
       weight: ios?.symbolWeight,
@@ -1259,15 +1370,6 @@ class _ConfiguredButtonElement extends NativeControlElement
       root.markEventsChanged(nativeId);
     }
     anchor?._attachButton(this);
-    if (!hosted) {
-      (layoutNode as _ConfiguredButtonLayoutNode).genericButton =
-          _genericButton;
-    }
-    if (_genericButton) {
-      _configuration = null;
-      _ready = true;
-      return;
-    }
     if (!hosted && button._iosBarItem != null) {
       throw UnsupportedError(
         'ios: IOSBarItemStyle requires an AppBar-hosted button. '
@@ -1374,7 +1476,7 @@ class _ConfiguredButtonElement extends NativeControlElement
     final systemFill = systemProminent
         ? barStyle!.fill == null
               ? (_isIOSSystemIcon ? next.properties['buttonBackground'] : null)
-              : NativeValue.color(barStyle.fill!.value)
+              : NativeValue.fromColor(barStyle.fill!)
         : null;
     if (prominent &&
         systemGlyph != null &&
@@ -1430,8 +1532,6 @@ class _ConfiguredButtonElement extends NativeControlElement
                   'hostedSubtreeMode': const NativeValue.int(1),
                 },
                 'buttonHostedControl': const NativeValue.int(1),
-                if (super.control is Button)
-                  'buttonHostedGeneric': const NativeValue.bool(true),
                 'buttonHostedMinWidth': NativeValue.double(
                   next.styleConstraints.minWidth,
                 ),
@@ -1519,7 +1619,6 @@ class _ConfiguredButtonElement extends NativeControlElement
 
   @override
   void ensureNativeConfigurationReady() {
-    if (_genericButton && _ready) return;
     final source = _source;
     if (!_ready ||
         childConfigurationPending ||
@@ -1717,7 +1816,13 @@ class _ButtonConfiguration {
       );
     }
     button._validatePlatformStyle();
-    final iosStyle = context.platform == 1 ? button._iosStyle : null;
+    if (context.platform != 1 || element.hosted) {
+      _validateIOSButtonStyle(button._iosStyle);
+    }
+    final component = element._componentStyles;
+    final iosStyle = context.platform == 1
+        ? element._resolveIOSStyle(component.ios)
+        : null;
     final systemIconItem = element._isIOSSystemIcon;
     // Semantic bar appearances keep configured content. UIKit's bar
     // item owns the background and toolbar interaction, not a standalone glass
@@ -1785,36 +1890,26 @@ class _ButtonConfiguration {
     final iosCornerStyle = iosStyle?.cornerStyle == null
         ? 0
         : iosStyle!.cornerStyle!.index + 1;
-    final contentLocalStyle = iconButton?._localStyle ?? button.style;
-    final contentThemeStyle = switch (button.control) {
-      FilledButton() => FilledButtonTheme.of(element).style,
-      OutlinedButton() => OutlinedButtonTheme.of(element).style,
-      ElevatedButton() => ElevatedButtonTheme.of(element).style,
-      IconButton() => IconButtonTheme.of(element).style,
-      _ => TextButtonTheme.of(element).style,
-    };
-    // ADR-0038 C1: platform appearance isolates shared geometry/background,
-    // while admitted typography and content colors remain shared inputs.
-    final localStyle = iosStyle == null && !systemIconItem
-        ? contentLocalStyle
-        : null;
-    final themeStyle = iosStyle == null && !systemIconItem
-        ? contentThemeStyle
-        : null;
+    final (contentLocalStyle, contentThemeStyle) = element
+        ._platformButtonStyles(component);
+    final localStyle = systemIconItem ? null : contentLocalStyle;
+    final themeStyle = systemIconItem ? null : contentThemeStyle;
     // C2 admits explicit local geometry independently of platform appearance.
     // Hosted controls retain C1's sizing and native bar ownership.
     final geometryLocal = !element.hosted ? contentLocalStyle : localStyle;
     final geometryTheme = themeStyle;
     final separateGeometry =
         !element.hosted &&
-        [geometryLocal, geometryTheme].any(
-          (style) =>
-              style?.minimumSize != null ||
-              style?.fixedSize != null ||
-              style?.maximumSize != null ||
-              style?.visualDensity != null ||
-              style?.tapTargetSize != null,
-        );
+        (iosStyle?.visualSize != null ||
+            iosStyle?.minimumTapTargetSize != null ||
+            [geometryLocal, geometryTheme].any(
+              (style) =>
+                  style?.minimumSize != null ||
+                  style?.fixedSize != null ||
+                  style?.maximumSize != null ||
+                  style?.visualDensity != null ||
+                  style?.tapTargetSize != null,
+            ));
     final composed = element._composedContent != null;
     final composedStyles = [contentLocalStyle, contentThemeStyle];
     final legacyComposedColor =
@@ -2000,7 +2095,9 @@ class _ButtonConfiguration {
     final maximum =
         resolve(geometryLocal?.maximumSize, geometryTheme?.maximumSize) ??
         Size.infinite;
-    final fixed = resolve(geometryLocal?.fixedSize, geometryTheme?.fixedSize);
+    final fixed =
+        (!element.hosted ? iosStyle?.visualSize : null) ??
+        resolve(geometryLocal?.fixedSize, geometryTheme?.fixedSize);
     if (![minimum.width, minimum.height].every((v) => v.isFinite && v >= 0) ||
         [maximum.width, maximum.height].any((v) => v.isNaN || v < 0) ||
         maximum.width < minimum.width ||
@@ -2148,8 +2245,8 @@ class _ButtonConfiguration {
         if (iosStyle?.borderWidth != null)
           'buttonBorderWidth': NativeValue.double(iosStyle!.borderWidth!),
         if (iosStyle?.borderColor != null)
-          'buttonBorderColor': NativeValue.color(iosStyle!.borderColor!.value),
-        for (final group in ['Foreground', 'Background'])
+          'buttonBorderColor': NativeValue.fromColor(iosStyle!.borderColor!),
+        for (final group in [if (!composed) 'Foreground', 'Background'])
           for (final state in [
             'Disabled',
             'Highlighted',
@@ -2163,7 +2260,7 @@ class _ButtonConfiguration {
                   state,
                 )
                 case final Color color)
-              'buttonIOS$group$state': NativeValue.color(color.value),
+              'buttonIOS$group$state': NativeValue.fromColor(color),
         if (iosControlSize != 0)
           'buttonIOSControlSize': NativeValue.int(iosControlSize),
         if (nativeIconMetrics) ...{
@@ -2182,13 +2279,13 @@ class _ButtonConfiguration {
           'buttonIconPlacement': NativeValue.int(request.iconPlacement),
           'buttonIconMirror': NativeValue.bool(request.iconMirror),
           if (iconColor != null)
-            'buttonIconColor': NativeValue.color(iconColor.value),
+            'buttonIconColor': NativeValue.fromColor(iconColor),
         },
         if (border != null) ...{
           'buttonBorderWidth': NativeValue.double(
             border.style == BorderStyle.none ? 0 : border.width,
           ),
-          'buttonBorderColor': NativeValue.color(border.color.value),
+          'buttonBorderColor': NativeValue.fromColor(border.color),
         },
         if (outline != null)
           'buttonShape': NativeValue.int(outline is StadiumBorder ? 2 : 1),
@@ -2209,10 +2306,10 @@ class _ButtonConfiguration {
         if (contentAlignment != null)
           'buttonVerticalAlignment': NativeValue.double(contentAlignment.y),
         if (background != null)
-          'buttonBackground': NativeValue.color(background.value),
-        if (overlay != null) 'buttonOverlay': NativeValue.color(overlay.value),
-        if (effectiveStyle.color != null)
-          'textColor': NativeValue.color(effectiveStyle.color!.value),
+          'buttonBackground': NativeValue.fromColor(background),
+        if (overlay != null) 'buttonOverlay': NativeValue.fromColor(overlay),
+        if (!composed && effectiveStyle.color != null)
+          'textColor': NativeValue.fromColor(effectiveStyle.color!),
         'buttonResolvedForeground': NativeValue.bool(
           foreground != null ||
               text?.style?.color != null ||
@@ -2263,24 +2360,26 @@ class _ButtonConfiguration {
       fixed,
       separateGeometry: separateGeometry,
       interactionMinimum:
-          separateGeometry &&
-              (geometryLocal?.tapTargetSize ?? geometryTheme?.tapTargetSize) ==
-                  MaterialTapTargetSize.padded
-          ? Size(
-              48 +
-                  (geometryLocal?.visualDensity ??
-                          geometryTheme?.visualDensity ??
-                          VisualDensity.standard)
-                      .baseSizeAdjustment
-                      .dx,
-              48 +
-                  (geometryLocal?.visualDensity ??
-                          geometryTheme?.visualDensity ??
-                          VisualDensity.standard)
-                      .baseSizeAdjustment
-                      .dy,
-            )
-          : Size.zero,
+          (!element.hosted ? iosStyle?.minimumTapTargetSize : null) ??
+          (separateGeometry &&
+                  (geometryLocal?.tapTargetSize ??
+                          geometryTheme?.tapTargetSize) ==
+                      MaterialTapTargetSize.padded
+              ? Size(
+                  48 +
+                      (geometryLocal?.visualDensity ??
+                              geometryTheme?.visualDensity ??
+                              VisualDensity.standard)
+                          .baseSizeAdjustment
+                          .dx,
+                  48 +
+                      (geometryLocal?.visualDensity ??
+                              geometryTheme?.visualDensity ??
+                              VisualDensity.standard)
+                          .baseSizeAdjustment
+                          .dy,
+                )
+              : Size.zero),
     );
   }
 
@@ -2330,7 +2429,6 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   final NativeControlRootElement root;
   _ButtonConfiguration? _configuration;
   void Function()? requireReady;
-  bool _genericButton = false;
   _HostedContentElement? composedContent;
   void Function()? geometryChanged;
 
@@ -2340,14 +2438,7 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   @override
   LayoutNode? copyIsolatedLeaf() {
     if (composedContent != null) return null;
-    if (_genericButton) return NativeLeafLayoutNode(() {});
     return _configuration == null ? null : IsolatedResolvedLeaf(this);
-  }
-
-  set genericButton(bool value) {
-    if (_genericButton == value) return;
-    _genericButton = value;
-    markNeedsLayout();
   }
 
   set configuration(_ButtonConfiguration next) {
@@ -2365,16 +2456,6 @@ class _ConfiguredButtonLayoutNode extends LayoutNode {
   @override
   void performLayout() {
     requireReady?.call();
-    if (_genericButton) {
-      final c = constraints!;
-      if (!c.isTight || !c.maxWidth.isFinite || !c.maxHeight.isFinite) {
-        throw StateError('Button requires finite tight constraints.');
-      }
-      final previous = hasSize ? size : null;
-      size = c.biggest;
-      if (previous != size) root.markNativeGeometryChanged();
-      return;
-    }
     final configuration = _configuration;
     final service = root.measurementService;
     if (configuration == null || service == null) {

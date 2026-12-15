@@ -2664,3 +2664,13 @@ automatic+field produce the same managed navigation-item configuration with no
 title view. Simulator checks on 26.4 and 27.0 confirm the separate row with
 headings. See the
 [search follow-up evidence](../tasks/stage_3_appbar_evidence/joint_appbar_audit_2026-10-27/adaptive-search/search-followup-2026-11-01/README.md).
+
+### Configurable scrolling for the explicit UIKit field
+
+AppBarSearch.hidesSearchBarWhenScrolling defaults to false. For an explicit
+field, a capable UIKit host maps it to the same UINavigationItem property on
+the existing managed search controller. Updating or clearing the setting
+preserves editor identity. UIKit owns collapse, reveal and indicator geometry.
+Android and other entries keep their existing behavior. The optional iOS
+search scroll policy ABI version 1 admits one Boolean property on the search
+node. Older hosts omit the property and retain the pinned field.

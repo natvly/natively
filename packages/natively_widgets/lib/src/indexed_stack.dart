@@ -188,7 +188,7 @@ class _IndexedStackElement extends MultiChildLayoutElement
     }
     _invalidateBranch(previous);
     _invalidateBranch(selected);
-    invalidateNativelyPrimaryScrolls(this);
+    invalidateNativelyPrimaryScrolls(this, indexedBranchChanged: true);
   }
 
   void _invalidateBranch(Element? branch) {

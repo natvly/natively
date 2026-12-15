@@ -229,6 +229,8 @@ For `SET_PROPERTY` (`0x07`), the `valueTag` byte defines the typed payload:
 | `0x06` | `SIZE` | 16 bytes (2x `float64`: width, height) |
 | `0x07` | `COLOR` | 4 bytes (`uint32_t` ARGB Little-Endian) |
 | `0x08` | `ATTRIBUTED_TEXT` | `textLength: uint16`, `textUtf8: bytes`, `runCount: uint16`, followed by `runCount` styled run records: `start: uint32`, `end: uint32` (UTF-16 code unit offsets, validated against `0 <= start <= end <= text.length`), `fontSize: float64` (finite, > 0.0), `fontWeight: uint16`, `fontStyle: uint8` (0=normal, 1=italic), `hasColor: uint8` (0=none, 1=present), [`color: uint32` ARGB if `hasColor == 1`], `fontFamilyLength: uint16`, `fontFamilyUtf8: bytes` |
+| `0x09` | `COLOR_VALUE` | Color capability 1 or later: `recordLength: uint32`, followed by canonical UTF-8 JSON color data from ADR-0078. |
+| `0x0A` | `ATTRIBUTED_TEXT_VALUE` | Color capability 1 only: the existing attributed run layout, except each present color uses the length-prefixed canonical color record instead of uint32 ARGB. |
 
 ### 5. Host Error Codes (`int32_t`)
 
@@ -319,6 +321,15 @@ int32_t natively_android_trigger_event(uint64_t node_id, const char* event_type)
 ```
 
 ## Memory Ownership & Buffer Lifetime
+
+The optional iOS export `natively_ios_apply_detached_ordinary_removal_v1`
+accepts the same borrowed mutation bytes and length as
+`natively_ios_apply_mutations`, followed by the old subtree node ID
+(`uint64_t`). It uses the same mutation ABI and status codes. The host
+validates the exact detached retained page and removal before applying
+the unchanged ordinary batch on the UI thread. Lack of proof returns
+`publicationPlatformUnavailable` before effects. Dart never falls back
+to an unguarded apply for a guarded batch. See ADR-0026.
 
 - **Allocation**: Dart allocates contiguous native memory using `malloc`.
 - **Validity**: Pointer is valid strictly for the duration of the synchronous `apply_mutations` call.
@@ -655,6 +666,16 @@ foreground container, or the ordinary Android native view group. Each follows
 the ordinary frame and lifetime mutations. No new opcode, property tag, wire
 version, pointer ownership or thread contract is introduced. Older hosts
 receive only the ordinary child mutations.
+
+`natively_ios_glass_morph_version()` is an independent optional export.
+Version 1 admits BOOL `true` or NULL for `glassMorph` on `GlassGroup` and
+`glassForegroundBlur` on `GlassContainer`. NULL restores immediate placement
+or a sharp foreground, respectively. Before applying an accepted membership
+change, the iOS host captures the visible presentation for its existing group.
+The ordinary commit still establishes the authoritative hierarchy and final
+frames. Native Core Animation and foreground filtering operate on transient
+presentation state. No completion event, extra frame transaction, new record
+or pointer is sent through this ABI.
 
 ## Malformed input details
 
@@ -1886,6 +1907,200 @@ multiplied by the positive layout scale. Explicit resolved sizes use scale 1.
 matching passive descendant of a configured button slot. The native button
 continues to own input and accessibility for the composition.
 
+## Native scroll refresh — ADR-0074
+
+Optional `natively_<platform>_refresh_indicator_abi_version()` returns 1
+when the paired SDK includes the refresh viewport. There is no measurement
+protocol allocation. The `NativeRefreshIndicator` node holds one direct
+ordinary native scroll. Its Boolean `refreshing` property starts or ends
+the stock refresh control. `refreshRequested` carries no payload and reports
+a terminal native activation. Dart observes the running value before callback
+delivery so early or failed completion still sends the native end. Android
+direct interception is admitted outside its existing nested scroll placements.
+
+## Native time picker — ADR-0075
+
+The independent optional `natively_<platform>_time_picker_abi_version()`
+returns 1. An absent export sends no picker mutations or commands. The base
+mutation ABI and native measurement protocol stay unchanged.
+
+- iOS `NativeTimePicker` consumes `timePickerInitialMinutes` as an integer
+  in `0..1439`. The view fills its Dart-assigned sheet viewport. The leaf
+  owns its native subview fitting. `timePickerConfirmed` carries the current
+  committed minute of day as u16 little-endian. `timePickerCancelled` is
+  empty. Native Done reads the control synchronously at activation.
+- The Android configured prepare action (8) has a reserved option marker
+  `0x8000` in the Android option mask. It requires kind 2, both masks
+  otherwise zero, then u8 hour in `0..23` and u8 minute in `0..59`. The
+  descriptor is exclusive to Android and requires an imperative single
+  overlay push. UIKit rejects this Android-only option.
+- Android native-confirmed settlement v5 uses the navigation event header
+  and v3 configured projection, followed by the removed presentation ID
+  as u64 little-endian, hour as u8 and minute as u8. It requires a committed
+  native removal of the matching top picker. The stock dialog's matching
+  `onDismiss` supplies terminal evidence. Cancel and programmatic pop
+  continue to use the existing settlement formats with no time payload.
+
+## Native Gregorian date picker — ADR-0076
+
+The independent `natively_<platform>_date_picker_abi_version()` export
+returns 1 on admitted paired hosts. It returns 0 on iOS before 16. The base
+mutation and measurement ABIs stay unchanged.
+
+- The UIKit `NativeDatePicker` leaf consumes the immutable JSON array
+  `datePickerDescriptor` `[firstDay,lastDay,initialDayOrNull,openDay]`.
+  Each number is a signed day since 1970-01-01. `datePickerConfirmed` is the
+  day as i32 little-endian. `datePickerCancelled` is empty.
+- Android configured prepare action 8 uses sheet kind 2, iOS option mask
+  zero and Android option marker `0xc000`. Four i32 little-endian words
+  encode first, last, initial and opening day. The initial word is INT32_MIN
+  when absent. Ordered inclusive bounds admit the opening and optional
+  initial day. This stock picker is admitted for a single imperative push.
+- Native settlement event 6 uses the v3 configured projection and appends
+  the removed presentation ID as u64 little-endian and the selected day
+  as i32 little-endian. The result is valid for the exact removed native
+  picker and its inclusive range. The existing null and time formats stay
+  unchanged.
+
+## Native retained-content dialog — ADR-0077
+
+UIKit uses the existing configured `IOSSheetOptions` form sizing, dismissal
+and content-detent fields. Android optionally exports
+`natively_android_floating_dialog_abi_version()` returning 1. Configured
+prepare action 8 with kind 2 reserves Android mask `0xa000` and iOS mask zero,
+followed by one Boolean byte (0 or 1) for native dismissal. The Android
+descriptor is admitted only for one imperative overlay push. The existing
+metrics separate actual native bounds from the native available layout offer.
+Typed Dart pop and native dismissal use the current settlement and release
+events. No base mutation, event or measurement version changes.
+
+### Stock AlertDialog
+
+Optional `natively_<platform>_stock_dialog_abi_version()` returns 5 on Android and 4 on iOS.
+Version 1 required a nonempty action list. Version 2 adds a zero count
+without changing the descriptor or settlement format. Dart only sends
+a zero-action descriptor to hosts reporting version 2 or later. Version 3
+also accepts the existing validated `nativeTheme` property on the detached
+stock presentation root. Normal materialization delivers it before PREPARE
+and carries subsequent updates and clears. It has no effect on root geometry.
+The existing configured prepare action 8 uses presentation kind 2,
+iOS mask zero and second mask `0x9000`. The stock descriptor is limited
+to 16 KiB including the masks. A flags byte marks dismissal, presence
+of a title and presence of a message in bits 0 through 2. Present strings
+use the existing u16 UTF-8 length prefix. The descriptor continues with a u16
+action count and records containing label, style byte, action flags byte
+and Android slot byte. Styles 0–2 are standard, cancel and destructive.
+Action flags carry enabled and UIKit preferred in bits 0 and 1. Android
+slots 1–3 are positive, negative and neutral. UIKit records use slot
+zero. Android records omit UIKit preferred.
+
+Android version 5 admits a nonblank application binding name up to 1024
+UTF-8 bytes. A stock configuration carries `binding` and optional `resultCount`
+for native adapter rows. Stock row positions follow the existing action
+indices in event 7. A retained dialog with a binding uses mask `0xa001`,
+the ordinary dismissal Boolean and a u16-length UTF-8 name. Unbound retained
+dialogs keep `0xa000`. The host validates provider availability at preparation.
+No cursor, callback, key event or adapter reference travels over FFI.
+
+Version 4 reserves flag 0x08 for a u16-length UTF-8 JSON configuration
+following the actions inside the 16 KiB bound. It carries field options,
+capture indices and platform-specific options. The detached root accepts
+`stockDialogUpdate` for changes to existing text, enabled and preferred
+slots. Updates never replay editor or selection state. Settlement version 8
+extends version 7 with a u32 byte length and UTF-8 JSON array of strings
+or selected indices for submit only. Android item results follow the button
+indices. Legacy descriptors and ordinary results keep the earlier encoding.
+
+The host prepares a real native alert without supplying a Dart viewport
+generation. The measured readiness path remains unchanged for retained
+content. Settlement event version 7 uses the configured projection format
+and appends the removed presentation ID as u64 and the selected action
+index as u16. Dart validates identity, action range and enabled state
+against the outgoing route before resolving its typed result. Native
+cancellation and ordinary programmatic pop keep their existing formats.
+
+## Stock single-selection SegmentedButton — ADR-0073
+
+Optional `natively_<platform>_segmented_button_abi_version()` returns 1.
+NATM/NATR v34 reuses the 16-byte header, with 1–4096 requests and a maximum
+total request size of 16 MiB. Each request has u32 record length, u16 kind
+10, u16 zero and u64 current metric context serial. The remainder of the
+record contains a UTF-8 JSON array of nonempty single-line titles, up to
+32768 bytes. Its result is the standard 28-byte record with preferred width,
+height, baseline -1 and status 0. Invalid batches write no results.
+
+The `NativeSegmentedButton` view type consumes `segmentDescriptor`, a
+32768-byte maximum UTF-8 JSON value `[1, [[token, title, enabled], ...]]`.
+Tokens are unique positive signed 32-bit integers.  `segmentSelection`
+names a token in the final descriptor for the commit. The two properties
+can arrive in either order. The other properties are `enabled`,
+`textDirection` and ordinary hidden state. UIKit and MDC own geometry
+inside the control. The sole `segmentChanged` event is one positive token
+in four little-endian bytes. Host-authored selection updates emit no event.
+
+## Adaptive native LinearProgressIndicator — ADR-0072
+
+The optional `natively_<platform>_linear_progress_abi_version()` export
+admits value 1. NATM/NATR v33 uses the 16-byte envelope and 1–4096
+records. A 32-byte record contains u32 length 32, u16 kind 9, u16 reserved
+zero, u64 metric-context serial, f64 offered logical width, u8 mode (0
+determinate, 1 unknown), and seven reserved zero bytes. The existing
+28-byte result record returns the positive offered width, stock fitted
+height, baseline -1 and status 0. Malformed records, stale contexts,
+unusable widths and undersized outputs fail before any result is written.
+
+The `NativeLinearProgress` view type accepts nullable `linearProgressValue`
+(finite binary64 in [0,1] or null), `semanticsLabel`, `textDirection`
+and ordinary hidden state. No event is registered. The iOS host retains
+the outer leaf and only mounts the active stock progress control. Android
+retains the native linear view and changes its native progress mode.
+
+## Continuous native Slider — ADR-0071
+
+The optional `natively_<platform>_slider_abi_version()` export admits value
+1. NATM/NATR v32 uses the existing 16-byte header with 1–4096 records.
+Each 24-byte record contains u32 length 24, u16 kind 8, u16 reserved
+zero, u64 metric-context serial and f64 offered width, in little-endian
+order. The stock control fits at that logical width. Positive finite
+measurements use the existing 28-byte response record, returning the
+offered width, native fitted height, baseline -1 and status 0.
+Rejection leaves the response untouched. The native hosts reject widths
+that cannot display an operable track or exceed native coordinate limits.
+
+The `NativeSlider` type uses the existing mutation framing with Boolean
+`enabled`, optional `semanticsLabel` and `textDirection`, and
+`sliderPosition`. The position is the exact binary64 representation of a
+finite Float32 in [0,1]. Ordinary hidden state is allowed. Only
+`sliderChanged` can be registered on this type. The event contains one
+phase byte followed by the Float32 position in little-endian order.
+Phase 0 is a continuous proposal, 1 is an observed touch endpoint and 2
+is a direct native adjustment proposal. A native cancel rollback
+contributes the endpoint observation. Existing event buffer ownership
+and current-node dispatch rules apply.
+
+## Stock native Switch — ADR-0070
+
+The optional `natively_<platform>_switch_abi_version()` export admits value 1.
+A missing or unknown value specifically disables Switch admission. It has no
+effect on the existing widget catalogue.
+
+NATM/NATR version 31 uses the existing 16-byte header and 1–4096 records.
+Each request contains exactly 16 bytes in little-endian order. The first
+four bytes encode length 16, followed by kind u16 7, reserved u16 zero and
+the current native metric-context serial u64. The response preserves record
+order and uses the existing 28-byte size/status form: positive finite width
+and height in logical units, baseline -1, and status i32 zero. The host
+validates all records before writing any result. No label, value, color or
+layout constraint is part of the measurement key. A detached stock control
+supplies natural size before Dart applies parent constraints.
+
+Within the current mutation framing, `NativeSwitch` admits Boolean `checked`
+and `enabled`, an optional string `semanticsLabel`, and ordinary hidden state.
+Its exclusive event `switchChanged` carries a single byte, 0 or 1. Native
+property writes cause no application callback. The receiver records the
+terminal native state through the existing observed-property commit owner.
+No mutation opcode, event pointer lifetime or older measurement version changes.
+
 ## Native circular progress and passive actions — ADR-0046
 
 The mutation ABI remains 8. Independent optional exports
@@ -2800,6 +3015,14 @@ Dart sends no imperative requests for this trigger, and UIKit emits no root
 lifecycle event. The export still reports 3 on iOS 16–17.3. Updated Dart
 accepts capabilities 3 and 4, and should ship alongside a capability 4 host.
 
+### Ordinary lazy list standalone scroll indicator (ADR-0069)
+
+On iOS 26 and later, `natively_ios_ordinary_scroll_indicator_abi_version()`
+returns 1. A negotiated `UIScrollView` accepts `scrollIndicatorBottomInset`
+as a finite nonnegative double in points. It affects only
+`verticalScrollIndicatorInsets.bottom`. Clearing restores zero.
+Unrecognized or absent capabilities receive no property.
+
 ### Grouped ListView standalone scroll indicator (ADR-0069)
 
 `natively_ios_grouped_list_scroll_indicator_abi_version()` reports 1 on
@@ -2890,3 +3113,48 @@ this field. A themed trailing IconButton instead uses the existing live
 slot on hosts that support it. Both grouped and ordinary descriptors and
 NATM 30 use the same resource encoding. All row, fit, and event envelopes
 retain their existing versions.
+
+### Lossless color capability (ADR-0078)
+
+`natively_ios_color_abi_version()` and
+`natively_android_color_abi_version()` admit the extended property/run
+records (iOS version1; Android version2 also admits Android source records). The overall mutation ABI and legacy COLOR/ATTRIBUTED_TEXT framing do
+not change. Embedded paint descriptions reuse the same canonical color data;
+`nativeTheme` schema 2 admits it, while schema 1 retains legacy scalar rules.
+
+The original UIKit bounded snapshot entry is
+`int32_t natively_ios_resolve_color(uint64_t node_id, const uint8_t* record,
+uint32_t length, double* out_rgba, uint32_t* out_space)`. It executes on the UI
+thread, validates a registered view and all input, writes four caller-owned
+doubles in a/r/g/b order plus the space index, and retains no pointers. Android
+capability1 evaluates UIKit-only authored fallbacks in Dart. Capability2 adds
+the equivalent native snapshot entry for Android sources. Missing optional capabilities never make layout query FFI.
+Older hosts receive converted sRGB numeric values; unsupported paired iOS
+semantic requests are diagnosed before native mutation. See ADR-0078 for record
+arities, role resolution, native setter conversion and local paint ownership.
+
+#### Android-native color extension (capability 2)
+
+Android color capability2 adds canonical color kinds 6 (OS role plus appearance),
+7 (OS palette plus shade), and 8 (native theme attribute), each with a fallback.
+No value tag, mutation opcode, navigation or measurement version changes.
+`natively_android_resolve_color` now uses the same bounded signature and buffer
+layout as the iOS snapshot entry above. It resolves the registered destination
+view's actual native context and the default ColorStateList state on the main
+thread. Dart selects other-platform fallbacks before capability negotiation;
+UIKit capability1 therefore continues consuming its native selected fallbacks.
+The earlier statement that Android needs no snapshot entry applies only to
+capability1/UIKit-only source declarations.
+
+Native resource availability includes minor SDK additions: public roles added
+in Android37.2 use SDK_INT_FULL and actual resource presence; older runtimes
+select the authored fallback. OS availability is not a paired-host error.
+
+### Centered iOS widget dialogs
+
+The existing configured floating dialog marker (kind 2, iOS mask 0, second
+mask 0xa000, one canonical dismissal Boolean) is also consumed by
+`natively_ios_floating_dialog_abi_version() == 1`. The iOS host supplies a
+bounded two-axis offer separately from the measured viewport. The Dart
+projection requires the target host symbol and never sends this marker to
+a legacy sheet-only iOS host. Stock alerts continue to use 0x9000.

@@ -2166,3 +2166,32 @@ TextButton, IconButton, ButtonStyle and Icon. No parameter is added or removed.
 Native-owned unspecified hosted metrics intentionally differ from Flutter's
 framework-selected tokens; explicit precedence/scaling stay as documented. This
 is not complete Flutter compatibility or Phase 15 completion.
+
+### Platform-specific component styles (2026-12-03)
+
+For the Material label-button families and IconButton, a local or component
+`ios` declaration selects UIKit styling. An `android` declaration takes
+ButtonStyle and selects Material styling on Android. Resolve local fields before
+component fields within the selected branch. Selecting either branch on its
+platform excludes all legacy `style` fields there, including measurement
+inputs. With neither declaration for the active platform, retain legacy
+resolution. A missing UIKit content inset leaves UIButton.Configuration's
+preset insets intact. ADR-0042's Android shape contract still applies.
+
+Standalone IOSButtonStyle may specify visualSize and minimumTapTargetSize in
+logical points. The configured-button layout constrains the visual rectangle
+to the parent, then centers it within the constrained interaction allocation.
+UIKit owns the single button and hit testing. Use the existing visual inset
+properties. Omitting both sizes preserves the existing fit. Android uses its own style.
+
+## 2026-12-12 amendment — remove the generic Button widget
+
+The owner explicitly withdrew the Natively-specific `Button(label:, onPressed:)`
+API. Remove it from both Dart entry points and retire its unconfigured
+finite-tight and AppBar projection branches. Use the existing configured
+label controls with a Text child, including FilledButton for the starter and
+TextButton for text actions in AppBar. This is a breaking removal without a
+compatibility alias. No Flutter 3.47.2 constructor is being withdrawn.
+Keep native control types and wire decoding intact for existing clients.
+Tests of raw fixed-size mutation and event delivery can exercise NativeControl
+directly without exposing an application widget.

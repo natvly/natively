@@ -60,9 +60,13 @@ final class IOSNavigationBarAppearance {
 /// UIKit paint defaults on hosts with visible bottom tab bar appearance support.
 final class IOSNavigationBarThemeData {
   const IOSNavigationBarThemeData({
+    this.selectedItemColor,
     this.standardAppearance,
     this.scrollEdgeAppearance,
   });
+
+  /// Tint for the selected native tab icon and label.
+  final Color? selectedItemColor;
 
   /// Paint for a visible bottom UIKit tab bar on iOS 18.
   final IOSNavigationBarAppearance? standardAppearance;
@@ -73,11 +77,13 @@ final class IOSNavigationBarThemeData {
   @override
   bool operator ==(Object other) =>
       other is IOSNavigationBarThemeData &&
+      selectedItemColor == other.selectedItemColor &&
       standardAppearance == other.standardAppearance &&
       scrollEdgeAppearance == other.scrollEdgeAppearance;
 
   @override
-  int get hashCode => Object.hash(standardAppearance, scrollEdgeAppearance);
+  int get hashCode =>
+      Object.hash(selectedItemColor, standardAppearance, scrollEdgeAppearance);
 }
 
 /// Scoped native navigation bar paint and Material layout defaults.

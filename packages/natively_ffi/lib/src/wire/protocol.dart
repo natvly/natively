@@ -117,7 +117,13 @@ enum NativeValueTag {
   colorType(0x07, 'COLOR'),
 
   /// Attributed string with styled runs.
-  attributedTextType(0x08, 'ATTRIBUTED_TEXT');
+  attributedTextType(0x08, 'ATTRIBUTED_TEXT'),
+
+  /// ADR-0078 length-prefixed canonical color record.
+  colorValueType(0x09, 'COLOR_VALUE'),
+
+  /// Attributed text with length-prefixed canonical run colors.
+  attributedTextValueType(0x0A, 'ATTRIBUTED_TEXT_VALUE');
 
   const NativeValueTag(this.code, this.wireName);
 

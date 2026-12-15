@@ -417,6 +417,59 @@ class _MountedRouter {
 }
 
 void main() {
+  test('a pop can settle after its Navigator leaves the tree', () async {
+    final h = _MountedRouter(
+      Router(
+        defaultLocation: '/',
+        routes: [
+          NativeRoute<void>(
+            path: '/',
+            builder: (_, _) => const _Leaf(),
+            routes: [
+              NativeRoute<void>(
+                path: 'detail',
+                builder: (_, _) => const _Leaf(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    addTearDown(h.dispose);
+    await h.mount();
+    await h.settle(await h.nextPrepare());
+
+    final result = h.navigator.pushPath<void>('/detail');
+    await h.settle(await h.nextPrepare());
+    h.beginNativeBack();
+
+    h.root.update(
+      NativeControlRoot(
+        navigationSessionEpoch: h.epoch,
+
+        child: const SizedBox(width: 400, height: 800),
+      ),
+    );
+    await h.pump();
+    expect(h.navigator.mounted, isFalse);
+
+    await h.finishNativeBack(commit: true);
+    await result;
+    expect(h.projection, hasLength(1));
+
+    final retirement = h.consumer.commands.singleWhere(
+      (command) => command.action == NativeNavigationAction.retireNavigator,
+    );
+    h.root.dispatchEvent(
+      h._event!,
+      NativeNavigationEvent.navigatorReleased(retirement.identity, [
+        h.projection.single.presentationId,
+      ]),
+    );
+    await h.pump();
+    expect(h.engine.committedSnapshot[h._event!.nodeId], isNull);
+  });
+
   test('same routed location retains its native presentation', () async {
     var created = 0;
     final location = Uri.parse('/store/42?tag=one');

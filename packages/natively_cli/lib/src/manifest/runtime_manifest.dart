@@ -15,10 +15,10 @@ class RuntimeManifest {
     this.toolingPatchDigest,
   });
 
-  /// Canonical embedded manifest for Natively 0.1.1.
+  /// Canonical embedded manifest for Natively 0.2.0-beta.1.
   static const RuntimeManifest canonical = RuntimeManifest(
     manifestSchemaVersion: '1.0.0',
-    nativelyVersion: '0.1.1',
+    nativelyVersion: '0.2.0-beta.1',
     flutterZeroRemote: 'https://github.com/knopp/flutter_zero.git',
     flutterZeroRevision: 'c61ae743ad8c7cf5ebd3152dd62442708f9987c7',
     flutterEngineRevision: 'b62b9c7c4cbc13604b7b1dba48f9cd157e814671',

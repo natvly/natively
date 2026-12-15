@@ -39,6 +39,7 @@ import 'package:natively_widgets/src/navigation/navigator.dart'
 import 'package:natively_widgets/src/navigation/transaction.dart';
 import 'package:test/test.dart';
 
+import '../../natively_widgets/test/support/fixed_action_leaf.dart';
 import 'fixtures/async_document_results.dart';
 
 final DynamicLibrary _processLib = DynamicLibrary.process();
@@ -247,7 +248,9 @@ class _AppBarLayoutFailurePage extends StatelessWidget {
 
       children: [
         const Scaffold(
-          appBar: AppBar(leading: Button(label: 'Back', onPressed: null)),
+          appBar: AppBar(
+            leading: TextButton(onPressed: null, child: Text('Back')),
+          ),
         ),
 
         body,
@@ -771,6 +774,41 @@ class _ThrowingLifecycleAdapter extends DefaultRuntimeAdapter {
 
 class _MockBindings implements NativelyFfiBindings {
   @override
+  int Function()? get colorVersion => null;
+
+  @override
+  NativeResolveColorFn? get resolveColor => null;
+
+  @override
+  Null get applyDetachedOrdinaryRemoval => null;
+
+  @override
+  int Function()? get switchVersion => null;
+
+  @override
+  int Function()? get sliderVersion => null;
+
+  @override
+  int Function()? get linearProgressVersion => null;
+
+  @override
+  int Function()? get segmentedButtonVersion => null;
+
+  @override
+  int Function()? get refreshIndicatorVersion => null;
+
+  @override
+  int Function()? get timePickerVersion => null;
+
+  @override
+  int Function()? get datePickerVersion => null;
+
+  @override
+  int Function()? get floatingDialogVersion => null;
+  @override
+  int Function()? get stockDialogVersion => null;
+
+  @override
   int Function()? get textParagraphOptionsVersion => null;
 
   @override
@@ -820,6 +858,9 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get iosGlassVersion => null;
+
+  @override
+  int Function()? get iosGlassMorphVersion => null;
 
   @override
   int Function()? get glassFallbackVersion => null;
@@ -893,6 +934,12 @@ class _MockBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get groupedListAppBarVersion => null;
+
+  @override
+  int Function()? get searchScrollPolicyVersion => null;
+
+  @override
+  int Function()? get ordinaryScrollIndicatorVersion => null;
 
   @override
   int Function()? get groupedListScrollIndicatorVersion => null;
@@ -1182,12 +1229,12 @@ class _ButtonProbe extends StatelessWidget {
     return SizedBox(
       width: 200,
       height: 50,
-      child: Button(label: 'Probe', onPressed: onPressed),
+      child: FixedActionLeaf(label: 'Probe', onPressed: onPressed),
     );
   }
 }
 
-class _DiagnosticTypeButton extends Button {
+class _DiagnosticTypeButton extends FixedActionLeaf {
   const _DiagnosticTypeButton(this.typeUnavailable, {required super.onPressed})
     : super(label: 'Probe');
 
@@ -1394,6 +1441,69 @@ class _OrdinaryRefillFixture extends StatelessWidget {
   }
 }
 
+class _ResponsiveFlexFixture extends StatelessWidget {
+  const _ResponsiveFlexFixture({required this.keyed});
+
+  final bool keyed;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PublicationGroup(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth > 600;
+          final summaryKey = keyed ? const ValueKey('summary') : null;
+          final actionKey = keyed ? const ValueKey('action') : null;
+
+          return Flex(
+            direction: wide ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 20,
+
+            children: [
+              if (wide)
+                SizedBox(key: summaryKey, child: const _ResponsiveSummary())
+              else
+                Expanded(key: summaryKey, child: const _ResponsiveSummary()),
+
+              if (wide)
+                TextButton(
+                  key: actionKey,
+                  onPressed: () {},
+                  child: const Text('View suppliers'),
+                )
+              else
+                Expanded(
+                  key: actionKey,
+
+                  child: TextButton(
+                    onPressed: () {},
+                    child: const Text('View suppliers'),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ResponsiveSummary extends StatelessWidget {
+  const _ResponsiveSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: [
+        Expanded(child: SizedBox(height: 30, child: _PublicationLeaf())),
+
+        Expanded(child: SizedBox(height: 30, child: _PublicationLeaf())),
+      ],
+    );
+  }
+}
+
 class _ReloadedStackSlot extends StatelessWidget {
   const _ReloadedStackSlot(this.positioned, this.buildAction, {this.invalid});
 
@@ -1431,10 +1541,15 @@ class _ReloadedStackSlot extends StatelessWidget {
 }
 
 class _NestedRuleReloadFixture extends StatelessWidget {
-  const _NestedRuleReloadFixture(this.visible, {this.trailingHeight});
+  const _NestedRuleReloadFixture(
+    this.visible, {
+    this.trailingHeight,
+    this.panelColor,
+  });
 
   final bool Function() visible;
   final double Function()? trailingHeight;
+  final Color Function()? panelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -1458,7 +1573,7 @@ class _NestedRuleReloadFixture extends StatelessWidget {
 
                   children: [
                     Container(
-                      color: const Color(0xffdddddd),
+                      color: panelColor?.call() ?? const Color(0xffdddddd),
 
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -3095,6 +3210,48 @@ void main() {
     );
   }
 
+  for (final keyed in [false, true]) {
+    test(
+      'responsive Flex replaces multiple siblings at once (keyed: $keyed)',
+      () {
+        final bindings = _MockBindings()..buttonAbi = 3;
+        final adapter = _FakeAdapter();
+        final reports = <FrameworkErrorDetails>[];
+        setFrameworkErrorObserver(reports.add);
+        setBootstrapTestOverrides(
+          bindings: bindings,
+          adapter: adapter,
+          measurementService: _ButtonContextMeasurement(),
+        );
+
+        runApp(_ResponsiveFlexFixture(keyed: keyed));
+        adapter.drain();
+        final session = activeSessionForTesting!;
+        final environment = session.currentMediaQueryData;
+
+        NativeNode buttonIn(NativeTreeSnapshot snapshot) => snapshot
+            .nodes
+            .values
+            .singleWhere((node) => node.viewType.value == 'TextButton');
+
+        for (final width in [700.0, 393.0, 700.0]) {
+          final previous = buttonIn(session.engine.committedSnapshot);
+          session.updateEnvironment(
+            environment.copyWith(size: Size(width, 852)),
+            TextDirection.ltr,
+          );
+          adapter.drain();
+
+          expect(reports.map((error) => error.exception), isEmpty);
+          final button = buttonIn(session.engine.committedSnapshot);
+          expect(button.id, isNot(previous.id));
+          expect(button.frame.top, width > 600 ? 50.0 : 0.0);
+          expect(session.rootElement.openPublicationIdentity, isNull);
+        }
+      },
+    );
+  }
+
   test('an unchanged rejected publication refill reports once', () {
     final bindings = _MockBindings()..buttonAbi = 3;
     final adapter = _FakeAdapter();
@@ -4411,7 +4568,7 @@ void main() {
     );
 
     test(
-      'legacy capability supports ordinary Text and generic Button, rejects configured type',
+      'legacy capability supports ordinary Text and raw native leaves, rejects configured controls',
       () {
         final bindings = _MockBindings();
         final adapter = _FakeAdapter();
@@ -4423,7 +4580,7 @@ void main() {
         );
         runApp(const Text('Ordinary'));
         adapter.drain();
-        runApp(const Button(label: 'Generic', onPressed: null));
+        runApp(const FixedActionLeaf(label: 'Generic', onPressed: null));
         adapter.drain();
         expect(measurement.contextQueries, 0);
         expect(measurement.fits, 0);
@@ -4578,6 +4735,59 @@ void main() {
       expect(reports, isEmpty);
     });
   }
+
+  test(
+    'hot reload removes a child and updates the retained panel atomically',
+    () {
+      final bindings = _MockBindings()..buttonAbi = 3;
+      final adapter = _FakeAdapter();
+      final reports = <FrameworkErrorDetails>[];
+      setFrameworkErrorObserver(reports.add);
+      setBootstrapTestOverrides(
+        bindings: bindings,
+        adapter: adapter,
+        measurementService: _ButtonContextMeasurement(),
+      );
+      addTearDown(() {
+        activeSessionForTesting?.close();
+        clearBootstrapTestOverrides();
+        setFrameworkErrorObserver(null);
+      });
+
+      var visible = true;
+      runApp(
+        _NestedRuleReloadFixture(
+          () => visible,
+          trailingHeight: () => visible ? 16 : 24,
+          panelColor: () => visible ? Colors.white : Colors.black,
+        ),
+      );
+      adapter.drain();
+      final engine = activeSessionForTesting!.engine;
+      final rule = engine.committedSnapshot.nodes.values.singleWhere(
+        (node) =>
+            node.properties['backgroundColor'] ==
+            const NativeColorValue(0xff176c42),
+      );
+      final parentId = rule.parentId!;
+      final beforeBatches = bindings.batches.length;
+
+      visible = false;
+      adapter.reassembleHook!();
+      adapter.drain();
+      expect(reports.map((report) => report.exception.toString()), isEmpty);
+      final batch = bindings.batches.skip(beforeBatches).single;
+      expect(batch.mutations.whereType<PublicationOpenMutation>(), isEmpty);
+      expect(
+        batch.mutations.whereType<DeleteNodeMutation>().single.id,
+        rule.id,
+      );
+      expect(
+        engine.committedSnapshot[parentId]!.properties['backgroundColor'],
+        const NativeColorValue(0xff000000),
+      );
+    },
+  );
 
   test('an opened removal cannot acquire a resized native ancestor', () {
     final bindings = _MockBindings()..buttonAbi = 3;
@@ -6567,7 +6777,7 @@ void main() {
                       node.properties['backgroundColor'] ==
                       const NativeColorValue(0xFF124578),
                 );
-            expect(staticBody.frame.height, initialScroll.height - 64 - 59);
+            expect(staticBody.frame.height, initialScroll.height - 64);
             show();
             expect(scroll().id, selectedScrollId);
             expect(scroll().frame.height, initialScroll.height);
@@ -9426,6 +9636,52 @@ void main() {
       },
     );
 
+    for (final (status, platform) in [(-20, 1), (-20, 2), (-25, 1)]) {
+      test(
+        'native rejection $status on platform $platform scopes AppBar advice',
+        () {
+          final error = NativelyHostException(status);
+          final bindings = _MockBindings()
+            ..buttonAbi = 3
+            ..onApply = () => throw error;
+          final adapter = _FakeAdapter();
+          final reports = <FrameworkErrorDetails>[];
+          setFrameworkErrorObserver(reports.add);
+          setBootstrapTestOverrides(
+            bindings: bindings,
+            adapter: adapter,
+            measurementService: _ButtonContextMeasurement()
+              ..platform = platform,
+          );
+
+          runApp(
+            const Scaffold(
+              appBar: AppBar(title: Text('Counter')),
+
+              body: SizedBox(),
+            ),
+          );
+          adapter.drain();
+
+          final report = reports.single;
+          expect(report.exception, same(error));
+          expect(report.operation, 'native commit');
+          if (status == -20 && platform == 1) {
+            expect(report.context, contains('AppBar has no Navigator'));
+            expect(report.context, contains('NativeApp(home: App())'));
+            expect(report.context, contains('Widget ancestry: AppBar'));
+            expect(report.context, contains('Scaffold'));
+          } else if (status == -25) {
+            expect(report.context, contains('hot restart'));
+            expect(report.context, isNot(contains('NativeApp')));
+          } else {
+            expect(report.context, contains('navigation update'));
+            expect(report.context, isNot(contains('NativeApp')));
+          }
+        },
+      );
+    }
+
     test('NativeApp home mounts one initial native page', () async {
       final bindings = _MockBindings();
       final adapter = _FakeAdapter();
@@ -9614,7 +9870,7 @@ void main() {
                 node.properties['text'] ==
                 const NativeValue.string('Custom fallback'),
           );
-      expect(fallback.frame.top, 59);
+      expect(fallback.frame.top, 0);
 
       fixture.ingress.deliver(
         NativeIngressDelivery(
@@ -11541,7 +11797,8 @@ void main() {
             final before = session.engine.committedSnapshot;
             final buttons = <NativeControlElement>[];
             void findButtons(Element element) {
-              if (element is NativeControlElement && element.widget is Button) {
+              if (element is NativeControlElement &&
+                  element.widget is TextButton) {
                 buttons.add(element);
               }
               element.visitChildren(findButtons);
@@ -11678,7 +11935,10 @@ void main() {
               (line) => line.startsWith('Natively native event'),
             );
             expect(diagnostic, contains('"onPressed"'));
-            expect(diagnostic, contains('Button ← SizedBox ← _ButtonProbe'));
+            expect(
+              diagnostic,
+              contains('FixedActionLeaf ← SizedBox ← _ButtonProbe'),
+            );
             expect(diagnostic, contains('synchronous application callback'));
             expect(diagnostic, contains('bootstrap_test.dart'));
             expect(
@@ -11874,7 +12134,7 @@ void main() {
               SizedBox(
                 width: 200,
                 height: 50,
-                child: Button(
+                child: FixedActionLeaf(
                   label: 'Home action',
                   onPressed: () => staleHomePresses++,
                 ),

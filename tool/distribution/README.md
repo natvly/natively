@@ -22,32 +22,28 @@ double-decodes. The test uses a simple cache alias for those builds after
 iOS configuration. Run the real pub.dev build separately before declaring
 the public installation verified.
 
-## Prepare a candidate
+## Automated beta release
 
-Use a reviewed revision. The staging tools include local working-tree changes
-and untracked source files. Keep the output outside the checkout.
-
-```sh
-out=$(mktemp -d)
-dart tool/distribution/stage.dart "$out/packages" > "$out/order"
-bash tool/distribution/archive.sh "$out/release"
-```
-
-Review package contents and notices, the staged SDK, installer, checksum and
-source revision together. Publish in the order listed in `order`. Allow each
-version to resolve on pub.dev before publishing dependants. The ten hosted workspace
-manifests must match the public repository metadata. Publish the three files `install.dart`,
-`natively-sdk.tar.gz` and `natively-sdk.tar.gz.sha256` together on the
-corresponding stable GitHub release. Do not upload the staging tree.
+Use a pull request with matching beta versions in the CLI, runtime manifest
+and ten hosted packages. All five checks must pass before merging. Both
+workflows run again on main. The release workflow verifies the merge commit,
+creates its version tag and dispatches the tagged job in the pub.dev environment.
+It publishes in dependency order, verifies each archive and creates a GitHub
+prerelease with the installer, SDK and checksum. A retry accepts an existing
+package only when its contents match the candidate.
 
 ## After publication
 
+
 Download and inspect the release's install.dart. Run `dart install.dart`
 and add `$HOME/.natively/sdk/current/bin` to PATH. Check `natively --version`,
-`natively doctor`, `natively create hello`, then run `natively pub get`,
+`natively doctor`, then `natively create hello`. Creation resolves packages
+and links the shared SDK. Use `--no-pub` to defer both until you run
+`natively pub get`. Verify the generated app with
 `natively build apk --debug` and `natively build ios --simulator --debug`
 in hello. Subsequent `natively upgrade` updates the shared SDK. Existing
-projects retain their package pins. Align the app's natively and
-natively_widgets versions with the installed release and run
+projects retain their package pins. The starter depends directly on
+`natively`, which brings in `natively_widgets` transitively. Align
+the app's `natively` version with the installed release and run
 `natively pub get` before building. Older vendored projects still use
 their own hosts and require a separate migration.

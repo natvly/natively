@@ -26,7 +26,8 @@ final class NativelyNavigationTransaction {
         self.identity = identity
         self.before = before
         self.desired = desired
-        incoming = Set(desired.filter { next in !before.contains { $0.presentation == next.presentation } }.map(\.presentation))
+        incoming = Set(desired.filter { next in next.sheetOptions?.stockDialog == nil &&
+            !before.contains { $0.presentation == next.presentation } }.map(\.presentation))
     }
 
     func measured(_ presentation: UInt64, generation: UInt64) throws {
@@ -66,7 +67,8 @@ final class NativelyNavigationTransaction {
         return event
     }
 
-    func settle(outcome: UInt8, actual: [NativelyNavigationPresentation], error: Int32 = 0) throws -> Data {
+    func settle(outcome: UInt8, actual: [NativelyNavigationPresentation], error: Int32 = 0,
+                stockResult: NativelyStockDialogResult? = nil) throws -> Data {
         guard phase <= 2 else { throw NativelyWireError.invalidNavigation }
         if let bytes = terminalBytes {
             guard outcome == terminalOutcome, actual == terminalProjection else { throw NativelyWireError.invalidNavigation }
@@ -76,7 +78,8 @@ final class NativelyNavigationTransaction {
               actual == (outcome == 0 ? desired : before),
               outcome != 0 || identity.revision < UInt64(Int64.max) else { throw NativelyWireError.invalidNavigation }
         let bytes = try NativelyNavigationEvents.settled(identity, outcome: outcome,
-            revision: identity.revision + (outcome == 0 ? 1 : 0), error: error, projection: actual)
+            revision: identity.revision + (outcome == 0 ? 1 : 0), error: error, projection: actual,
+            stockResult: stockResult)
         terminalOutcome = outcome
         terminalProjection = actual
         terminalBytes = bytes

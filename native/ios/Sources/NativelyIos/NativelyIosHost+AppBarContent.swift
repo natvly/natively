@@ -4,9 +4,9 @@ import CoreFoundation
 import UIKit
 
 struct NativelyAppBarPaint: Equatable {
-    let background: UInt32?
-    let foreground: UInt32?
-    let shadow: UInt32?
+    let background: NativelyColor?
+    let foreground: NativelyColor?
+    let shadow: NativelyColor?
 
     static func from(_ properties: [String: NativelyValue]) -> Self? {
         guard case .stringValue(let encoded)? = properties["appBarPaint"] else { return nil }
@@ -14,18 +14,15 @@ struct NativelyAppBarPaint: Equatable {
     }
 
     static func decode(_ encoded: String) -> Self? {
-        func color(_ value: Any) -> UInt32? {
-            guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
-                  let result = UInt32(exactly: number.doubleValue) else { return nil }
-            return result
-        }
+        func color(_ value: Any) -> NativelyColor? { try? NativelyColor.decodeRecord(value) }
 
         guard let values = (try? JSONSerialization.jsonObject(with: Data(encoded.utf8))) as? [Any],
-              values.count == 4, color(values[0]) == 1 else { return nil }
+              values.count == 4, let version = values[0] as? NSNumber,
+              CFGetTypeID(version) != CFBooleanGetTypeID(), version.doubleValue == 1 else { return nil }
         let colors = values.dropFirst().map(color)
         guard zip(values.dropFirst(), colors).allSatisfy({ value, paint in
             value is NSNull || paint != nil
-        }), colors.contains(where: { $0 != nil }) else { return nil }
+        }), colors.contains(where: { $0 != nil }), colors[1]?.canBeViewTint != false else { return nil }
         return Self(background: colors[0], foreground: colors[1], shadow: colors[2])
     }
 }
@@ -56,8 +53,8 @@ extension NativelyIosHost {
     static func appBarLabelAttributes(_ properties: [String: NativelyValue], prefix: String,
         defaults: [NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any] {
         var attributes: [NSAttributedString.Key: Any] = [:]
-        if case .colorValue(let color)? = properties[prefix + "textColor"] {
-            attributes[.foregroundColor] = NativelyTextStyleResolver.resolveColor(color)
+        if let color = properties[prefix + "textColor"]?.uiColor {
+            attributes[.foregroundColor] = color
         }
         if case .intValue(let direction)? = properties[prefix + "textDirection"] {
             let paragraph = NSMutableParagraphStyle()

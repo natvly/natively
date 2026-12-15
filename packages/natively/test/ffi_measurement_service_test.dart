@@ -8,6 +8,12 @@ import 'package:test/test.dart';
 
 class _NoopBindings implements NativelyFfiBindings {
   @override
+  int Function()? get colorVersion => null;
+
+  @override
+  NativeResolveColorFn? get resolveColor => null;
+
+  @override
   int Function()? get lazyRangePreparationAbiVersion => null;
 
   @override
@@ -46,6 +52,9 @@ class _NoopBindings implements NativelyFfiBindings {
 
   @override
   int Function()? get iosGlassVersion => null;
+
+  @override
+  int Function()? get iosGlassMorphVersion => null;
 
   @override
   int Function()? get glassFallbackVersion => null;
@@ -120,6 +129,38 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get groupedListAppBarVersion => null;
 
   @override
+  int Function()? get switchVersion => null;
+
+  @override
+  int Function()? get sliderVersion => null;
+
+  @override
+  int Function()? get linearProgressVersion => null;
+
+  @override
+  int Function()? get segmentedButtonVersion => null;
+
+  @override
+  int Function()? get refreshIndicatorVersion => null;
+
+  @override
+  int Function()? get timePickerVersion => null;
+
+  @override
+  int Function()? get datePickerVersion => null;
+
+  @override
+  int Function()? get floatingDialogVersion => null;
+  @override
+  int Function()? get stockDialogVersion => null;
+
+  @override
+  int Function()? get searchScrollPolicyVersion => null;
+
+  @override
+  int Function()? get ordinaryScrollIndicatorVersion => null;
+
+  @override
   int Function()? get groupedListScrollIndicatorVersion => null;
 
   @override
@@ -149,6 +190,10 @@ class _NoopBindings implements NativelyFfiBindings {
   @override
   int Function(Pointer<Uint8> bytes, int length) get applyMutations =>
       (_, _) => 0;
+
+  @override
+  int Function(Pointer<Uint8> bytes, int length, int oldRoot)?
+  get applyDetachedOrdinaryRemoval => null;
 
   @override
   void Function(Pointer<NativeFunction<NativeEventCallback>> callback)

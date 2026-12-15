@@ -1,7 +1,5 @@
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/chat_message.dart';
-// ignore: avoid_relative_lib_imports
-import '../../examples/chat/lib/features/chat/domain/conversation_repository.dart';
+import 'chat/features/chat/domain/chat_message.dart';
+import 'chat/features/chat/domain/conversation_repository.dart';
 
 /// Large, deterministic test data; never installed in the normal chat UI.
 class HistoryConversation implements ConversationRepository {

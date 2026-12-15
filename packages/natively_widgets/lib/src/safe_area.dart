@@ -43,8 +43,11 @@ class SafeArea extends StatelessWidget {
   /// This minimum padding to apply.
   final EdgeInsets minimum;
 
-  /// Specifies whether the [SafeArea] should maintain the [MediaQueryData.viewPadding]
-  /// instead of the [MediaQueryData.padding] when a software keyboard appears.
+  /// Uses [MediaQueryData.viewPadding] for the bottom edge so its safe-area gap
+  /// stays stable when the on-screen keyboard opens or closes.
+  ///
+  /// This controls the safe-area gap. The surrounding layout handles keyboard
+  /// avoidance separately.
   final bool maintainBottomViewPadding;
 
   /// The widget below this widget in the tree.

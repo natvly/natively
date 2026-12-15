@@ -571,7 +571,6 @@ class _HostedButton extends StatelessWidget {
       sfSymbol: SFSymbols.squareAndArrowDown,
     );
     return switch (variant) {
-      0 => Button(label: label, onPressed: onPressed),
       1 => TextButton(onPressed: onPressed, child: Text(label)),
       2 => TextButton.icon(
         onPressed: onPressed,
@@ -971,10 +970,7 @@ void main() {
     );
     addTearDown(shared.dispose);
     expect(saveItem(shared).properties['buttonIOSBarProminent'], isNull);
-    expect(
-      saveItem(shared).properties['buttonIconColor'],
-      NativeColorValue(Colors.black.value),
-    );
+    expect(saveItem(shared).properties['buttonIconColor'], isNull);
   });
 
   test('UIKit manages press feedback with a custom color resolver', () {
@@ -1308,14 +1304,6 @@ void main() {
     },
   );
 
-  test('generic Button preserves its public child and callback contract', () {
-    void press() {}
-    final button = Button(label: 'Save', onPressed: press);
-    expect(button.child, isNull);
-    expect(button.callbacks['onPressed'], same(press));
-    expect(button.properties['title'], const NativeValue.string('Save'));
-  });
-
   for (final hosted in [false, true]) {
     test('selected Icon content retains mounted State, hosted $hosted', () {
       var calls = 0;
@@ -1446,7 +1434,7 @@ void main() {
       );
     });
 
-    for (final kind in ['text', 'textIcon', 'generic']) {
+    for (final kind in ['text', 'textIcon']) {
       test('isolated $kind action requires singleton group on $platform', () {
         final context = platform == 1
             ? _context
@@ -1469,7 +1457,7 @@ void main() {
             ios: const IOSBarItemStyle.prominent(),
             child: const Text('Save'),
           ),
-          'textIcon' => TextButton.icon(
+          _ => TextButton.icon(
             key: const ValueKey('isolated'),
             onPressed: () {},
             ios: const IOSBarItemStyle.prominent(),
@@ -1478,12 +1466,6 @@ void main() {
               sfSymbol: SFSymbols.squareAndArrowDown,
             ),
             label: const Text('Save'),
-          ),
-          _ => Button(
-            key: const ValueKey('isolated'),
-            onPressed: () {},
-            ios: const IOSBarItemStyle.prominent(),
-            label: 'Save',
           ),
         };
         final fixture = _Fixture(const AppBar(), context: context);
@@ -2158,43 +2140,6 @@ void main() {
     },
   );
 
-  test(
-    'generic Button retains native identity when adding and clearing shared iOS configuration',
-    () {
-      final fixture = _Fixture(
-        Button(label: 'Save', onPressed: () {}),
-        constraints: const BoxConstraints.tightFor(width: 120, height: 48),
-      );
-      addTearDown(fixture.dispose);
-      final before = fixture.engine.committedSnapshot.nodes.values
-          .singleWhere((n) => n.viewType.value == 'UIButton')
-          .id;
-      fixture.update(
-        Button(
-          label: 'Save',
-          onPressed: () {},
-          ios: const IOSButtonStyle(foregroundColor: Color(0xff228844)),
-        ),
-      );
-      expect(
-        fixture.engine.committedSnapshot.nodes[before]?.properties['textColor'],
-        const NativeValue.color(0xff228844),
-      );
-      fixture.update(Button(label: 'Save', onPressed: () {}));
-      expect(
-        fixture.engine.committedSnapshot.nodes[before]?.properties['title'],
-        const NativeValue.string('Save'),
-      );
-      expect(
-        fixture
-            .engine
-            .committedSnapshot
-            .nodes[before]
-            ?.properties['buttonFamily'],
-        isNull,
-      );
-    },
-  );
   for (final platform in [1, 2]) {
     final context = ConfiguredButtonMeasurementContext(
       nativeButtonTypographyVersion: 1,
@@ -2211,7 +2156,7 @@ void main() {
       locale: 'en',
       resourceIdentity: 'fixture',
     );
-    for (var variant = 0; variant < 7; variant++) {
+    for (var variant = 1; variant < 7; variant++) {
       for (final leading in [false, true]) {
         test(
           'hosting variant $variant in ${leading ? "leading" : "actions"}, platform $platform',
@@ -2240,12 +2185,6 @@ void main() {
                   ? isNull
                   : const NativeValue.int(1),
             );
-            if (variant == 0) {
-              expect(
-                item.properties['buttonHostedGeneric'],
-                const NativeValue.bool(true),
-              );
-            }
             if (variant == 2) {
               expect(
                 item.properties['title'],
@@ -2904,7 +2843,7 @@ void main() {
   test('standalone configurations compare by all values', () {
     const one = IOSButtonStyle(
       symbolSize: 24,
-      foregroundStateColors: IOSButtonStateColors(disabled: Colors.red),
+      foregroundStateColors: IOSButtonStateColors(disabled: Color(0xfff44336)),
     );
     final two = IOSButtonStyle(
       symbolSize: 24,
@@ -3769,7 +3708,7 @@ void main() {
       );
       expect(
         bar().properties['appBarTitle.textColor'],
-        const NativeColorValue(0xffff0000),
+        const NativeColorValue(0xfff44336),
       );
       expect(bar().properties.containsKey('appBarTitle.fontSize'), isFalse);
       fixture.update(
@@ -3821,7 +3760,7 @@ void main() {
       expect(content.frame.top, 106);
       expect(bodyMedia!.padding.top, 0);
       expect(bodyMedia!.viewPadding.top, 0);
-      expect(bodyMedia!.padding.bottom, 0);
+      expect(bodyMedia!.padding.bottom, 34);
 
       fixture.update(_ManagedScreen(body: body, behind: true));
       expect(

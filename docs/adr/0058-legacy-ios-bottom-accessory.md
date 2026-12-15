@@ -1,8 +1,7 @@
 # ADR-0058 — Retained accessory above the legacy iOS tab bar
 
 Status: scoped placement and v12 compatibility contract approved in
-coordinating review. The Verification section records the physical iOS 18
-results. The release candidate's fresh physical run remains open.
+coordinating review. Runtime acceptance is pending.
 
 ## Scope
 

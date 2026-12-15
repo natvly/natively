@@ -990,6 +990,9 @@ void main() {
 
 class _Bindings implements NativelyFfiBindings {
   @override
+  int Function()? get iosGlassMorphVersion => null;
+
+  @override
   int Function()? get paragraphMetricsVersion => null;
 
   @override

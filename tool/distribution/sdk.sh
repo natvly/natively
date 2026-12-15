@@ -11,13 +11,13 @@ find "$out/.staged" -depth -delete
 git ls-files --cached --others --exclude-standard -z -- \
   packages/natively_cli/{lib,bin} packages/natively_foundation/lib \
   packages/natively_foundation/THIRD_PARTY_COLOR_LICENSE \
-  examples/counter/{android,ios,lib} native/ios/Sources native/android/{include,src/main,refresh-dependencies.gradle} \
-  tool/native_navigation_probe/shared | while IFS= read -r -d '' path; do
+  templates/app native/ios/Sources native/android/{include,src/main,refresh-dependencies.gradle} \
+  | while IFS= read -r -d '' path; do
     [[ -f "$path" && ! -L "$path" ]] || continue
     mkdir -p "$out/$(dirname "$path")"
     cp "$path" "$out/$path"
     case "$path" in
-      examples/counter/android/*|examples/counter/ios/*) echo "$path" >> "$out/templates.list" ;;
+      templates/app/*) echo "$path" >> "$out/templates.list" ;;
     esac
 done
 for notice in LICENSE NOTICE THIRD_PARTY*; do

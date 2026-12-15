@@ -55,17 +55,17 @@ void main() {
     final elevated = ElevatedButton.styleFrom(padding: const EdgeInsets.all(8));
     final theme = ThemeData(
       brightness: Brightness.light,
-      filledButtonTheme: FilledButtonThemeData(style: filled),
-      outlinedButtonTheme: OutlinedButtonThemeData(style: outlined),
-      elevatedButtonTheme: ElevatedButtonThemeData(style: elevated),
+      filledButtonTheme: FilledButtonThemeData(android: filled),
+      outlinedButtonTheme: OutlinedButtonThemeData(android: outlined),
+      elevatedButtonTheme: ElevatedButtonThemeData(android: elevated),
     );
 
     final dark = theme.copyWith(brightness: Brightness.dark);
     expect(filled.foregroundColor!.resolve({WidgetState.disabled}), disabled);
     expect(filled.foregroundColor!.resolve({}), isNull);
-    expect(dark.filledButtonTheme.style, same(filled));
-    expect(dark.outlinedButtonTheme.style, same(outlined));
-    expect(dark.elevatedButtonTheme.style, same(elevated));
+    expect(dark.filledButtonTheme.android, same(filled));
+    expect(dark.outlinedButtonTheme.android, same(outlined));
+    expect(dark.elevatedButtonTheme.android, same(elevated));
     expect(theme.copyWith(), theme);
     expect(theme.copyWith().hashCode, theme.hashCode);
     expect(

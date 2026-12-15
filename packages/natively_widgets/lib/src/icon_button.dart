@@ -128,13 +128,15 @@ sealed class IOSButtonConfiguration {
 }
 
 /// Explicit UIKit styling, independent of Android's ButtonStyle.
-/// Explicit iOS configuration takes precedence over shared ButtonStyle/theme.
+/// An explicit iOS branch excludes the legacy button style on iOS.
 /// Its foregroundColor colors the symbol and label together, overriding
 /// Icon.color and label colors. Omit it to use Icon.color and TextStyle.color
 /// independently. Null fields retain applicable content and native defaults.
 final class IOSButtonStyle extends IOSButtonConfiguration {
   const IOSButtonStyle({
     this.controlSize,
+    this.visualSize,
+    this.minimumTapTargetSize,
     this.symbolSize,
     this.symbolWeight,
     this.appearance,
@@ -151,6 +153,14 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
 
   /// Native control size. Null preserves the constructor's native sizing policy.
   final IOSControlSize? controlSize;
+
+  /// Preferred size of the standalone button's painted surface, in points.
+  /// Null uses the native fit. Parent constraints take precedence.
+  final Size? visualSize;
+
+  /// Minimum size of the standalone button's hit area, in points.
+  /// The painted surface stays centered. Null adds no minimum.
+  final Size? minimumTapTargetSize;
 
   /// SF Symbol point size, overriding Icon.size independently of control size.
   final double? symbolSize;
@@ -207,6 +217,8 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
   bool operator ==(Object other) =>
       other is IOSButtonStyle &&
       controlSize == other.controlSize &&
+      visualSize == other.visualSize &&
+      minimumTapTargetSize == other.minimumTapTargetSize &&
       symbolSize == other.symbolSize &&
       symbolWeight == other.symbolWeight &&
       appearance == other.appearance &&
@@ -223,6 +235,8 @@ final class IOSButtonStyle extends IOSButtonConfiguration {
   @override
   int get hashCode => Object.hash(
     controlSize,
+    visualSize,
+    minimumTapTargetSize,
     symbolSize,
     symbolWeight,
     appearance,
@@ -327,6 +341,7 @@ class IconButton extends NativeControl {
     this.tooltip,
     this.enableFeedback,
     this.style,
+    this.android,
     this.statesController,
     this.isSelected,
     this.selectedIcon,
@@ -357,6 +372,7 @@ class IconButton extends NativeControl {
     this.tooltip,
     this.enableFeedback,
     this.style,
+    this.android,
     this.statesController,
     this.isSelected,
     this.selectedIcon,
@@ -387,6 +403,7 @@ class IconButton extends NativeControl {
     this.tooltip,
     this.enableFeedback,
     this.style,
+    this.android,
     this.statesController,
     this.isSelected,
     this.selectedIcon,
@@ -416,6 +433,7 @@ class IconButton extends NativeControl {
     this.tooltip,
     this.enableFeedback,
     this.style,
+    this.android,
     this.statesController,
     this.isSelected,
     this.selectedIcon,
@@ -495,7 +513,11 @@ class IconButton extends NativeControl {
   /// Local style resolved ahead of legacy visual fields, component theme and
   /// native defaults. An iOS AppBar item uses shared glyph styling and the
   /// admitted prominent fill. UIKit owns its geometry and feedback.
+  @Deprecated('Use ios and android for platform-specific styling.')
   final ButtonStyle? style;
+
+  /// Material configuration for Android.
+  final ButtonStyle? android;
 
   /// Optional application-owned style-state controller. Retain and dispose it with
   /// its owner; setting focused describes style state and does not request focus.
@@ -566,7 +588,7 @@ class IconButton extends NativeControl {
   @override
   NativeViewType get viewType => const NativeViewType('IconButton');
 
-  ButtonStyle get _localStyle {
+  ButtonStyle _localStyle(ButtonStyle? style) {
     final bounds = constraints;
     final legacy = styleFrom(
       foregroundColor: color,
@@ -612,9 +634,9 @@ class IconButton extends NativeControl {
     }
   }
 
-  bool get _requiresHostedControl =>
+  bool _requiresHostedControl(bool hasLocalStyle) =>
       _iosStyle != null ||
-      style != null ||
+      hasLocalStyle ||
       iconSize != null ||
       padding != null ||
       alignment != null ||

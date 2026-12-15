@@ -28,6 +28,7 @@ AnimatedContainer(
 | `AnimatedAlign` | Physical and directional alignment, width factor and height factor |
 | `AnimatedPositioned` | A `Stack` child's left, top, right, bottom, width and height. The `fromRect` constructor sets left, top, width and height. |
 | `AnimatedPositionedDirectional` | A `Stack` child's start, top, end, bottom, width and height |
+| `AnimatedSize` | A retained child's measured width and height, with alignment and clipping inside the current animated allocation |
 
 Keep the widget's type and key stable across target changes. The first build
 uses the initial values. Null values appear or disappear immediately.
@@ -37,6 +38,14 @@ current progress before a simultaneous retarget, following the pinned
 Flutter behavior. Child changes use normal widget reconciliation.
 Interpolating box constraints requires each paired bound to be finite at
 both ends or unbounded at both ends.
+
+`AnimatedSize` forwards the original constraints to its child. It
+interpolates the size reported to its parent, so siblings keep moving with
+the mounted box. When the child is itself changing size from layout to
+layout, the box follows it until it settles. Growth and shrink both use
+`duration`. The default rectangular clip is active while the child is
+larger than the allocation. For the supported clip modes and verified
+runtimes, see the [AnimatedSize contract](tasks/remaining_public_apis_2026-12-02/animated-size-validation.md).
 
 `onEnd` runs once on an ordinary event turn after the endpoint is committed.
 It can update state or start another transition. Replacing an unfinished run
@@ -56,8 +65,8 @@ shape. The [decoration contract](tasks/animated_container_decoration_2026-11-28.
 lists the inherited native rendering limits and intentional differences.
 
 Foreground decoration, transform, transform alignment and clipping
-remain deferred for AnimatedContainer. AnimatedOpacity and AnimatedSize
-need separate ownership work.
+remain deferred for AnimatedContainer. AnimatedOpacity still needs
+native compositing and accessibility work.
 The [remaining surface inventory](adr/0067-implicit-layout-animation.md#deferred-api-boundaries)
 records the platform requirements for those widgets.
 

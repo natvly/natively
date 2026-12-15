@@ -867,7 +867,9 @@ class ColorScheme {
       'contrastLevel must be between -1.0 and 1.0 inclusive.',
     );
     final isDark = brightness == Brightness.dark;
-    final Hct sourceColor = Hct.fromInt(seedColor.value);
+    final Hct sourceColor = Hct.fromInt(
+      seedColor.withValues(colorSpace: ColorSpace.sRGB).toARGB32(),
+    );
     return switch (schemeVariant) {
       DynamicSchemeVariant.tonalSpot => SchemeTonalSpot(
         sourceColorHct: sourceColor,

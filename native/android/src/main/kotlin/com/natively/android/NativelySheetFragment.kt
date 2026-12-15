@@ -1,13 +1,17 @@
 package com.natively.android
 
 import android.app.Dialog
+import android.app.Activity
 import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Matrix
 import android.graphics.Path
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
@@ -22,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import kotlin.math.roundToInt
@@ -35,6 +40,10 @@ internal class NativelySheetFragment : DialogFragment() {
     var terminalHidden: (() -> Unit)? = null
 
     private var options: NativelySheetOptions? = null
+    private var binding: NativelyDialogBinding? = null
+    private var bindingShown = false
+
+    private val isFloatingDialog: Boolean get() = options?.floatingDialogDismissible != null
     private var contentId = 0
     private var initialOptionsApplied = false
     private var openingStopApplied = false
@@ -72,13 +81,37 @@ internal class NativelySheetFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(state: Bundle?): Dialog {
+        options?.floatingDialogDismissible?.let { dismissible ->
+            isCancelable = dismissible
+            val builder = MaterialAlertDialogBuilder(requireContext())
+            if (contentId == 0) contentId = View.generateViewId()
+            val content = NativelyViewGroup(builder.context).apply {
+                id = contentId
+                measuresSheetContent = true
+            }
+            val owner = options?.dialogBinding?.let { requireContext().dialogBinding(it) }
+            try {
+                owner?.configure(builder, null)
+                return builder.setView(content).create().apply {
+                    setCanceledOnTouchOutside(dismissible)
+                    binding = owner
+                    bindingShown = false
+                }
+            } catch (failure: Throwable) {
+                owner?.close()
+                throw failure
+            }
+        }
         options?.bool(10)?.let { isCancelable = it }
         return BottomSheetDialog(requireContext(), theme).apply {
             options?.bool(11)?.let { setCanceledOnTouchOutside(it) }
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View {
+    override fun onCreateView(inflater: LayoutInflater, parent: ViewGroup?, state: Bundle?): View? {
+        // A fragment view would make DialogFragment replace the existing alert hierarchy.
+        if (isFloatingDialog) return null
+
         val stops = options?.stops?.takeIf { it.isNotEmpty() }
         val content = NativelyViewGroup(inflater.context).apply {
             id = View.generateViewId()
@@ -101,12 +134,31 @@ internal class NativelySheetFragment : DialogFragment() {
         if (sessionClosed) return
         if (options?.stops?.isNotEmpty() == true) route.prepareSheetGeometry = ::applyStopGeometry
         route.synchronizeSheetSurface = ::synchronizeSheetSurface
+        attachRoute()
+    }
+
+    private fun attachRoute() {
         childFragmentManager.beginTransaction().setReorderingAllowed(true)
             .add(contentId, route).commitNow()
     }
 
     override fun onStart() {
         super.onStart()
+        if (isFloatingDialog) {
+            if (sessionClosed) return
+            if (!bindingShown) {
+                bindingShown = true
+                binding?.onShown(requireDialog() as androidx.appcompat.app.AlertDialog)
+            }
+            requireDialog().window?.apply {
+                setGravity(android.view.Gravity.CENTER)
+                setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                // AppCompat inspects the empty slot before the retained editor is attached.
+                clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+            }
+            if (!route.isAdded) attachRoute()
+            return
+        }
         applyInitialOptions()
         val native = dialog as? BottomSheetDialog
         val window = native?.window
@@ -322,19 +374,25 @@ internal class NativelySheetFragment : DialogFragment() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        if (isFloatingDialog) {
+            refreshFloatingDialogSurface(newConfig)
+            return
+        }
         refreshAppearance(newConfig)
     }
 
+    private fun refreshFloatingDialogSurface(configuration: Configuration) {
+        val native = dialog ?: return
+        val builder = configuredMaterialAlertBuilder(activity, configuration) ?: return
+        refreshMaterialAlertSurface(native, builder.background)
+    }
+
     private fun refreshAppearance(configuration: Configuration) {
-        val activity = activity ?: return
         val native = dialog as? BottomSheetDialog ?: return
         val sheet = native.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
         // The Activity handles uiMode without recreation. Resolve the same native
         // theme anew, retaining the dialog, behavior, route and editing objects.
-        val activityTheme = activity.packageManager.getActivityInfo(activity.componentName, 0).themeResource
-            .takeIf { it != 0 } ?: activity.applicationInfo.theme.takeIf { it != 0 }
-            ?: com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar
-        val themed = ContextThemeWrapper(activity, activityTheme).apply { applyOverrideConfiguration(configuration) }
+        val themed = configuredMaterialAppearanceContext(activity, configuration) ?: return
         val dialogAttributes = themed.obtainStyledAttributes(intArrayOf(com.google.android.material.R.attr.bottomSheetDialogTheme))
         val overlay = try { dialogAttributes.getResourceId(0, 0) } finally { dialogAttributes.recycle() }
         if (overlay != 0) themed.theme.applyStyle(overlay, true)
@@ -362,7 +420,7 @@ internal class NativelySheetFragment : DialogFragment() {
         check(!sessionClosed && !dismissalObserved)
         if (dismissalRequested) return
         dismissalRequested = true
-        (requireDialog() as BottomSheetDialog).cancel()
+        if (isFloatingDialog) requireDialog().dismiss() else (requireDialog() as BottomSheetDialog).cancel()
     }
 
     fun publishReconciliation() {
@@ -388,6 +446,9 @@ internal class NativelySheetFragment : DialogFragment() {
     override fun onDestroyView() {
         contentClip.clear()
         super.onDestroyView()
+        val owner = binding
+        binding = null
+        owner?.close()
     }
 
     fun closeSession(dismissNative: Boolean = true) {
@@ -472,4 +533,39 @@ private class SheetContentClip {
         viewport = null
         geometry = null
     }
+}
+
+internal fun configuredMaterialAppearanceContext(
+    activity: Activity?,
+    configuration: Configuration,
+): ContextThemeWrapper? {
+    activity ?: return null
+    val activityTheme = activity.packageManager.getActivityInfo(activity.componentName, 0).themeResource
+        .takeIf { it != 0 } ?: activity.applicationInfo.theme.takeIf { it != 0 }
+        ?: com.google.android.material.R.style.Theme_Material3Expressive_DayNight_NoActionBar
+    return ContextThemeWrapper(activity, activityTheme).apply { applyOverrideConfiguration(configuration) }
+}
+
+internal fun configuredMaterialAlertBuilder(
+    activity: Activity?,
+    configuration: Configuration,
+): MaterialAlertDialogBuilder? {
+    val themed = configuredMaterialAppearanceContext(activity, configuration) ?: return null
+    val alertTheme = TypedValue()
+    // Preserve a dialog overlay set by the app in addition to its base theme.
+    activity?.theme?.resolveAttribute(
+        com.google.android.material.R.attr.materialAlertDialogTheme, alertTheme, true,
+    )
+    return MaterialAlertDialogBuilder(themed, alertTheme.resourceId)
+}
+
+internal fun materialAlertSurface(dialog: Dialog): MaterialShapeDrawable? {
+    val background = dialog.window?.decorView?.background as? InsetDrawable ?: return null
+    return background.drawable as? MaterialShapeDrawable
+}
+
+internal fun refreshMaterialAlertSurface(dialog: Dialog, reference: Drawable?) {
+    val surface = materialAlertSurface(dialog) ?: return
+    val configured = reference as? MaterialShapeDrawable ?: return
+    surface.fillColor = configured.fillColor
 }

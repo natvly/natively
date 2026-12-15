@@ -1,0 +1,81 @@
+name: Release Natively beta
+
+on:
+  workflow_run:
+    workflows: [Natively CI, Natively Platform CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  candidate:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha
+    runs-on: ubuntu-latest
+    concurrency: beta-candidate-${{ github.sha }}
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Dispatch the merged version tag after both main workflows pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The first completed suite waits for the other suite's completion event.
+          for workflow in ci.yaml platform-ci.yaml; do
+            result=$(gh run list --workflow "$workflow" --branch main --event push \
+              --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion // empty')
+            if [[ "$result" != success ]]; then
+              echo "Waiting for $workflow on $GITHUB_SHA"
+              exit 0
+            fi
+          done
+          bash tool/distribution/check_release.sh
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" |
+            jq -e --arg sha "$GITHUB_SHA" 'any(.[]; .merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)' >/dev/null
+          tag=v$(awk '/^version: / {print $2}' packages/natively/pubspec.yaml)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already released"
+            exit 0
+          fi
+          if git ls-remote --exit-code --refs origin "refs/tags/$tag" >/dev/null; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          fi
+          # A tag created by GITHUB_TOKEN does not trigger a push workflow.
+          gh workflow run release.yaml --ref "$tag"
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: xcode-27
+    environment: pub.dev
+    concurrency: beta-publish
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d
+        with:
+          sdk: '3.13.2'
+      - name: Verify source, publish packages and release matching SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tool/distribution/publish_beta.sh

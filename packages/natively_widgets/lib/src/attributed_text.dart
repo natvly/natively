@@ -1,3 +1,5 @@
+import 'package:natively_foundation/natively_foundation.dart'
+    show ColorDescription;
 import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 
@@ -206,7 +208,12 @@ class FlattenedText {
                 ? run.style.fontStyle?.index ?? 255
                 : metrics.fontStyle.index,
             fontFamily: metrics.fontFamily,
-            color: run.style.color?.value,
+            color: run.style.color?.isLegacyColor == true
+                ? run.style.color!.toARGB32()
+                : null,
+            colorValue: run.style.color?.isLegacyColor == false
+                ? run.style.color
+                : null,
           );
         })
         .toList(growable: false);

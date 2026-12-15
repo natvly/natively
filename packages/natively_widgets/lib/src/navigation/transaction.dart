@@ -7,6 +7,9 @@ import 'package:natively_native_model/natively_native_model.dart';
 import '../media_query.dart';
 import '../native_environment.dart';
 
+import '../time_of_day.dart';
+import 'civil_day.dart';
+
 export 'package:natively_native_model/natively_native_model.dart'
     show
         NavigationTransactionIdentity,
@@ -25,6 +28,14 @@ class NavigationRouteSpec<T> {
   final NavigationPresentation presentation;
   Type get resultType => T;
   Object? get routeConfiguration => null;
+  bool get selectsPresentationFromRoot => false;
+  Object? get presentationSelectionError => null;
+  bool acceptsStockAction(int index) {
+    final actions = presentation.stockDialog!.actions;
+    return index >= 0 && index < actions.length && actions[index].enabled;
+  }
+
+  Object? stockDialogResult(int action, String? input) => null;
   bool accepts(Object? value) => value == null || value is T;
   _Result<T> _createResult() => _Result<T>();
 }
@@ -154,7 +165,17 @@ class NavigationTransaction {
       )
       .map((entry) => entry.presentationId);
   bool get isContentReady =>
-      incomingPresentationIds.every(isPresentationContentReady);
+      incomingMeasuredPresentationIds.every(isPresentationContentReady);
+  Iterable<int> get incomingMeasuredPresentationIds =>
+      incomingPresentationIds.where(
+        (id) =>
+            desired
+                .firstWhere((entry) => entry.presentationId == id)
+                .spec
+                .presentation
+                .stockDialog ==
+            null,
+      );
   bool isPresentationContentReady(int presentationId) =>
       _metrics[presentationId]?.ready ?? false;
   MediaQueryData? measuredEnvironment(int presentationId) =>
@@ -1192,6 +1213,62 @@ class NavigationTransactions {
         return;
       }
     }
+    Object? nativeResult;
+    final time = event.timePickerResult, date = event.datePickerResult;
+    if (event.stockDialogResult case final stock?) {
+      final outgoing = tx.before.lastOrNull;
+      final descriptor = outgoing?.spec.presentation.stockDialog;
+      if (!tx.native ||
+          event.outcome != NavigationOutcome.committed ||
+          tx.desired.length != tx.before.length - 1 ||
+          outgoing?.presentationId != stock.presentationId ||
+          descriptor == null ||
+          !outgoing!.spec.acceptsStockAction(stock.action)) {
+        fault('Stock dialog result does not match the removed alert');
+        return;
+      }
+      try {
+        nativeResult = outgoing.spec.stockDialogResult(
+          stock.action,
+          event.stockDialogInput,
+        );
+      } on FormatException {
+        fault('Invalid native alert input');
+        return;
+      }
+      if (!outgoing.spec.accepts(nativeResult)) {
+        fault('Stock dialog action result has the wrong type');
+        return;
+      }
+    }
+    if ((time?.presentationId ?? date?.presentationId) case final pickerId?) {
+      final outgoing = tx.before.lastOrNull;
+      if (!tx.native ||
+          event.outcome != NavigationOutcome.committed ||
+          outgoing == null ||
+          outgoing.presentationId != pickerId ||
+          tx.desired.length != tx.before.length - 1) {
+        fault('Native picker result does not match the removed overlay');
+        return;
+      }
+      final presentation = outgoing.spec.presentation;
+      if (time != null &&
+          date == null &&
+          presentation.androidTimePicker != null) {
+        nativeResult = TimeOfDay(
+          hour: time.time.hour,
+          minute: time.time.minute,
+        );
+      } else if (date != null &&
+          time == null &&
+          presentation.androidDatePicker?.contains(date.day) == true) {
+        nativeResult = localDateFromNativeCivilDay(date.day);
+      }
+      if (nativeResult == null || !outgoing.spec.accepts(nativeResult)) {
+        fault('Native picker value does not match the removed overlay');
+        return;
+      }
+    }
     settle(
       event.identity,
       event.outcome!,
@@ -1200,6 +1277,7 @@ class NavigationTransactions {
           .map((p) => p.presentationId)
           .toList(),
       nativeError: event.error,
+      nativeResult: nativeResult,
     );
   }
 
@@ -1209,6 +1287,7 @@ class NavigationTransactions {
     required int actualRevision,
     required List<int> actualPresentations,
     int nativeError = 0,
+    Object? nativeResult,
   }) {
     final tx = _event(id);
     if (tx == null || tx._outcome != null) return;
@@ -1238,7 +1317,7 @@ class NavigationTransactions {
       final retained = committed.map((e) => e.lifetimeId).toSet();
       for (final entry in tx.before) {
         if (!retained.contains(entry.lifetimeId)) {
-          entry._result.complete(tx._operation?.popValue);
+          entry._result.complete(nativeResult ?? tx._operation?.popValue);
         }
       }
       tx._operation?.done.complete();

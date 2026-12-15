@@ -349,9 +349,9 @@ object NativelyTextStyleResolver {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
 
-            if (run.color != null) {
+            if (run.color != null || run.colorValue != null) {
                 ssb.setSpan(
-                    ForegroundColorSpan(resolveColor(run.color)),
+                    ForegroundColorSpan(run.colorValue?.toArgb(context) ?: resolveColor(run.color!!)),
                     start,
                     end,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE

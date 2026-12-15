@@ -1,0 +1,16 @@
+run,launch,process_before,process_after,android_total_ms,activity_resume_ms,shell_normal_geometry_ms,row_preceding_capture_ms,populated_normal_geometry_ms,app_frame_entries_to_populated,presented_app_frames_to_populated,app_deadline_misses_to_populated,recreated_layout_errors
+1,cold,,32305,932,841.2,2318.0,2416.0,2532.1,12,11,5,
+1,resume,32305,32305,,35.1,348.0,331.0,348.0,7,6,0,
+1,recreate,32305,32305,104,47.9,,,,,,,2
+2,cold,,2140,927,833.5,2283.9,2415.3,2731.2,14,13,5,
+2,resume,2140,2140,,38.9,352.4,336.7,352.4,7,6,0,
+2,recreate,2140,2140,111,42.2,,,,,,,2
+3,cold,,2936,901,831.9,2767.0,2351.1,2767.0,5,4,4,
+3,resume,2936,2936,,29.8,349.8,334.1,349.8,7,6,0,
+3,recreate,2936,2936,86,39.3,,,,,,,2
+4,cold,,3649,1109,986.2,2609.6,2609.6,2908.4,5,5,4,
+4,resume,3649,3649,,30.9,393.6,374.3,393.6,7,6,1,
+4,recreate,3649,3649,121,65.4,,,,,,,2
+5,cold,,4328,929,842.8,2333.9,2640.3,2901.0,22,22,6,
+5,resume,4328,4328,,39.4,354.8,341.1,354.8,7,6,0,
+5,recreate,4328,4328,96,50.8,,,,,,,2

@@ -30,7 +30,7 @@ final class AppBarSubtreeTests: XCTestCase {
         XCTAssertEqual((compact[.font] as? UIFont)?.pointSize, nativeCompact.pointSize)
         XCTAssertEqual((expanded[.font] as? UIFont)?.pointSize, nativeExpanded.pointSize)
         XCTAssertGreaterThan(nativeExpanded.pointSize, nativeCompact.pointSize)
-        XCTAssertEqual(compact[.foregroundColor] as? UIColor, NativelyTextStyleResolver.resolveColor(0xff112233))
+        XCTAssertEqual(compact[.foregroundColor] as? UIColor, NativelyTextStyleResolver.resolveColor(UInt32(0xff112233)))
     }
 
 

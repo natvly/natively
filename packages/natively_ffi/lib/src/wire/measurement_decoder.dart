@@ -29,6 +29,7 @@ class NativeConfiguredButtonContext {
     this.nativeImageVersion = 0,
     this.decorationImageStretchVersion = 0,
     this.iosGlassVersion = 0,
+    this.iosGlassMorphVersion = 0,
     this.glassFallbackVersion = 0,
     this.paragraphMetricsVersion = 0,
     this.passiveAppBarActionsVersion = 0,
@@ -75,6 +76,7 @@ class NativeConfiguredButtonContext {
   final int nativeImageVersion;
   final int decorationImageStretchVersion;
   final int iosGlassVersion;
+  final int iosGlassMorphVersion;
   final int glassFallbackVersion;
   final int paragraphMetricsVersion;
   final int passiveAppBarActionsVersion;
@@ -368,6 +370,7 @@ class NativelyMeasurementDecoder {
     int nativeImageVersion = 0,
     int decorationImageStretchVersion = 0,
     int iosGlassVersion = 0,
+    int iosGlassMorphVersion = 0,
     int glassFallbackVersion = 0,
     int paragraphMetricsVersion = 0,
     int passiveAppBarActionsVersion = 0,
@@ -413,6 +416,7 @@ class NativelyMeasurementDecoder {
       nativeImageVersion: nativeImageVersion,
       decorationImageStretchVersion: decorationImageStretchVersion,
       iosGlassVersion: iosGlassVersion,
+      iosGlassMorphVersion: iosGlassMorphVersion,
       glassFallbackVersion: glassFallbackVersion,
       paragraphMetricsVersion: paragraphMetricsVersion,
       passiveAppBarActionsVersion: passiveAppBarActionsVersion,
@@ -673,6 +677,87 @@ class NativelyMeasurementDecoder {
       );
     }
     return start + length;
+  }
+
+  /// Decodes the exact Switch result framing and rejects incomplete batches.
+  List<NativeMeasurementResult> decodeSwitch(Uint8List bytes, int count) =>
+      _decodeStockSize(
+        bytes,
+        count,
+        NativelyMeasurementProtocol.switchVersion,
+        'Switch',
+      );
+
+  /// Decodes the exact Slider result framing and rejects incomplete batches.
+  List<NativeMeasurementResult> decodeSlider(Uint8List bytes, int count) =>
+      _decodeStockSize(
+        bytes,
+        count,
+        NativelyMeasurementProtocol.sliderVersion,
+        'Slider',
+      );
+
+  List<NativeMeasurementResult> decodeLinearProgress(
+    Uint8List bytes,
+    int count,
+  ) => _decodeStockSize(
+    bytes,
+    count,
+    NativelyMeasurementProtocol.linearProgressVersion,
+    'LinearProgressIndicator',
+  );
+
+  List<NativeMeasurementResult> decodeSegmentedButton(
+    Uint8List bytes,
+    int count,
+  ) => _decodeStockSize(
+    bytes,
+    count,
+    NativelyMeasurementProtocol.segmentedButtonVersion,
+    'SegmentedButton',
+  );
+
+  List<NativeMeasurementResult> _decodeStockSize(
+    Uint8List bytes,
+    int count,
+    int version,
+    String control,
+  ) {
+    const headerLength = NativelyMeasurementProtocol.headerLength;
+    const resultLength = NativelyMeasurementProtocol.resultRecordLength;
+    const endian = Endian.little;
+    final payload = count * resultLength;
+    if (count < 1 || count > 4096 || bytes.length != headerLength + payload) {
+      throw FormatException('Invalid $control measurement result length.');
+    }
+    final data = ByteData.sublistView(bytes);
+    if (data.getUint32(0, endian) !=
+            NativelyMeasurementProtocol.responseMagic ||
+        data.getUint32(4, endian) != version ||
+        data.getUint32(8, endian) != count ||
+        data.getUint32(12, endian) != payload) {
+      throw FormatException('Invalid $control measurement result header.');
+    }
+
+    final results = <NativeMeasurementResult>[];
+    for (
+      var offset = headerLength;
+      offset < bytes.length;
+      offset += resultLength
+    ) {
+      final width = data.getFloat64(offset, endian);
+      final height = data.getFloat64(offset + 8, endian);
+      if (!width.isFinite ||
+          width <= 0 ||
+          !height.isFinite ||
+          height <= 0 ||
+          data.getFloat64(offset + 16, endian) != -1 ||
+          data.getInt32(offset + 24, endian) != 0) {
+        throw FormatException('Invalid native $control fitting result.');
+      }
+      results.add(NativeMeasurementResult(width: width, height: height));
+    }
+    return results;
   }
 
   /// Decodes [bytes] into a list of [NativeMeasurementResult]s.

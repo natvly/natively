@@ -753,6 +753,100 @@ void main() {
     });
   }
 
+  test('a LayoutBuilder body can add and remove tab bar underlap', () {
+    final scheduler = DeterministicScheduler();
+    final owner = LayoutOwner();
+    final offeredHeights = <double>[];
+    final root =
+        NativeControlRoot(
+            measurementService: _BarMeasurement(),
+
+            child: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(300, 200),
+                padding: EdgeInsets.only(bottom: 24),
+                viewPadding: EdgeInsets.only(bottom: 24),
+              ),
+
+              child: Scaffold(
+                bottomNavigationBar: NavigationBar(
+                  destinations: const [
+                    NavigationDestination(icon: ordinary, label: 'Home'),
+
+                    NavigationDestination(icon: selected, label: 'Profile'),
+                  ],
+                ),
+
+                body: IndexedStack(
+                  alignment: Alignment.topLeft,
+
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        offeredHeights.add(constraints.maxHeight);
+                        if (constraints.maxWidth < 250) {
+                          return const SizedBox.expand();
+                        }
+
+                        return ListView.builder(
+                          itemCount: 20,
+                          itemExtent: 40,
+                          padding: const EdgeInsets.only(bottom: 10),
+                          itemBuilder: (_, _) => const SizedBox.expand(),
+                        );
+                      },
+                    ),
+
+                    const SizedBox.expand(),
+                  ],
+                ),
+              ),
+            ),
+          ).createElement()
+          ..assignScheduler(scheduler)
+          ..updateMeasurementContext(
+            const ConfiguredButtonMeasurementContext(
+              platform: 1,
+              osMajorVersion: 26,
+              osMinorVersion: 0,
+              osPatchVersion: 0,
+              mappingVersion: 9,
+              metricContextSerial: 1,
+              density: 1,
+              locale: 'en',
+              resourceIdentity: 'test',
+            ),
+          )
+          ..mount(null, null);
+    root.layoutNode.attach(owner);
+
+    try {
+      for (final width in [300.0, 220.0, 300.0]) {
+        root.layoutNode.layout(
+          BoxConstraints.tightFor(width: width, height: 200),
+        );
+        final nodes = root.materialise(root).nodes.values;
+        final scrolls = nodes.where(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+
+        if (width >= 250) {
+          expect(scrolls.single.frame.height, 200);
+          expect(
+            scrolls.single.properties['contentHeight'],
+            const NativeValue.double(866),
+          );
+        } else {
+          expect(scrolls, isEmpty);
+          expect(offeredHeights.last, 144);
+        }
+      }
+    } finally {
+      root.deactivate();
+      root.unmount();
+    }
+  });
+
   test(
     'standalone persistent Search uses its independent option and authored index',
     () {
@@ -873,7 +967,7 @@ void main() {
   );
 
   for (final platform in [1, 2]) {
-    test('static tab content consumes residual safe area once on platform '
+    test('only explicit SafeArea insets static tab content on platform '
         '$platform', () {
       final scheduler = DeterministicScheduler();
       final owner = LayoutOwner();
@@ -961,10 +1055,15 @@ void main() {
           return frame;
         }
 
-        expect(frameInRoot(top), const Rect.fromLTWH(9, 21, 278, 14));
+        expect(
+          frameInRoot(top),
+          step == 1
+              ? const Rect.fromLTWH(9, 21, 278, 14)
+              : const Rect.fromLTWH(2, 3, 294, 14),
+        );
         expect(
           frameInRoot(bottom).bottom,
-          (footer == null ? 200 - 24 : frameInRoot(footer).top) - 20,
+          (footer == null ? 200 : frameInRoot(footer).top) - 20,
         );
         if (step != 1) {
           directId ??= top.id;

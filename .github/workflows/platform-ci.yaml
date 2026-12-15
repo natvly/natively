@@ -12,7 +12,39 @@ on:
 jobs:
   ios:
     name: iOS Native Acceptance
-    runs-on: macos-latest
+    needs: ios-fixtures
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every iOS fixture group
+        run: test "${{ needs.ios-fixtures.result }}" = success
+
+  ios-fixtures:
+    name: iOS / ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep each compiled app and its paired UI drivers on the same runner.
+        include:
+          - group: runtime
+            fixtures: >-
+              main.dart circular_progress_main.dart
+              navigation_policy_main.dart navigation_router_main.dart
+          - group: composition
+            fixtures: >-
+              app_bar_composition_main.dart app_bar_avatar_main.dart
+              managed_app_bar_body_acceptance.dart managed_app_bar_lifecycle_acceptance.dart
+              label_button_variants_main.dart
+          - group: navigation
+            fixtures: >-
+              navigation_retirement_main.dart navigation_nested_retirement_main.dart
+              navigation_sheet_retirement_sibling_main.dart navigation_modal_main.dart
+              navigation_sheet_main.dart navigation_suffix_acceptance_main.dart
+              navigation_public_main.dart navigation_interactive_acceptance_main.dart
+          - group: actions
+            fixtures: icon_leaf_acceptance.dart icon_button_app_bar_demo.dart
+    # The tab shell compiles against UIKit 27, including prominentTabIdentifier.
+    runs-on: xcode-27
 
     steps:
       - name: Checkout Natively
@@ -32,63 +64,22 @@ jobs:
       - name: Cold managed-runtime and generated iOS build acceptance
         run: ./tool/accept_generated.sh ios
 
+      - name: Rehearse hosted packages and SDK installation
+        if: matrix.group == 'actions'
+        run: dart tool/distribution/verify.dart --publish-check
+
       - name: Select and boot iOS simulator
         shell: bash
         run: |
           set -euo pipefail
 
-          SIMULATOR_UDID="$(
-            xcrun simctl list devices available -j | python3 -c '
-          import json
-          import re
-          import sys
-
-          data = json.load(sys.stdin)
-          candidates = []
-
-          for runtime, devices in data.get("devices", {}).items():
-              match = re.search(r"iOS-(\d+)(?:-(\d+))?(?:-(\d+))?", runtime)
-              if not match:
-                  continue
-
-              version = tuple(int(part or 0) for part in match.groups())
-
-              for device in devices:
-                  if (
-                      device.get("isAvailable", False)
-                      and device.get("name", "").startswith("iPhone")
-                  ):
-                      candidates.append((version, device))
-
-          if not candidates:
-              raise SystemExit("No available iPhone simulator found.")
-
-          preferred = [
-              "iPhone 17 Pro",
-              "iPhone 17",
-              "iPhone 16 Pro",
-              "iPhone 16",
-          ]
-
-          # Prefer the newest installed iOS runtime, then the preferred model order.
-          candidates.sort(key=lambda item: item[0], reverse=True)
-
-          newest_version = candidates[0][0]
-          newest = [
-              device
-              for version, device in candidates
-              if version == newest_version
-          ]
-
-          for name in preferred:
-              for device in newest:
-                  if device["name"] == name:
-                      print(device["udid"])
-                      raise SystemExit(0)
-
-          print(newest[0]["udid"])
-          '
-          )"
+          selector=tool/select_ios_simulator.jq
+          fixture='{"devices":{
+            "runtime.iOS-26-4":[{"name":"iPhone 17","isAvailable":true,"udid":"older"}],
+            "runtime.iOS-27-1-iPhone19-1":[{"name":"iPhone 18","isAvailable":true,"udid":"newer"}]
+          }}'
+          test "$(jq -er -f "$selector" <<< "$fixture")" = newer
+          SIMULATOR_UDID="$(xcrun simctl list devices available -j | jq -er -f "$selector")"
 
           echo "Selected iOS simulator: $SIMULATOR_UDID"
 
@@ -101,6 +92,7 @@ jobs:
 
       - name: Run iOS native acceptance
         env:
+          NATIVELY_IOS_FIXTURES: ${{ matrix.fixtures }}
           NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results
         run: |
           dart test test/tool/ios_acceptance_selection_test.dart
@@ -110,7 +102,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-acceptance-results
+          name: ios-acceptance-results-${{ matrix.group }}
           path: ${{ runner.temp }}/ios-acceptance-results/
 
   android:
@@ -134,10 +126,15 @@ jobs:
           df -h
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            templates/app/android/**/*.gradle*
+            templates/app/android/gradle/wrapper/gradle-wrapper.properties
+            packages/natively_cli/lib/src/manifest/runtime_manifest.json
 
       - name: Set up canonical development Dart
         uses: dart-lang/setup-dart@v1
@@ -147,8 +144,32 @@ jobs:
       - name: Resolve CLI dependencies
         run: dart pub get
 
+      - name: Cache pinned Robolectric SDKs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/natively-robolectric
+          key: robolectric-${{ hashFiles('test/fixtures/native_acceptance/robolectric-sdks.sh') }}
+
       - name: Cold managed-runtime and generated Android build acceptance
-        run: ./tool/accept_generated.sh android
+        shell: bash
+        env:
+          NATIVELY_ROBOLECTRIC_CACHE: ${{ runner.temp }}/natively-robolectric
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/android-build.log"
+          # Only retry dependency throttling before tests begin. Each attempt
+          # provisions a clean managed runtime and reuses Gradle downloads.
+          for delay in 0 90 180; do
+            sleep "$delay"
+            if ./tool/accept_generated.sh android 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            grep -q 'repo.maven.apache.org/.*Received status code 429' "$log" || exit 1
+            if grep -qE 'Task :app:test|tests completed|BUILD SUCCESSFUL' "$log"; then
+              exit 1
+            fi
+          done
+          exit 1
 
       - name: Report disk usage after generated acceptance
         run: |
@@ -195,6 +216,7 @@ jobs:
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/androidTests/
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/outputs/androidTest-results/
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/tests/
+            ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/test-results/**/*.xml
             ${{ runner.temp }}/android-acceptance-logcat.txt
             ${{ runner.temp }}/android-acceptance-window.txt
             ${{ runner.temp }}/android-acceptance-activity.txt

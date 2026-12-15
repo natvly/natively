@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  final root = Directory('examples/chat/lib');
+  final root = Directory('test/fixtures/chat');
 
   test('Chat flat menu stays within the public native menu owner', () {
     final source = File(
-      'examples/chat/lib/features/chat/presentation/widgets/chat_options.dart',
+      'test/fixtures/chat/features/chat/presentation/widgets/chat_options.dart',
     ).readAsStringSync();
 
     expect(source, contains('return MenuAnchor('));
@@ -40,8 +40,12 @@ void main() {
           expect(uri, isNot(startsWith('dart:')), reason: file.path);
           expect(uri, isNot(contains('../')), reason: file.path);
         } else if (file.path.contains('/data/')) {
+          // Data adapters may use the app's HTTP transport. App imports still
+          // point inward to the domain or to another file in the same layer.
           expect(
-            uri.startsWith('../domain/') || !uri.contains('/'),
+            uri.startsWith('../domain/') ||
+                !uri.contains('/') ||
+                uri == 'package:nitro_http/nitro_http.dart',
             isTrue,
             reason: '${file.path} imports $uri',
           );
@@ -58,14 +62,14 @@ void main() {
 
   test('Counter contains no task-owned chat wiring', () {
     expect(
-      File('examples/counter/lib/chat_example.dart').existsSync(),
+      File('templates/app/lib/chat_example.dart.tmpl').existsSync(),
       isFalse,
     );
-    expect(Directory('examples/counter/lib/chat').existsSync(), isFalse);
+    expect(Directory('templates/app/lib/chat').existsSync(), isFalse);
     for (final file in Directory(
-      'examples/counter/lib',
-    ).listSync().whereType<File>()) {
-      if (!file.path.endsWith('.dart')) continue;
+      'templates/app/lib',
+    ).listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart.tmpl')) continue;
       expect(
         file.readAsStringSync(),
         isNot(contains("'chat/")),

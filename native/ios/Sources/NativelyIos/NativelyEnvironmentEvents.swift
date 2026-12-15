@@ -189,6 +189,7 @@ import UIKit
 final class NativelyKeyboardObservation: UIView {
     var changed: ((CGRect?) -> Void)?
     private var guideHost: UIView?
+    private var initialGuideConstraint: NSLayoutConstraint?
 
     init(in root: UIView, changed: @escaping (CGRect?) -> Void) {
         super.init(frame: .zero)
@@ -221,18 +222,27 @@ final class NativelyKeyboardObservation: UIView {
         } else {
             guide = root.keyboardLayoutGuide
         }
+        let top = topAnchor.constraint(equalTo: guide.topAnchor)
+        if guideHost != nil { initialGuideConstraint = top }
         NSLayoutConstraint.activate([
             // The guide's default docked-keyboard policy supplies the vertical
             // occlusion. UIKit can translate the guide horizontally during a
             // page transition, even though the keyboard docks to this window.
             leadingAnchor.constraint(equalTo: root.leadingAnchor),
             trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            topAnchor.constraint(equalTo: guide.topAnchor),
+            top,
             bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func observeKeyboardPresentation() {
+        guard let root = superview, let initialGuideConstraint else { return }
+        initialGuideConstraint.isActive = false
+        topAnchor.constraint(equalTo: root.keyboardLayoutGuide.topAnchor).isActive = true
+        self.initialGuideConstraint = nil
+    }
 
     func stopObserving() {
         changed = nil
@@ -259,6 +269,11 @@ final class NativelyKeyboardObservation: UIView {
         guard let root = superview, root.window != nil else { return nil }
 
         // A hidden guide occupies the bottom safe area. It is not IME occlusion.
+        // The root guide delivers this layout inside UIKit’s keyboard animation.
+        // The auxiliary guide only distinguishes an empty keyboard from stale
+        // safe-area geometry after rotation.
+        if #available(iOS 17.0, *), let guideHost,
+           guideHost.keyboardLayoutGuide.layoutFrame.height == 0 { return nil }
         let frame = root.convert(bounds, from: self)
         let hiddenTop = root.bounds.maxY - root.safeAreaInsets.bottom
         let visible = frame.minY < hiddenTop - 0.5

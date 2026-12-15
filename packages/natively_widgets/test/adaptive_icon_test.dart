@@ -246,7 +246,93 @@ class _PlatformStyleButton extends StatelessWidget {
   );
 }
 
+class _SplitButtonTheme extends StatelessWidget {
+  const _SplitButtonTheme(this.brightness, this.padding, {this.localAndroid});
+
+  final Brightness brightness;
+  final double padding;
+  final ButtonStyle? localAndroid;
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: ThemeData(
+        brightness: brightness,
+        textButtonTheme: TextButtonThemeData(
+          ios: const IOSButtonStyle(controlSize: IOSControlSize.small),
+          android: TextButton.styleFrom(padding: EdgeInsets.all(padding)),
+        ),
+      ),
+
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+
+        child: TextButton(
+          android: localAndroid,
+          style: TextButton.styleFrom(padding: const EdgeInsets.all(51)),
+          onPressed: () {},
+
+          child: const Text('Edit'),
+        ),
+      ),
+    );
+  }
+}
+
 void main() {
+  test('local Android style overrides the component and clears back to it', () {
+    final fixture = _Fixture(
+      const _SplitButtonTheme(Brightness.light, 12),
+      _android,
+    );
+    addTearDown(fixture.dispose);
+    final first = fixture.nodes('TextButton').single;
+    fixture.update(
+      _SplitButtonTheme(
+        Brightness.light,
+        12,
+        localAndroid: TextButton.styleFrom(padding: const EdgeInsets.all(21)),
+      ),
+    );
+    expect(fixture.service.requests.last.padding, const EdgeInsets.all(21));
+    fixture.update(const _SplitButtonTheme(Brightness.light, 12));
+    expect(fixture.service.requests.last.padding, const EdgeInsets.all(12));
+    expect(fixture.nodes('TextButton').single.id, first.id);
+  });
+
+  test('platform theme updates isolate UIKit size and native insets', () {
+    for (final platform in [1, 2]) {
+      final fixture = _Fixture(
+        const _SplitButtonTheme(Brightness.light, 8),
+        platform == 1 ? _context(1, mapping: 9) : _android,
+      );
+      addTearDown(fixture.dispose);
+      final first = fixture.nodes('TextButton').single;
+      for (final appearance in Brightness.values) {
+        for (final padding in [8.0, 32.0]) {
+          fixture.update(_SplitButtonTheme(appearance, padding));
+          final fit = fixture.service.requests.last;
+          final node = fixture.nodes('TextButton').single;
+          expect(node.id, first.id);
+          if (platform == 1) {
+            expect(fit.iosControlSize, 2);
+            expect(fit.paddingMode, 0);
+            expect(
+              node.properties['buttonIOSControlSize'],
+              const NativeValue.int(2),
+            );
+            expect(
+              node.properties['buttonPaddingMode'],
+              const NativeValue.int(0),
+            );
+          } else {
+            expect(fit.padding, EdgeInsets.all(padding));
+          }
+        }
+      }
+    }
+  });
+
   group('bundled Material static weight', () {
     const icon = Icon.adaptive(
       material: Icons.add,

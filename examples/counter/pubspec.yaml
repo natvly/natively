@@ -1,44 +1,45 @@
 name: counter
-description: "Canonical Natively Phase 4 Counter application."
-publish_to: 'none'
-version: 0.1.0+1
+description: A Natively app for iOS and Android.
 
+# The following line prevents the package from being accidentally published to
+# pub.dev using. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in natively
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+version: 1.0.0+1
+
+# This app requires Dart 3.13 or later in the Dart 3 series.
 environment:
-  sdk: '>=3.12.0 <4.0.0'
+  sdk: ^3.13.0
 
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `natively pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `natively pub outdated`.
 dependencies:
-  external_router_driver:
-    path: ../external_router_driver
-  natively: any
-  natively_ffi: any
-  natively_framework: any
-  natively_widgets: any
+  natively: 0.1.1
 
-dependency_overrides:
-  natively:
-    path: ../../packages/natively
-  natively_foundation:
-    path: ../../packages/natively_foundation
-  natively_geometry:
-    path: ../../packages/natively_geometry
-  natively_framework:
-    path: ../../packages/natively_framework
-  natively_layout:
-    path: ../../packages/natively_layout
-  natively_native_model:
-    path: ../../packages/natively_native_model
-  natively_widgets:
-    path: ../../packages/natively_widgets
-  natively_engine:
-    path: ../../packages/natively_engine
-  natively_ffi:
-    path: ../../packages/natively_ffi
-  natively_runtime:
-    path: ../../packages/natively_runtime
+# Packages used only for development or tests belong in dev_dependencies.
+# Uncomment the following lines to add the Dart test runner.
+# dev_dependencies:
+#   test: ^1.25.0
 
-dev_dependencies:
-  lints: ^6.1.0
-
+# Natively bundles these files with the app on both platforms.
+# Paths are relative to this pubspec. For example, put a logo in
+# assets/logo.png and load it with AssetImage('assets/logo.png').
 natively:
   assets:
     - assets/
+    # To include a file outside the assets directory, list it separately.
+    # - branding/wordmark.png

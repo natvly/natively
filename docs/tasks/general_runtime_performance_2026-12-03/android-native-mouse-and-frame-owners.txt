@@ -1,0 +1,172 @@
+
+stock primary mouse, source=SOURCE_MOUSE, tool=TOOL_TYPE_MOUSE
+dy=180 accepted=true cancel=false thumb=855>1015 offset=9000>12425>12425 max=41684
+dy=-180 accepted=true cancel=false thumb=855>695 offset=9000>5586>5586 max=41684
+dy=1820 accepted=true cancel=false thumb=960>-1 offset=11000>41684>41684 max=41684
+dy=-1374 accepted=true cancel=false thumb=1539>396 offset=22000>0>0 max=41684
+dy=180 accepted=true cancel=true thumb=855>1015 offset=9000>12425>12425 max=41684
+dy=-180 accepted=true cancel=false thumb=855>695 offset=9000>5586>5586 max=41684
+
+
+Chat primary mouse, source=SOURCE_MOUSE, tool=TOOL_TYPE_MOUSE
+requestedDy=180 actualDy=180 accepted=true cancel=false thumb=606>600 beforeRows=9 afterRows=10 overlap=8
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=626>632 beforeRows=10 afterRows=10 overlap=7
+requestedDy=1350 actualDy=1350 accepted=true cancel=false thumb=659>610 beforeRows=10 afterRows=10 overlap=7
+requestedDy=-1350 actualDy=-255 accepted=true cancel=false thumb=630>639 beforeRows=10 afterRows=10 overlap=6
+requestedDy=180 actualDy=180 accepted=true cancel=true thumb=667>661 beforeRows=10 afterRows=10 overlap=8
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=687>693 beforeRows=10 afterRows=10 overlap=7
+
+
+Chat primary mouse, source=SOURCE_MOUSE, tool=TOOL_TYPE_MOUSE
+requestedDy=180 actualDy=180 accepted=true cancel=false thumb=606>766 beforeRows=9 afterRows=10 overlap=0
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=813>653 beforeRows=10 afterRows=10 overlap=0
+requestedDy=1350 actualDy=1350 accepted=true cancel=false thumb=660>1860 beforeRows=10 afterRows=9 overlap=0
+requestedDy=-1350 actualDy=-1350 accepted=true cancel=false thumb=2037>987 beforeRows=9 afterRows=9 overlap=0
+requestedDy=180 actualDy=180 accepted=true cancel=true thumb=714>874 beforeRows=9 afterRows=8 overlap=0
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=921>761 beforeRows=8 afterRows=9 overlap=0
+
+
+Chat primary mouse, source=SOURCE_MOUSE, tool=TOOL_TYPE_MOUSE
+requestedDy=180 actualDy=180 accepted=true cancel=false thumb=774>934 beforeRows=9 heldRows=8 afterRows=8 overlap=0 settledStable=true scrollNode=true furtherForward=true furtherBackward=false
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=778>618 beforeRows=8 heldRows=10 afterRows=10 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=2800 actualDy=2153 accepted=true cancel=false thumb=617>2530 beforeRows=10 heldRows=8 afterRows=8 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=-2800 actualDy=-2367 accepted=true cancel=false thumb=2529>588 beforeRows=8 heldRows=10 afterRows=10 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=180 actualDy=180 accepted=true cancel=true thumb=607>767 beforeRows=10 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=806>646 beforeRows=9 heldRows=10 afterRows=10 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+
+--------- beginning of main
+12-03 22:01:40.847  4312  4312 I NativelyThumbProbe: stock claim offset=0 max=41808
+12-03 22:01:41.647  4312  4312 I NativelyThumbProbe: release action=1 offset=3847 max=41808
+12-03 22:01:41.880  4312  4312 I NativelyThumbProbe: settled action=1 offset=3847 max=41808
+12-03 22:01:43.447  4312  4312 I NativelyThumbProbe: stock claim offset=4057 max=41808
+12-03 22:01:44.097  4312  4312 I NativelyThumbProbe: release action=1 offset=214 max=41808
+12-03 22:01:44.327  4312  4312 I NativelyThumbProbe: settled action=1 offset=214 max=41808
+12-03 22:01:45.961  4312  4312 I NativelyThumbProbe: stock claim offset=610 max=41808
+12-03 22:01:47.231  4312  4312 I NativelyThumbProbe: release action=1 offset=41808 max=41808
+12-03 22:01:47.468  4312  4312 I NativelyThumbProbe: settled action=1 offset=41808 max=41808
+12-03 22:01:49.796  4312  4312 I NativelyThumbProbe: stock claim offset=41481 max=41808
+12-03 22:01:50.666  4312  4312 I NativelyThumbProbe: release action=1 offset=0 max=41808
+12-03 22:01:50.896  4312  4312 I NativelyThumbProbe: settled action=1 offset=0 max=41808
+12-03 22:01:52.415  4312  4312 I NativelyThumbProbe: stock claim offset=396 max=41808
+12-03 22:01:53.029  4312  4312 I NativelyThumbProbe: release action=3 offset=4253 max=41808
+12-03 22:01:53.260  4312  4312 I NativelyThumbProbe: settled action=3 offset=4253 max=41808
+12-03 22:01:54.830  4312  4312 I NativelyThumbProbe: stock claim offset=4649 max=41808
+12-03 22:01:55.434  4312  4312 I NativelyThumbProbe: release action=1 offset=812 max=41808
+12-03 22:01:55.663  4312  4312 I NativelyThumbProbe: settled action=1 offset=812 max=41808
+Matched touchscreen samples, one per scenario on each build:
+{"name":"ordinary-up","trial":1,"moved":true,"rows":[10,10],"Total frames rendered":75,"Janky frames":13,"95th percentile":32,"presented":64,"hitchGaps":10,"postReleaseMs":996.23572,"presentSpanMs":1579.558167,"releaseAndLate":[38,75,75]}
+{"name":"ordinary-down","trial":1,"moved":true,"rows":[10,10],"Total frames rendered":73,"Janky frames":16,"95th percentile":32,"presented":64,"hitchGaps":14,"postReleaseMs":667.520724,"presentSpanMs":1321.438459,"releaseAndLate":[36,73,73]}
+{"name":"fast-up","trial":1,"moved":true,"rows":[10,10],"Total frames rendered":86,"Janky frames":6,"95th percentile":36,"presented":64,"hitchGaps":3,"postReleaseMs":1606.968812,"presentSpanMs":1451.156834,"releaseAndLate":[17,86,86]}
+{"name":"fast-down","trial":1,"moved":true,"rows":[10,10],"Total frames rendered":82,"Janky frames":4,"95th percentile":20,"presented":63,"hitchGaps":0,"postReleaseMs":1151.064899,"presentSpanMs":1032.52525,"releaseAndLate":[13,82,82]}
+{"name":"fling-up","trial":1,"moved":true,"rows":[10,10],"Total frames rendered":136,"Janky frames":17,"95th percentile":34,"presented":63,"hitchGaps":1,"postReleaseMs":2812.30907,"presentSpanMs":1416.480542,"releaseAndLate":[7,136,136]}
+{"name":"fling-down","trial":1,"moved":true,"rows":[10,11],"Total frames rendered":131,"Janky frames":6,"95th percentile":25,"presented":64,"hitchGaps":1,"postReleaseMs":2518.918824,"presentSpanMs":1418.679334,"releaseAndLate":[6,131,131]}
+{"name":"ordinary-up","trial":1,"moved":true,"rows":[10,11],"Total frames rendered":77,"Janky frames":12,"95th percentile":31,"presented":63,"hitchGaps":9,"postReleaseMs":982.888038,"presentSpanMs":1552.369125,"releaseAndLate":[40,77,77]}
+{"name":"ordinary-down","trial":1,"moved":true,"rows":[11,10],"Total frames rendered":75,"Janky frames":14,"95th percentile":21,"presented":63,"hitchGaps":14,"postReleaseMs":684.477001,"presentSpanMs":1283.887459,"releaseAndLate":[35,75,75]}
+{"name":"fast-up","trial":1,"moved":true,"rows":[10,11],"Total frames rendered":84,"Janky frames":8,"95th percentile":38,"presented":63,"hitchGaps":2,"postReleaseMs":1599.12163,"presentSpanMs":1400.444459,"releaseAndLate":[11,84,84]}
+{"name":"fast-down","trial":1,"moved":true,"rows":[11,10],"Total frames rendered":87,"Janky frames":4,"95th percentile":19,"presented":63,"hitchGaps":0,"postReleaseMs":1222.392509,"presentSpanMs":1035.660042,"releaseAndLate":[14,87,87]}
+{"name":"fling-up","trial":1,"moved":true,"rows":[10,11],"Total frames rendered":34,"Janky frames":4,"95th percentile":36,"presented":33,"hitchGaps":3,"postReleaseMs":916.667221,"presentSpanMs":1011.751376,"releaseAndLate":[6,34,34]}
+{"name":"fling-down","trial":1,"moved":true,"rows":[11,10],"Total frames rendered":45,"Janky frames":3,"95th percentile":25,"presented":44,"hitchGaps":2,"postReleaseMs":937.762767,"presentSpanMs":1016.379959,"releaseAndLate":[7,45,45]}
+Disposable ordinary-scroll instrumentation, baseline host:
+| name | count | total_ms | max_ms |
+|---|---|---|---|
+| Natively/Commit | 5 | 80.53 | 21.75 |
+| Natively/FrameDispatch | 71 | 79.35 | 26.25 |
+| Natively/ApplyCommands | 5 | 31.47 | 11.7 |
+| Natively/DetachedControls | 5 | 19.23 | 4.44 |
+| Natively/AppBars | 5 | 3.4 | 0.79 |
+| Natively/HostedSubtrees | 5 | 2.51 | 0.76 |
+
+| token | jank_type | main_frame_ms | natively_ms | native_commit_ms | detached_controls_ms | command_application_ms |
+|---|---|---|---|---|---|---|
+| 342101 | App Deadline Missed | 31.23 | 26.25 | 21.75 | 3.59 | 11.7 |
+| 342378 | App Deadline Missed | 25.83 | 22.68 | 15.95 | 2.62 | 8.34 |
+| 343112 | App Deadline Missed | 19.45 | 15.74 | 13.31 | 4.44 | 1.81 |
+| 343374 | App Deadline Missed | 16.35 | 13.02 | 10.84 | 4.39 | 0.32 |
+| 343610 | App Deadline Missed | 15.86 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 342604 | App Deadline Missed | 3.99 | 0.03 | 0.0 | 0.0 | 0.0 |
+Candidate scrub trace. Synchronous primary mouse injection windows only:
+
+Chat primary mouse, source=SOURCE_MOUSE, tool=TOOL_TYPE_MOUSE
+requestedDy=180 actualDy=180 accepted=true cancel=false thumb=598>758 beforeRows=8 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=797>637 beforeRows=9 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=2800 actualDy=2134 accepted=true cancel=false thumb=636>2532 beforeRows=9 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=-2800 actualDy=-2365 accepted=true cancel=false thumb=2527>588 beforeRows=9 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=180 actualDy=180 accepted=true cancel=true thumb=607>767 beforeRows=9 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+requestedDy=-180 actualDy=-180 accepted=true cancel=false thumb=806>646 beforeRows=9 heldRows=9 afterRows=9 overlap=0 settledStable=true scrollNode=true furtherForward=false furtherBackward=true
+
+| sequence | motion_ms | present_type | jank_type | frames |
+|---|---|---|---|---|
+| 1 | 473.0 | Early Present | Prediction Error | 4 |
+| 1 | 473.0 | On-time Present | Buffer Stuffing | 2 |
+| 1 | 473.0 | Dropped Frame | Dropped Frame | 1 |
+| 1 | 473.0 | Early Present | Prediction Error, App Resynced Jitter | 1 |
+| 1 | 473.0 | Late Present | App Deadline Missed | 1 |
+| 1 | 473.0 | Late Present | App Deadline Missed, App Resynced Jitter | 1 |
+| 1 | 473.0 | Late Present | App Deadline Missed, Non Animating | 1 |
+| 1 | 473.0 | Late Present | Prediction Error, App Deadline Missed | 1 |
+| 1 | 473.0 | Unspecified Present | Non Animating | 1 |
+| 2 | 457.0 | On-time Present | Buffer Stuffing | 8 |
+| 2 | 457.0 | Early Present | Prediction Error | 2 |
+| 2 | 457.0 | Early Present | Prediction Error, App Resynced Jitter | 1 |
+| 2 | 457.0 | Late Present | App Deadline Missed | 1 |
+| 2 | 457.0 | Late Present | Prediction Error, App Deadline Missed | 1 |
+| 2 | 457.0 | Unspecified Present | Non Animating | 1 |
+| 3 | 1336.0 | Late Present | App Deadline Missed, App Resynced Jitter, Non Animating | 6 |
+| 3 | 1336.0 | Early Present | Prediction Error, App Resynced Jitter | 1 |
+| 3 | 1336.0 | Late Present | App Deadline Missed, App Resynced Jitter | 1 |
+| 3 | 1336.0 | Late Present | App Deadline Missed, Non Animating | 1 |
+| 3 | 1336.0 | On-time Present | Buffer Stuffing | 1 |
+| 4 | 728.0 | Late Present | App Deadline Missed, App Resynced Jitter | 3 |
+| 4 | 728.0 | Late Present | App Deadline Missed, Non Animating | 2 |
+| 4 | 728.0 | On-time Present | Buffer Stuffing | 2 |
+| 4 | 728.0 | Early Present | Prediction Error, App Resynced Jitter | 1 |
+| 4 | 728.0 | Late Present | Prediction Error, App Deadline Missed, App Resynced Jitter | 1 |
+| 4 | 728.0 | Unspecified Present | Non Animating | 1 |
+| 5 | 428.0 | On-time Present | Buffer Stuffing | 6 |
+| 5 | 428.0 | Early Present | Prediction Error | 1 |
+| 5 | 428.0 | Early Present | Prediction Error, App Resynced Jitter | 1 |
+| 5 | 428.0 | Late Present | Prediction Error, App Deadline Missed | 1 |
+| 5 | 428.0 | Unspecified Present | Non Animating | 1 |
+| 6 | 461.0 | On-time Present | Buffer Stuffing | 8 |
+| 6 | 461.0 | Early Present | Prediction Error | 3 |
+| 6 | 461.0 | Late Present | App Deadline Missed | 2 |
+| 6 | 461.0 | Unspecified Present | Non Animating | 1 |
+
+(35 rows)
+Disposable per-command trace on ordinary scrolling:
+| name | n | total_ms | max_ms |
+|---|---|---|---|
+| Natively/Op/CreateNode | 25 | 16.63 | 3.87 |
+| Natively/Op/SetProperty | 108 | 5.97 | 0.46 |
+| Natively/Op/MoveChild | 18 | 3.33 | 1.12 |
+| Natively/Op/SetFrame | 34 | 1.65 | 0.52 |
+| Natively/Op/InsertChild | 25 | 0.86 | 0.19 |
+| Natively/Op/RegisterEvent | 5 | 0.62 | 0.6 |
+| Natively/Op/RemoveChild | 20 | 0.49 | 0.2 |
+| Natively/Op/DeleteNode | 20 | 0.33 | 0.06 |
+| Natively/Op/UnregisterEvent | 4 | 0.04 | 0.02 |
+
+| name | name | n | ms |
+|---|---|---|---|
+| Choreographer#doFrame 355621 | Natively/Op/CreateNode | 15 | 10.64 |
+| Choreographer#doFrame 355621 | Natively/Op/SetProperty | 55 | 2.75 |
+| Choreographer#doFrame 355621 | Natively/Op/InsertChild | 15 | 0.51 |
+| Choreographer#doFrame 355621 | Natively/Op/SetFrame | 15 | 0.36 |
+| Choreographer#doFrame 355621 | Natively/Op/RegisterEvent | 3 | 0.02 |
+| Choreographer#doFrame 355906 | Natively/Op/CreateNode | 10 | 5.99 |
+| Choreographer#doFrame 355906 | Natively/Op/SetProperty | 38 | 1.54 |
+| Choreographer#doFrame 355906 | Natively/Op/RegisterEvent | 2 | 0.6 |
+| Choreographer#doFrame 355906 | Natively/Op/InsertChild | 10 | 0.35 |
+| Choreographer#doFrame 355906 | Natively/Op/SetFrame | 10 | 0.2 |
+| Choreographer#doFrame 357005 | Natively/Op/RemoveChild | 10 | 0.16 |
+| Choreographer#doFrame 357005 | Natively/Op/DeleteNode | 10 | 0.13 |
+| Choreographer#doFrame 357005 | Natively/Op/SetProperty | 1 | 0.03 |
+| Choreographer#doFrame 357005 | Natively/Op/UnregisterEvent | 2 | 0.02 |
+
+(14 rows)
+Independent follow-up capture, view types constructed during ordinary scrolling:
+| name | n | total_ms | max_ms |
+|---|---|---|---|
+| Natively/Create/NativeListTile | 5 | 15.37 | 3.67 |
+| Natively/Create/UIView | 15 | 0.32 | 0.04 |
+| Natively/Create/NativeParagraph | 5 | 0.31 | 0.1 |

@@ -10,6 +10,8 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void _noop() {}
 
 void main() {
@@ -30,13 +32,19 @@ void main() {
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(label: 'Button 1', onPressed: _noop),
+                    child: FixedActionLeaf(
+                      label: 'FixedActionLeaf 1',
+                      onPressed: _noop,
+                    ),
                   ),
                   SizedBox(width: 390, height: 1000),
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(label: 'Button 2', onPressed: _noop),
+                    child: FixedActionLeaf(
+                      label: 'FixedActionLeaf 2',
+                      onPressed: _noop,
+                    ),
                   ),
                 ],
               ),
@@ -118,7 +126,7 @@ void main() {
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(label: 'Bottom', onPressed: _noop),
+                    child: FixedActionLeaf(label: 'Bottom', onPressed: _noop),
                   ),
                 ],
               ),
@@ -277,13 +285,19 @@ void main() {
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(label: 'Button 1', onPressed: _noop),
+                    child: FixedActionLeaf(
+                      label: 'FixedActionLeaf 1',
+                      onPressed: _noop,
+                    ),
                   ),
                   SizedBox(width: 390, height: 1000),
                   SizedBox(
                     width: 390,
                     height: 50,
-                    child: Button(label: 'Button 2', onPressed: _noop),
+                    child: FixedActionLeaf(
+                      label: 'FixedActionLeaf 2',
+                      onPressed: _noop,
+                    ),
                   ),
                 ],
               ),

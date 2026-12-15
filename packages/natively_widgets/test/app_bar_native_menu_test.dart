@@ -10,9 +10,7 @@ import 'package:natively_widgets/natively_widgets.dart' hide VoidCallback;
 import 'package:natively_widgets/src/navigation/activity.dart';
 import 'package:test/test.dart';
 
-// Exercise the same application fallback that ships in the runnable example.
-// ignore: avoid_relative_lib_imports
-import '../../../examples/counter/lib/native_menu_availability_main.dart';
+import 'support/app_bar_native_menu_fixture.dart';
 
 class _Measurement extends IntrinsicMeasurementService {
   @override
@@ -778,9 +776,6 @@ void main() {
             padding: WidgetStatePropertyAll(EdgeInsets.all(-1)),
           ),
           const ButtonStyle(
-            overlayColor: WidgetStatePropertyAll(Color(0x100000000)),
-          ),
-          const ButtonStyle(
             textStyle: WidgetStatePropertyAll(TextStyle(fontSize: double.nan)),
           ),
           const ButtonStyle(alignment: Alignment(double.infinity, 0)),
@@ -958,9 +953,9 @@ void main() {
           final identity = fixture.trigger.id;
           expect(
             (fixture.rows.first['style'] as Map)['foregroundColor'],
-            0xffff0000,
+            0xfff44336,
           );
-          expect(fixture.rows.first['iconColor'], 0xffff0000);
+          expect(fixture.rows.first['iconColor'], 0xfff44336);
           final oldToken = fixture.token;
           fixture.select(oldToken);
           expect(calls, 1);
@@ -989,7 +984,7 @@ void main() {
             } else {
               expect(
                 (fixture.rows.first['style'] as Map)['foregroundColor'],
-                enabled ? 0xffff0000 : 0xffef9a9a,
+                enabled ? 0xfff44336 : 0xffef9a9a,
               );
               expect(
                 fixture.rows.first['iconColor'],
@@ -999,7 +994,7 @@ void main() {
                   0xff2457a6,
                   0xff9c27b0,
                   null,
-                  0xffff0000,
+                  0xfff44336,
                 ][phase],
               );
             }
@@ -1239,7 +1234,7 @@ void main() {
   });
 
   test(
-    'capability example selects a meaningful ordinary action before menus',
+    'capability fallback selects a meaningful ordinary action before menus',
     () {
       for (final runtime in [(16, 7), (17, 3), (17, 4), (27, 0)]) {
         for (final capability in [0, 1, 2, 3, 4, 5]) {
@@ -2446,7 +2441,10 @@ void main() {
           const TextButton(onPressed: null, child: Text('x')).enabled,
           false,
         );
-        expect(const Button(label: 'x', onPressed: null).callbacks, isEmpty);
+        expect(
+          const TextButton(onPressed: null, child: Text('x')).callbacks,
+          isEmpty,
+        );
       },
     );
 

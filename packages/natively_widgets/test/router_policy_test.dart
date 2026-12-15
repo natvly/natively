@@ -13,6 +13,124 @@ Future<RouterConfiguration> _resolve(Router router, String location) async =>
     );
 
 void main() {
+  test(
+    'builderless auth redirects and its children provide one page',
+    () async {
+      final visited = <Uri>[];
+      final router = Router(
+        defaultLocation: '/auth',
+        routes: [
+          NativeRoute<void>(
+            path: '/auth',
+            name: 'auth',
+            guard: (state) {
+              visited.add(state.location);
+              return state.location.path == '/auth' ? '/auth/signin' : null;
+            },
+            routes: [
+              NativeRoute<void>(
+                path: '/signin',
+                builder: (_, _) => const Text('Sign in'),
+              ),
+
+              NativeRoute<void>(
+                path: '/google/signin',
+                builder: (_, _) => const Text('Google sign in'),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(router.locationForName('auth'), Uri.parse('/auth'));
+      expect(visited, isEmpty);
+
+      final redirected = await _resolve(router, '/auth');
+      expect(redirected.location.path, '/auth/signin');
+      expect(redirected.hierarchy.single.location, redirected.location);
+      expect(redirected.redirectedFrom?.location.path, '/auth');
+      expect(visited.map((uri) => uri.path), ['/auth', '/auth/signin']);
+
+      for (final path in ['/auth/signin', '/auth/google/signin']) {
+        visited.clear();
+        final direct = await _resolve(router, path);
+        expect(direct.location.path, path);
+        expect(direct.hierarchy.single.location, direct.location);
+        expect(direct.redirectedFrom, isNull);
+        expect(visited, [Uri.parse(path)]);
+      }
+    },
+  );
+
+  test('builderless guard receives captures and the complete URI', () async {
+    const path = '/teams/green/members/a%2Fb?tag=local&tag=fresh#details';
+    final seen = <NativeRouteState>[];
+    final router = Router(
+      defaultLocation: '/',
+      routes: [
+        NativeRoute<void>(path: '/', builder: (_, _) => const Text('Home')),
+
+        NativeRoute<void>(
+          path: '/teams/:team',
+          guard: (state) async {
+            seen.add(state);
+            return null;
+          },
+          routes: [
+            NativeRoute<void>(
+              path: 'members/:member',
+              builder: (_, _) => const Text('Member'),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final resolution = await _resolve(router, path);
+    final state = seen.single;
+    expect(state.location, Uri.parse(path));
+    expect(state.pathParameters, {'team': 'green', 'member': 'a/b'});
+    expect(state.queryParameters, {
+      'tag': ['local', 'fresh'],
+    });
+    expect(resolution.hierarchy.single.configuration, state);
+  });
+
+  test(
+    'a builderless declaration requires a guard and default presentation',
+    () {
+      expect(() => NativeRoute<void>(path: '/auth'), throwsArgumentError);
+      expect(
+        () => NativeRoute<void>(
+          path: '/auth',
+          guard: (_) => '/signin',
+          presentation: const NavigationPresentation.sheet(),
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
+
+  test('a terminal builderless match must redirect', () async {
+    final router = Router(
+      defaultLocation: '/auth',
+      routes: [NativeRoute<void>(path: '/auth', guard: (_) => null)],
+    );
+
+    await expectLater(
+      _resolve(router, '/auth'),
+      throwsA(
+        isA<RouterPolicyException>()
+            .having(
+              (error) => error.reason,
+              'reason',
+              RouterPolicyFailureReason.missingRedirect,
+            )
+            .having((error) => error.location.path, 'path', '/auth'),
+      ),
+    );
+  });
+
   test('an unmatched request passes only the Router-wide guard', () async {
     const path = '/account/unknown?z=a%20b&a=2&z=c%2Bd#chap%2Fitre';
     final seen = <NativeRouteState>[];

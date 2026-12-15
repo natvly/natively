@@ -6,6 +6,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/src/native_control.dart';
 import 'package:test/test.dart';
 
+import 'support/fixed_action_leaf.dart';
+
 // Internal presentation boundary stand-in: native preparation/metrics are tested
 // separately. These tests exercise the real shared element/materializer path.
 class _Presentation extends NativeControl {
@@ -40,7 +42,7 @@ void main() {
             child: _Presentation(
               child: Padding(
                 padding: EdgeInsets.all(inner),
-                child: Button(label: 'Route', onPressed: () {}),
+                child: FixedActionLeaf(label: 'Route', onPressed: () {}),
               ),
             ),
           ),
@@ -106,14 +108,20 @@ void main() {
               width: 200,
               height: 40,
               child: _Presentation(
-                child: Button(label: 'First', onPressed: () => calls++),
+                child: FixedActionLeaf(
+                  label: 'First',
+                  onPressed: () => calls++,
+                ),
               ),
             ),
             SizedBox(
               width: 200,
               height: 60,
               child: _Presentation(
-                child: Button(label: 'Second', onPressed: () => calls += 10),
+                child: FixedActionLeaf(
+                  label: 'Second',
+                  onPressed: () => calls += 10,
+                ),
               ),
             ),
           ],

@@ -34,11 +34,11 @@ export 'src/aspect_ratio.dart';
 export 'src/autofill.dart';
 export 'src/borders.dart';
 export 'src/box_shadow.dart';
-export 'src/button.dart';
 export 'src/button_style.dart';
 export 'src/center.dart';
 export 'src/circular_progress_indicator.dart';
 export 'src/clip_widgets.dart' hide ClipPath;
+export 'src/color_resolution.dart' show resolveColor;
 export 'src/color_scheme.dart';
 export 'src/constrained_box.dart';
 export 'src/container.dart';
@@ -79,7 +79,7 @@ export 'src/native_control.dart'
     show NativeControlElement, NativeControlRoot, NativeControlRootElement;
 export 'src/native_environment.dart' show snapshotToMediaQueryData;
 export 'src/native_theme.dart'
-    show GroupedListThemeData, Theme, ThemeData, ThemeMode;
+    show ButtonThemeData, GroupedListThemeData, Theme, ThemeData, ThemeMode;
 export 'src/navigation/activity.dart'
     show associateNavigationContentFailure, describeNavigationContentFailure;
 export 'src/navigation/android_navigation_bar_appearance.dart';

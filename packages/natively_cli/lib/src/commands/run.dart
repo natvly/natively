@@ -80,23 +80,32 @@ class RunCommand extends NativelyCommand {
       );
     }
 
-    onProgress?.call('Syncing Natively assets...');
+    final verbose = extraArgs.contains('--verbose') || extraArgs.contains('-v');
+    final detail = verbose ? onProgress : null;
+
+    detail?.call('Syncing Natively assets...');
     await bindSharedHost(projectDir);
     final assetSync = syncNativelyAssets(projectDir);
     if (!assetSync.configured) {
-      onProgress?.call('✓ No Natively assets declared.');
+      detail?.call('✓ No Natively assets declared.');
     } else {
       final noun = assetSync.assetCount == 1 ? 'asset' : 'assets';
-      onProgress?.call('✓ Synced ${assetSync.assetCount} Natively $noun.');
+      detail?.call('✓ Synced ${assetSync.assetCount} Natively $noun.');
     }
 
     final linkDefine = syncNativelyLinks(projectDir);
 
-    onProgress?.call('Resolving Natively runtime...');
+    detail?.call('Resolving Natively runtime...');
     final runtimePath = await cache.ensureRuntime(
       manifest,
       onProgress: onRuntimeProgress == null ? onProgress : null,
-      onProgressEvent: onRuntimeProgress,
+      onProgressEvent: onRuntimeProgress == null
+          ? null
+          : (event) {
+              if (verbose || event.kind != RuntimeProgressKind.cacheHit) {
+                onRuntimeProgress(event);
+              }
+            },
     );
 
     // Prepare platform files.
@@ -107,7 +116,7 @@ class RunCommand extends NativelyCommand {
       args.addAll(['-d', device]);
     }
 
-    onProgress?.call('Launching application via managed runtime...');
+    detail?.call('Launching application via managed runtime...');
     final process = await Process.start(
       flutterBin,
       args,

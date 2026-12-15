@@ -226,9 +226,10 @@ section. An accepted implementation will use the existing Router,
 Navigator, viewport and native tab host where their ownership contracts
 suffice.
 
-[ADR-0059](0059-native-navigation-bar-appearance-and-customization.md)
-adds the scoped native customization and section-hiding policy. Nested
-groups and multiple mounted branch graphs remain outside this decision.
+User customization stays open until a grouped presentation and stable
+authored identity have been accepted. Reordering, persisted placement,
+user hiding, nested groups, and managing multiple mounted branch graphs
+are separate decisions.
 
 ## Reversal conditions
 

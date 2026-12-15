@@ -106,6 +106,13 @@ final class NativelyAppBarSearchTests: XCTestCase {
             XCTAssertTrue(item.searchController === search.controller)
             XCTAssertNil(item.titleView)
             XCTAssertFalse(item.hidesSearchBarWhenScrolling)
+            properties["hidesSearchBarWhenScrolling"] = .boolValue(true)
+            search.apply(properties)
+            XCTAssertTrue(item.hidesSearchBarWhenScrolling)
+            XCTAssertTrue(item.searchController === search.controller)
+            properties.removeValue(forKey: "hidesSearchBarWhenScrolling")
+            search.apply(properties)
+            XCTAssertFalse(item.hidesSearchBarWhenScrolling)
             search.teardown()
         }
         if #available(iOS 26.0, *) {

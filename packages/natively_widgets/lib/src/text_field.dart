@@ -14,6 +14,7 @@ import 'package:natively_native_model/natively_native_model.dart';
 import 'autofill.dart';
 import 'borders.dart';
 import 'button_style.dart';
+import 'color_resolution.dart';
 import 'constrained_box.dart';
 import 'directionality.dart';
 import 'editor_payload.dart';
@@ -230,6 +231,7 @@ class TextField extends StatefulWidget {
       currentSelection,
       currentComposing,
       isFocused,
+      context: context,
     );
     final inputDecoration = decoration;
     if (inputDecoration != null &&
@@ -263,8 +265,9 @@ class TextField extends StatefulWidget {
     String text,
     TextSelection selection,
     TextRange composing,
-    bool isFocused,
-  ) {
+    bool isFocused, {
+    BuildContext? context,
+  }) {
     _validateDecorationCapabilities();
     final metrics = _effectiveTextMetrics(style);
     final effectiveEnabled = enabled ?? true;
@@ -347,7 +350,7 @@ class TextField extends StatefulWidget {
       }
       final hintColor = decoration?.hintStyle?.color;
       if (hintColor != null) {
-        map['placeholderColor'] = NativeColorValue(hintColor.value);
+        map['placeholderColor'] = NativeValue.fromColor(hintColor);
       }
     }
 
@@ -356,7 +359,7 @@ class TextField extends StatefulWidget {
     }
     final color = style?.color;
     if (color != null) {
-      map['textColor'] = NativeColorValue(color.value);
+      map['textColor'] = NativeValue.fromColor(color);
     }
 
     final inputDecoration = decoration;
@@ -375,7 +378,7 @@ class TextField extends StatefulWidget {
             'Natively does not admit Material theme-derived fill colors.',
           );
         }
-        map['backgroundColor'] = NativeColorValue(fillColor.value);
+        map['backgroundColor'] = NativeValue.fromColor(fillColor);
       }
       final padding = _effectiveContentPadding(
         effectiveDirection,
@@ -393,6 +396,7 @@ class TextField extends StatefulWidget {
           enabled: effectiveEnabled,
           focused: isFocused,
         ),
+        context: context,
       );
     }
     return map;
@@ -574,8 +578,9 @@ class TextField extends StatefulWidget {
 
   static void _encodeInputBorder(
     Map<String, NativeValue> map,
-    InputBorder border,
-  ) {
+    InputBorder border, {
+    BuildContext? context,
+  }) {
     if (identical(border, InputBorder.none)) {
       map['borderWidth'] = const NativeDoubleValue(0.0);
       map['borderStyle'] = NativeIntValue(BorderStyle.none.index);
@@ -596,7 +601,9 @@ class TextField extends StatefulWidget {
         );
       }
       map['borderWidth'] = NativeDoubleValue(side.width);
-      map['borderColor'] = NativeColorValue(side.color.value);
+      map['borderColor'] = NativeValue.fromColor(
+        projectColorForHost(side.color, context),
+      );
       map['borderStyle'] = NativeIntValue(side.style.index);
       _encodeBorderRadius(map, radius);
       return;
@@ -604,11 +611,28 @@ class TextField extends StatefulWidget {
 
     final underline = border as UnderlineInputBorder;
     const none = BorderSide.none;
+    final sides = [none, none, side, none];
+    final colors = [
+      for (final side in sides) projectColorForHost(side.color, context),
+    ];
     map['borders'] = NativeStringValue(
-      '${none.width},${none.color.value},${none.style.index};'
-      '${none.width},${none.color.value},${none.style.index};'
-      '${side.width},${side.color.value},${side.style.index};'
-      '${none.width},${none.color.value},${none.style.index}',
+      colors.every((color) => color.isLegacyColor)
+          ? List.generate(
+              sides.length,
+              (i) =>
+                  '${sides[i].width},${colors[i].toARGB32()},${sides[i].style.index}',
+            ).join(';')
+          : jsonEncode([
+              1,
+              [
+                for (var i = 0; i < sides.length; i++)
+                  [
+                    sides[i].width,
+                    colors[i].toColorRecord(),
+                    sides[i].style.index,
+                  ],
+              ],
+            ]),
     );
     _encodeBorderRadius(map, underline.borderRadius);
   }

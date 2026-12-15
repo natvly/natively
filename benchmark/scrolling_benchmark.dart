@@ -25,6 +25,8 @@ import 'package:natively_layout/natively_layout.dart';
 import 'package:natively_native_model/natively_native_model.dart';
 import 'package:natively_widgets/natively_widgets.dart';
 
+import '../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void _noop() {}
 
 class BenchmarkStats {
@@ -258,7 +260,7 @@ BenchmarkStats _benchProgrammaticJumpTo({
             SizedBox(
               width: 390,
               height: 50,
-              child: Button(label: 'Btn', onPressed: _noop),
+              child: FixedActionLeaf(label: 'Btn', onPressed: _noop),
             ),
           ],
         ),
@@ -329,7 +331,7 @@ BenchmarkStats _benchProgrammaticAnimateTo({
             SizedBox(
               width: 390,
               height: 50,
-              child: Button(label: 'Btn', onPressed: _noop),
+              child: FixedActionLeaf(label: 'Btn', onPressed: _noop),
             ),
           ],
         ),

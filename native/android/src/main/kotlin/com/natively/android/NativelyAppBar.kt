@@ -33,7 +33,7 @@ internal data class NativelyAppBarActionPadding(
         val fields = listOf("appBarActionsPaddingStart", "appBarActionsPaddingTop",
             "appBarActionsPaddingEnd", "appBarActionsPaddingBottom")
 
-        fun from(properties: Map<String, NativelyValue>): NativelyAppBarActionPadding? {
+        fun from(properties: Map<String, NativelyValue>, context: Context? = NativelyAndroidHost.shared.context): NativelyAppBarActionPadding? {
             val lengths = fields.mapNotNull { (properties[it] as? NativelyValue.DoubleValue)?.value }
             if (lengths.isEmpty()) return null
             check(lengths.size == fields.size)
@@ -48,10 +48,10 @@ internal data class NativelyAppBarPaint(
     val shadow: Int?,
 ) {
     companion object {
-        fun from(properties: Map<String, NativelyValue>): NativelyAppBarPaint? =
-            (properties["appBarPaint"] as? NativelyValue.StringValue)?.let { decode(it.value) }
+        fun from(properties: Map<String, NativelyValue>, context: Context? = NativelyAndroidHost.shared.context): NativelyAppBarPaint? =
+            (properties["appBarPaint"] as? NativelyValue.StringValue)?.let { decode(it.value, context) }
 
-        fun decode(encoded: String): NativelyAppBarPaint? {
+        fun decode(encoded: String, context: Context? = NativelyAndroidHost.shared.context): NativelyAppBarPaint? {
             val array = try {
                 org.json.JSONArray(encoded)
             } catch (_: org.json.JSONException) {
@@ -60,10 +60,7 @@ internal data class NativelyAppBarPaint(
             if (array.length() != 4 || (array.opt(0) as? Number)?.toDouble() != 1.0) return null
             val colors = (1..3).map { index ->
                 if (array.isNull(index)) return@map null
-                val number = (array.opt(index) as? Number)?.toDouble() ?: return null
-                if (!number.isFinite() || number < 0 || number > 0xffffffffL ||
-                    number != number.toLong().toDouble()) return null
-                number.toLong().toInt()
+                runCatching { NativelyColor.decodeRecord(array.get(index)).toArgb(context) }.getOrNull() ?: return null
             }
             if (colors.all { it == null }) return null
             return NativelyAppBarPaint(colors[0], colors[1], colors[2])

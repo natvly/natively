@@ -92,6 +92,22 @@ reporting. No new diagnostic protocol, scheduler or native owner was required.
 [Pinned scheduler](https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/packages/flutter/lib/src/scheduler/binding.dart) ·
 [Pinned engine platform callbacks](https://github.com/flutter/flutter/blob/d3b14c876900e553bc736ca19295fc09e3853e8e/engine/src/flutter/lib/ui/platform_dispatcher.dart).
 
+## Native commit diagnostics, 12 December 2026
+
+The bootstrap error reporter checks the active iOS tree after a navigation
+rejection. An AppBar outside any Navigator gets a page ownership explanation,
+a NativeApp example and widget ancestry. Debug creation metadata supplies the
+source location when available. The search stops at Navigator boundaries.
+The original exception, status and stack remain available to observers.
+No navigation, recovery or wire behavior changes.
+
+On the iPhone 18 Pro Max simulator, iOS 27.0, a disposable counter with
+`runApp(const App())` and a bare Scaffold with an AppBar reproduced status
+-20. The staged framework reported the AppBar at `lib/src/app.dart:16:21`
+before the technical exception. The same screen under NativeApp displayed
+its title and counter. Bootstrap tests inject -20 for both platform contexts
+and -25 for the iOS context to check that advice is scoped to the evidence.
+
 ## Remaining boundaries
 
 - A failure reported by a regular native commit may carry only a numeric status

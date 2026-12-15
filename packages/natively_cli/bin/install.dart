@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 /// Standalone bootstrap, also invoked by the installed CLI for upgrades.
@@ -9,10 +10,54 @@ Future<void> main(List<String> args) async {
       'The initial SDK installer requires macOS and HOME.',
     );
   }
-  await install(
-    Directory('$home/.natively/sdk'),
-    Uri.parse('https://github.com/natvly/natively/releases/latest/download/'),
-  );
+  await install(Directory('$home/.natively/sdk'), await betaChannel());
+}
+
+/// GitHub's latest download URL skips prereleases. Stay on the beta channel
+/// across upgrades and ignore draft or incomplete releases.
+Future<Uri> betaChannel() async {
+  final response = await Process.run('/usr/bin/curl', [
+    '--fail',
+    '--silent',
+    '--show-error',
+    '--proto',
+    '=https',
+    '--max-time',
+    '30',
+    'https://api.github.com/repos/natvly/natively/releases?per_page=100',
+  ]);
+  if (response.exitCode != 0) {
+    throw StateError(
+      'Unable to check Natively beta releases: ${response.stderr}',
+    );
+  }
+  return betaDownload(jsonDecode(response.stdout as String) as List);
+}
+
+Uri betaDownload(List<dynamic> releases) {
+  for (final release in releases.cast<Map<String, dynamic>>()) {
+    final tag = release['tag_name'] as String;
+    if (release['draft'] != false ||
+        release['prerelease'] != true ||
+        !RegExp(r'^v\d+\.\d+\.\d+-beta\.\d+$').hasMatch(tag)) {
+      continue;
+    }
+
+    final assets = (release['assets'] as List)
+        .cast<Map<String, dynamic>>()
+        .map((asset) => asset['name'])
+        .toSet();
+    if (assets.containsAll([
+      'natively-sdk.tar.gz',
+      'natively-sdk.tar.gz.sha256',
+    ])) {
+      return Uri.https(
+        'github.com',
+        '/natvly/natively/releases/download/$tag/',
+      );
+    }
+  }
+  throw StateError('No complete Natively beta release is available.');
 }
 
 Future<void> install(Directory home, Uri channel) async {

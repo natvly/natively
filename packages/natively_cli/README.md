@@ -53,6 +53,15 @@ Useful flags:
 
 Captured/non-interactive output remains line-oriented so CI logs are readable.
 
+## iOS signing
+
+When a build reuses the wrong signing identity, run
+`natively config --clear-ios-signing-settings` to forget the saved
+certificate and provisioning profile choices. The next device build can
+prompt for a new selection. This affects other projects and Flutter tools
+using the same settings. It leaves installed certificates, profiles and
+Xcode project settings intact.
+
 ## Application assets
 
 Natively applications declare bundled resources under the Natively-owned

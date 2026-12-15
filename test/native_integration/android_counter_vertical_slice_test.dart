@@ -6,6 +6,8 @@ import 'package:natively_widgets/natively_widgets.dart';
 import 'package:natively_widgets/testing.dart';
 import 'package:test/test.dart';
 
+import '../../packages/natively_widgets/test/support/fixed_action_leaf.dart';
+
 void main() {
   group('Android Vertical Slice Counter Acceptance Test', () {
     test(
@@ -52,7 +54,7 @@ void main() {
         final initial = engine.flush();
         final originalTextElement = _findText(root);
 
-        // Verify initial mutations: Root container, Text (NativeParagraph), Button (UIButton/Button)
+        // Verify initial mutations: Root container, Text (NativeParagraph), FixedActionLeaf (UIButton/FixedActionLeaf)
         expect(initial.mutations, const [
           CreateNodeMutation(
             id: NativeNodeId(0),
@@ -248,7 +250,7 @@ class _CounterState extends State<_Counter> {
   @override
   Widget build(BuildContext context) => Phase4VerticalFixture(
     first: Text('Count: $count'),
-    second: Button(
+    second: FixedActionLeaf(
       label: 'Increment',
       onPressed: () {
         setState(() {

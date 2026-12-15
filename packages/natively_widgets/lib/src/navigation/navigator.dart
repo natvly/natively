@@ -1989,6 +1989,11 @@ class NavigatorState extends State<Navigator> {
     if (widget.router case final driver?) {
       driver.didCommit(_snapshot);
     }
+
+    // An accepted pop can settle under the retirement lease. Route results
+    // still settle, but the removed Navigator no longer has a parent branch.
+    if (!mounted) return;
+
     final parent = (context as Element).parent?.widget;
     if (parent case NavigationBranchActivity(
       :final navigatorKey,

@@ -162,6 +162,11 @@ class _IconPageState extends State<_IconPage> {
         body: SafeArea(
           top: false,
           child: ListView(
+            // Keep the original Android controls mounted while scrolling to
+            // Open sheet so the identity check isolates sheet presentation.
+            cacheExtent: Platform.isAndroid && !widget.sheet && !widget.detail
+                ? MediaQuery.sizeOf(context).height
+                : null,
             padding: .symmetric(vertical: _behind ? 0 : 16, horizontal: 20),
             children: [
               Text(

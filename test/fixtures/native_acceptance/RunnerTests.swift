@@ -301,6 +301,24 @@ private func textAllocation(_ label: UILabel) -> UIView {
 private let materialRed = UIColor(red: 244 / 255, green: 67 / 255, blue: 54 / 255, alpha: 1)
 
 final class RunnerTests: XCTestCase {
+  // XCTest can start before UIKit activates the host. Only wait when a
+  // test needs an active scene. UI drivers may activate their own observers.
+  @MainActor
+  private func requireActiveScene(file: StaticString = #filePath, line: UInt = #line) throws -> UIWindowScene {
+    func current() -> UIWindowScene? {
+      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        .first { $0.activationState == .foregroundActive }
+    }
+
+    if let scene = current() { return scene }
+
+    let active = expectation(forNotification: UIScene.didActivateNotification, object: nil) {
+      $0.object is UIWindowScene
+    }
+    wait(for: [active], timeout: 5)
+    return try XCTUnwrap(current(), file: file, line: line)
+  }
+
   @MainActor
   func testNavigationBarOptionsValidateAndClearPairedEnablement() {
     let rows = #"[[10,"Home","house",null],[20,"Other","star",null]]"#
@@ -3588,9 +3606,7 @@ final class RunnerTests: XCTestCase {
   // Expected chrome behavior comes from UIKit's own default results controller
   // in an identical hierarchy, not from Natively's selection implementation.
   func testManagedResultsContentScrollMatchesUIKitDefaultInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     func spin(_ t: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
     func scroller(_ name: String, horizontal: Bool = false) -> UIScrollView {
       let s = UIScrollView(); s.accessibilityIdentifier = name
@@ -3704,9 +3720,7 @@ final class RunnerTests: XCTestCase {
   }
   @MainActor
   func testDirectSearchReopeningLeavesRetainedResultsInsetAndOffsetToDartInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let previousKey = scene.windows.first(where: \.isKeyWindow)
     let window = UIWindow(windowScene: scene)
     let page = SearchResultsLifecyclePage()
@@ -3764,9 +3778,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testSearchResultsInterruptedOpeningCompletesCleanupInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let previousKey = scene.windows.first(where: \.isKeyWindow)
     let window = UIWindow(windowScene: scene)
     let page = SearchResultsLifecyclePage()
@@ -3943,9 +3955,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testIosPrepublicationNativeSequenceCoherenceInExistingScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -4336,9 +4346,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testExternalPublicationHandoffUsesTheRealSceneAndEventPath() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -4483,9 +4491,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testPublicationStagingCompartmentReceivesUIKitAppearanceAtRealBounds() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let previousKey = scene.windows.first(where: \.isKeyWindow)
     let window = UIWindow(windowScene: scene)
     let root = UIViewController()
@@ -4527,9 +4533,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testPublicationNoSlotThenZeroOldInsertionPreservesSiblingInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -4655,9 +4659,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testPublicationNoSlotScrollRemovalUsesRetainedContentOwnerInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -4750,9 +4752,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   private func runNoSlotEntryScenario(scrollBoundary: Bool) throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -4895,9 +4895,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   private func runNestedScrollEntries(overlap: Bool, retainedExit: Bool = false) throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -5161,9 +5159,7 @@ final class RunnerTests: XCTestCase {
     UIApplication.shared.isIdleTimerDisabled = true
     defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
 
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -6112,9 +6108,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testPublicationRecoveryStatusAbortReplayAndSuccessorInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -6280,9 +6274,7 @@ final class RunnerTests: XCTestCase {
     UIApplication.shared.isIdleTimerDisabled = true
     defer { UIApplication.shared.isIdleTimerDisabled = wasIdleTimerDisabled }
 
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -6487,9 +6479,7 @@ final class RunnerTests: XCTestCase {
       throw XCTSkip("Requires automated Simulator touch input")
     }
 
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -6587,9 +6577,7 @@ final class RunnerTests: XCTestCase {
       throw XCTSkip("Requires automated Simulator native scroll input")
     }
 
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -7145,6 +7133,17 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(host.rootView === applicationRoot)
   }
 
+  // XCTest can drive controls before their scene becomes active. At that
+  // point a real tap is impossible and UIKit publication is unavailable.
+  @MainActor
+  private func activeRetirementButton(_ title: String) -> UIButton? {
+    NativelyIosHost.shared.registry.values.compactMap { $0 as? UIButton }
+      .first {
+        $0.title(for: .normal) == title &&
+          $0.window?.windowScene?.activationState == .foregroundActive
+      }
+  }
+
   @MainActor
   func testMountedPublicationRecoversOneWithheldPublishedEvent() throws {
     let wasIdleTimerDisabled = UIApplication.shared.isIdleTimerDisabled
@@ -7153,10 +7152,7 @@ final class RunnerTests: XCTestCase {
 
     let host = NativelyIosHost.shared
 
-    func button(_ title: String) -> UIButton? {
-      host.registry.values.compactMap { $0 as? UIButton }
-        .first { $0.title(for: .normal) == title && $0.window != nil }
-    }
+    let button = activeRetirementButton
 
     func label(_ prefix: String) -> UILabel? {
       host.registry.values.compactMap { paintLabel($0) }
@@ -7380,10 +7376,7 @@ final class RunnerTests: XCTestCase {
   func testMountedRetiredEditorCanDeliverLateNativeInputAfterA2Mounts() throws {
     let host = NativelyIosHost.shared
 
-    func button(_ title: String) -> UIButton? {
-      host.registry.values.compactMap { $0 as? UIButton }
-        .first { $0.title(for: .normal) == title && $0.window != nil }
-    }
+    let button = activeRetirementButton
 
     func label(_ text: String) -> Bool {
       host.registry.values.compactMap { paintLabel($0) }
@@ -7405,7 +7398,7 @@ final class RunnerTests: XCTestCase {
     }
     try XCTUnwrap(button("Push A detail")).sendActions(for: .touchUpInside)
     waitUntil("A detail and its native editor commit") {
-      button("Pop A then retire") != nil && host.registry.values
+      button("Pop A detail") != nil && host.registry.values
         .compactMap { $0 as? NativelyTextField }
         .contains { $0.text == "A retained" && $0.window != nil } &&
         label("A editor state: A retained; edits=0 submits=0")
@@ -7438,18 +7431,46 @@ final class RunnerTests: XCTestCase {
     RunLoop.main.run(until: Date().addingTimeInterval(0.5))
     waitUntil("A can start its own pop") {
       oldEditor.isFirstResponder && oldOwner.controller.transitionCoordinator == nil &&
-        button("Pop A then retire")?.isEnabled == true
+        button("Pop A detail")?.isEnabled == true
     }
-    // Keep UIKit's real pop in flight across the Dart round trip on slow runners.
-    let transitionLayer = oldOwner.controller.view.layer
-    let originalSpeed = transitionLayer.speed
-    transitionLayer.speed = originalSpeed * 0.2
-    defer { transitionLayer.speed = originalSpeed }
 
-    try XCTUnwrap(button("Pop A then retire")).sendActions(for: .touchUpInside)
+    // Hold the real pop until the late edit arrives. Slowing a layer still
+    // races UIKit completion against the round trip through Dart.
+    let owner = oldOwner.controller
+    let delegate = try XCTUnwrap(owner.delegate)
+    let pop = HeldEditorPop(delegate)
+    let priorDispatcher = host.eventDispatcher
+    sForwardingRuntimeEvent = priorDispatcher
+    sRuntimeRetirementEvent = { node, name, bytes in
+      // Install only at began, after preparation has selected page chrome.
+      if node == oldID && name == "navigation" && bytes.count > 2 && bytes[2] == 3 {
+        owner.delegate = pop
+      }
+    }
+    host.eventDispatcher = forwardingRuntimeRetirementEvent
+    defer {
+      if owner.delegate === pop { owner.delegate = delegate }
+      pop.finish()
+      host.eventDispatcher = priorDispatcher
+      sForwardingRuntimeEvent = nil
+      sRuntimeRetirementEvent = nil
+    }
+
+    try XCTUnwrap(button("Pop A detail")).sendActions(for: .touchUpInside)
+    waitUntil("A starts its programmatic pop before retirement") {
+      pop.context != nil && oldOwner.controller.transitionCoordinator != nil && oldEditor.window != nil
+    }
+    owner.delegate = delegate
+    sRuntimeRetirementEvent = nil
+
+    try XCTUnwrap(button("Remove A")).sendActions(for: .touchUpInside)
     waitUntil("Old A retires while UIKit holds its pop") {
-      button("Recreate A") != nil && host.pageNavigators[oldID] === oldOwner &&
+      button("Recreate A") != nil && label("A retired") &&
+        host.pageNavigators[oldID] === oldOwner &&
         oldOwner.controller.transitionCoordinator != nil
+    }
+    waitUntil("Neither route disposes while UIKit holds the editor") {
+      label("A disposed: root=0 detail=0; during lease=0")
     }
     XCTAssertNotNil(oldEditor.window, "The old editor must remain attached before A2 mounts")
 
@@ -7471,8 +7492,6 @@ final class RunnerTests: XCTestCase {
     var lateInput: [(UInt64, String, Data)] = []
     var releases: [UInt64] = []
     var ownersAtLateInput: (UInt64, UInt64, UInt64)?
-    let priorDispatcher = host.eventDispatcher
-    sForwardingRuntimeEvent = priorDispatcher
     sRuntimeRetirementEvent = { node, name, bytes in
       if node == oldEditorID && ["edit", "focusChange", "submit"].contains(name) {
         lateInput.append((node, name, bytes))
@@ -7485,12 +7504,6 @@ final class RunnerTests: XCTestCase {
       if node == oldID && name == "navigation" && bytes.count > 2 && bytes[2] == 8 {
         releases.append(node)
       }
-    }
-    host.eventDispatcher = forwardingRuntimeRetirementEvent
-    defer {
-      host.eventDispatcher = priorDispatcher
-      sForwardingRuntimeEvent = nil
-      sRuntimeRetirementEvent = nil
     }
 
     oldEditor.insertText("x")
@@ -7507,6 +7520,9 @@ final class RunnerTests: XCTestCase {
     XCTAssertEqual(ownersAtLateInput?.2, siblingID)
     XCTAssertTrue(label("A editor state: A retained; edits=0 submits=0"),
                   "Old native input must not update its retired Dart controller or callbacks")
+
+    XCTAssertTrue(releases.isEmpty)
+    pop.finish()
 
     waitUntil("Old A releases after its UIKit transition") {
       releases == [oldID] && host.pageNavigators[oldID] == nil
@@ -7708,10 +7724,7 @@ final class RunnerTests: XCTestCase {
   @MainActor
   func testMountedProgrammaticPageRetirementDisposesEachRouteOnce() throws {
     let host = NativelyIosHost.shared
-    func button(_ title: String) -> UIButton? {
-      host.registry.values.compactMap { $0 as? UIButton }
-        .first { $0.title(for: .normal) == title && $0.window != nil }
-    }
+    let button = activeRetirementButton
     func label(_ text: String) -> Bool {
       host.registry.values.compactMap { paintLabel($0) }
         .contains { $0.window != nil && $0.text?.hasPrefix(text) == true }
@@ -7752,10 +7765,7 @@ final class RunnerTests: XCTestCase {
   func testMountedRetirementRecreatesAWhileOldOwnerIsHeld() throws {
     let host = NativelyIosHost.shared
 
-    func button(_ title: String) -> UIButton? {
-      host.registry.values.compactMap { $0 as? UIButton }
-        .first { $0.title(for: .normal) == title && $0.window != nil }
-    }
+    let button = activeRetirementButton
 
     func label(_ prefix: String) -> Bool {
       host.registry.values.compactMap { paintLabel($0) }
@@ -10424,8 +10434,7 @@ final class RunnerTests: XCTestCase {
   /// Runs with `lib/main.dart`; the acceptance runner drives Simulator settings.
   @MainActor
   func testThemeFoundationMountedUIKit() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let window = try XCTUnwrap(scene.windows.first(where: \.isKeyWindow))
     let root = try XCTUnwrap(window.rootViewController)
     root.loadViewIfNeeded()
@@ -11815,9 +11824,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   func testSearchCloseReportsNativeQueryOutcomeInScene() throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let previousKey = scene.windows.first(where: \.isKeyWindow)
     defer { previousKey?.makeKeyAndVisible() }
     func spin(_ t: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
@@ -11891,9 +11898,7 @@ final class RunnerTests: XCTestCase {
 
   @MainActor
   private func managedReopening(entry: String) throws {
-    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .first { $0.activationState == .foregroundActive })
+    let scene = try requireActiveScene()
     let previousKey = scene.windows.first(where: \.isKeyWindow)
     defer { previousKey?.makeKeyAndVisible() }
     func spin(_ t: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
@@ -12258,5 +12263,45 @@ extension RunnerTests {
     XCTAssertEqual(scroll.contentOffset.x, 0, accuracy: 0.5)
     XCTAssertTrue(hasLabel("Changes 1,0"))
     XCTAssertTrue(pager() === scroll)
+  }
+}
+
+@MainActor
+private final class HeldEditorPop: NSObject, UINavigationControllerDelegate, UIViewControllerAnimatedTransitioning {
+  private let delegate: UINavigationControllerDelegate
+  private(set) var context: UIViewControllerContextTransitioning?
+
+  init(_ delegate: UINavigationControllerDelegate) {
+    self.delegate = delegate
+  }
+
+  func navigationController(_ navigationController: UINavigationController,
+                            willShow viewController: UIViewController, animated: Bool) {
+    delegate.navigationController?(navigationController, willShow: viewController, animated: animated)
+    navigationController.delegate = self
+  }
+
+  func navigationController(_ navigationController: UINavigationController,
+                            animationControllerFor operation: UINavigationController.Operation,
+                            from fromVC: UIViewController, to toVC: UIViewController)
+    -> UIViewControllerAnimatedTransitioning? {
+    operation == .pop ? self : nil
+  }
+
+  func transitionDuration(using transitionContext: UIViewControllerContextTransitioning?) -> TimeInterval {
+    UINavigationController.hideShowBarDuration
+  }
+
+  func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
+    if let destination = transitionContext.view(forKey: .to) {
+      transitionContext.containerView.insertSubview(destination, at: 0)
+    }
+    context = transitionContext
+  }
+
+  func finish() {
+    let transition = context
+    context = nil
+    transition?.completeTransition(true)
   }
 }

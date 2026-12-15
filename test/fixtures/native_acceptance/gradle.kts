@@ -8,6 +8,7 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             all {
+                it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
             }
         }

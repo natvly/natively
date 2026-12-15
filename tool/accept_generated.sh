@@ -94,6 +94,11 @@ fi
 
 "$cli" create "$app" --no-pub
 
+# The always-run upload step needs the report path even if Gradle fails.
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "NATIVELY_ACCEPTANCE_APP=$app" >> "$GITHUB_ENV"
+fi
+
 # Only this disposable test application sees unpublished candidate packages.
 # Keep overrides out of the generated pubspec and SDK archive.
 test ! -e "$app/natively_sdk"
@@ -157,7 +162,6 @@ fi
 
 if [[ -n "${GITHUB_ENV:-}" ]]; then
   echo "NATIVELY_ACCEPTANCE_CLI=$cli" >> "$GITHUB_ENV"
-  echo "NATIVELY_ACCEPTANCE_APP=$app" >> "$GITHUB_ENV"
   echo "NATIVELY_HOME=$NATIVELY_HOME" >> "$GITHUB_ENV"
 fi
 

@@ -208,6 +208,7 @@ jobs:
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/androidTests/
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/outputs/androidTest-results/
             ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/reports/tests/
+            ${{ env.NATIVELY_ACCEPTANCE_APP }}/build/app/test-results/**/*.xml
             ${{ runner.temp }}/android-acceptance-logcat.txt
             ${{ runner.temp }}/android-acceptance-window.txt
             ${{ runner.temp }}/android-acceptance-activity.txt

@@ -154,6 +154,7 @@ fi
 
 if [[ "$target" == "android" ]]; then
   "$cli" build apk --debug
+  bash "$fixtures/robolectric-sdks.sh" "$app/android/robolectric"
   (cd android && ./gradlew testDebugUnitTest assembleDebugAndroidTest --no-daemon)
   "$cli" build apk --release
 else

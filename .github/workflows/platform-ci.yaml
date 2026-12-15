@@ -144,8 +144,16 @@ jobs:
       - name: Resolve CLI dependencies
         run: dart pub get
 
+      - name: Cache pinned Robolectric SDKs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/natively-robolectric
+          key: robolectric-${{ hashFiles('test/fixtures/native_acceptance/robolectric-sdks.sh') }}
+
       - name: Cold managed-runtime and generated Android build acceptance
         shell: bash
+        env:
+          NATIVELY_ROBOLECTRIC_CACHE: ${{ runner.temp }}/natively-robolectric
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/android-build.log"

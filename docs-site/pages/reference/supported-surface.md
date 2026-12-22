@@ -4,7 +4,7 @@ The application API in this checkout is experimental. Treat a documented example
 
 ## Text and images
 
-Use `TextField` for editing and `SelectableText` for read-only selection. Standalone forms, autofill groups and formatter types are unavailable from the main application import. See [Text input](/contracts/text-input/) for controllers and focus.
+Use `TextField` for editing and `SelectableText` for read-only selection. The main application import also exposes experimental forms, autofill groups and input formatters. See [Text input](/contracts/text-input/) for controllers and focus.
 
 Use `Image` for static bundled assets and HTTP or HTTPS sources. File and memory providers are available to the separate `DecorationImage` API and are outside the standalone `Image` contract. Set an outer size to keep the layout steady while loading. See [Load text and images](/text-and-images/).
 

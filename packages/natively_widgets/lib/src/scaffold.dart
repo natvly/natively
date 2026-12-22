@@ -725,8 +725,9 @@ class _ScaffoldSlotsElement extends MultiChildLayoutElement {
     final managedAppBar = _hasManagedAppBar;
     final extended =
         !managedAppBar &&
-        _nativeTabTop == null &&
-        _appliedTabObstruction == EdgeInsets.zero &&
+        // Only an obstruction at the top competes with AppBar underlap.
+        (_nativeTabTop ?? 0) == 0 &&
+        _appliedTabObstruction.top == 0 &&
         configuration.extendBodyBehindAppBar &&
         configuration.appBar != null;
     final explicitBottomExtension =

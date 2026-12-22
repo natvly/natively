@@ -502,6 +502,8 @@ class NativelySession {
           supportsSearchScrollPolicy: rootElement.supportsSearchScrollPolicy,
           supportsOrdinaryScrollIndicatorInset:
               rootElement.supportsOrdinaryScrollIndicatorInset,
+          supportsIOSContentInsetAdjustmentBehavior:
+              rootElement.supportsIOSContentInsetAdjustmentBehavior,
           supportsGroupedListScrollIndicator:
               rootElement.supportsGroupedListScrollIndicator,
           switchVersion: rootElement.switchVersion,
@@ -868,6 +870,8 @@ void _runApp(Widget app) {
     supportsSearchScrollPolicy: bindings.searchScrollPolicyVersion?.call() == 1,
     supportsOrdinaryScrollIndicatorInset:
         bindings.ordinaryScrollIndicatorVersion?.call() == 1,
+    supportsIOSContentInsetAdjustmentBehavior:
+        bindings.contentInsetAdjustmentVersion?.call() == 1,
     supportsGroupedListScrollIndicator:
         bindings.groupedListScrollIndicatorVersion?.call() == 1,
     switchVersion: bindings.switchVersion?.call() ?? 0,

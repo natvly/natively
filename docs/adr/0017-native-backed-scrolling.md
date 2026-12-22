@@ -308,3 +308,15 @@ Primary references: [Flutter pinned enum](https://github.com/flutter/flutter/blo
 [UIKit interactive](https://developer.apple.com/documentation/uikit/uiscrollview/keyboarddismissmode-swift.enum/interactive),
 [Android IME hide](https://developer.android.com/reference/android/view/inputmethod/InputMethodManager#hideSoftInputFromWindow(android.os.IBinder,int)),
 [Android controlled insets animation](https://developer.android.com/reference/android/view/WindowInsetsController#controlWindowInsetsAnimation(int,long,android.view.animation.Interpolator,android.os.CancellationSignal,android.view.WindowInsetsAnimationControlListener)).
+
+### Owner-requested independent UIKit content adjustment
+
+ScrollView and SingleChildScrollView accept nullable contentInsetAdjustmentBehavior.
+Dart declares intent independently of primary, explicit padding and Scaffold geometry.
+The existing iOS scroll owners keep their route-selected default separately from
+the override. UIKit computes adjustedContentInset and owns scrolling. Clearing
+restores the current default. No offset replay or change to edge nomination.
+The optional natively_ios_content_inset_adjustment_abi_version v1 enables the
+existing set-property channel on UIScrollView, NativePlainList and NativeGroupedList
+with 0 automatic, 1 scrollableAxes, 2 never, 3 always, null clear.
+Android and older hosts omit the request and retain their defaults.

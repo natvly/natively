@@ -317,6 +317,7 @@ export 'package:natively_widgets/natively_widgets.dart'
         SafeArea,
         Scaffold,
         BoxScrollView,
+        IOSContentInsetAdjustmentBehavior,
         ScrollController,
         ScrollPosition,
         ScrollView,

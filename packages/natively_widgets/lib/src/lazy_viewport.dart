@@ -734,6 +734,7 @@ class LazyScrollView extends NativeControl {
     this.reverse = false,
     this.shrinkWrap = false,
     this.keepsEndVisible = false,
+    this.contentInsetAdjustmentBehavior,
     this.pageSnapping,
     this.padding,
     this.controller,
@@ -756,6 +757,7 @@ class LazyScrollView extends NativeControl {
   /// Whether an at-end position follows the end through viewport and content
   /// changes (ADR-0049). The native host performs the move.
   final bool keepsEndVisible;
+  final IOSContentInsetAdjustmentBehavior? contentInsetAdjustmentBehavior;
 
   /// Null denotes an ordinary scroll viewport.
   final bool? pageSnapping;
@@ -815,6 +817,11 @@ class LazyScrollView extends NativeControl {
       if (grouped) 'groupedSectionList': const NativeValue.bool(true),
       if (groupedBackground case final color?)
         'backgroundColor': NativeValue.fromColor(color),
+      if (contentInsetAdjustmentBehavior case final mode?)
+        if (context is NativeControlElement &&
+            context.root.measurementContext?.platform == 1 &&
+            context.root.supportsIOSContentInsetAdjustmentBehavior)
+          'contentInsetAdjustmentBehavior': NativeValue.int(mode.index),
       'keepsEndVisible': NativeValue.bool(keepsEndVisible),
       if (context != null &&
           NativelyPrimaryScrollScope.contentScrollOf(context))
@@ -870,6 +877,7 @@ class LazyScrollViewElement extends NativeControlElement
   // ADR-0049. The native host moves an at-end position to the new end; Dart
   // only mirrors that end so trailing rows are prepared, and opens at the end.
   bool _openAtEndPending = false;
+  ScrollToMutation? _initialEndJump;
   double? _previousEndExtent;
   bool _geometryScrollCorrectionPending = false;
 
@@ -1208,9 +1216,12 @@ class LazyScrollViewElement extends NativeControlElement
       root.markNativeGeometryChanged(this);
       if (_initialJumpPending && _lazyLayoutNode.hasSize) {
         _initialJumpPending = false;
-        if (_viewportExtent > 0.0) _openAtEndPending = false;
         _geometryScrollCorrectionPending = false;
-        _synchroniseNativeOffset(_pixels);
+        if (_openAtEndPending) {
+          if (_viewportExtent > 0.0) _queueInitialEndJump();
+        } else {
+          _synchroniseNativeOffset(_pixels);
+        }
       } else if (_geometryScrollCorrectionPending && _lazyLayoutNode.hasSize) {
         // Child measurement moved the visible anchor in content space. A
         // relative correction keeps it stationary on screen without replacing
@@ -1502,7 +1513,7 @@ class LazyScrollViewElement extends NativeControlElement
   /// observation corrects this value if the platform owned the position.
   void _followEnd() {
     if (!lazyWidget.keepsEndVisible) {
-      _openAtEndPending = false;
+      _cancelInitialEndJump();
       _previousEndExtent = null;
       return;
     }
@@ -2074,6 +2085,10 @@ class LazyScrollViewElement extends NativeControlElement
   }
 
   void _attachController(ScrollController? controller) {
+    if (controller != null && controller.initialScrollOffset != 0.0) {
+      _cancelInitialEndJump();
+    }
+
     // A keepsEndVisible view opens at its end unless the application asked
     // for a nonzero initial offset (owner decision, ADR-0049).
     if (lazyWidget.keepsEndVisible &&
@@ -2278,6 +2293,44 @@ class LazyScrollViewElement extends NativeControlElement
     _queueScrollTo(clamped, notifyImmediately: false);
   }
 
+  void _queueInitialEndJump() {
+    // UIKit's adjusted insets shrink the visible part of a primary viewport.
+    // Request the trailing content edge and let the host clamp to its live
+    // maximum. The layout estimate still drives row preparation.
+    final content = _lazyLayoutNode.contentSize;
+    final target = NativelyPrimaryScrollScope.automaticOf(this)
+        ? (lazyWidget.scrollDirection == Axis.vertical
+              ? content.height
+              : content.width)
+        : _pixels;
+    if (_initialEndJump?.offset == target) return;
+
+    // Navigation preparation can lay out the list more than once before its
+    // first native batch. Keep the destination tied to the latest geometry.
+    final command = ScrollToMutation(
+      id: nativeId,
+      offset: target,
+      animated: false,
+    );
+    _initialEndJump = command;
+    root.queueMutation(
+      command,
+      isCurrent: () => mounted && identical(_initialEndJump, command),
+      onSuccess: () {
+        if (!identical(_initialEndJump, command)) return;
+        _initialEndJump = null;
+        _openAtEndPending = false;
+        _confirmedPixels = _pixels;
+      },
+    );
+  }
+
+  void _cancelInitialEndJump() {
+    if (_openAtEndPending) _initialJumpPending = false;
+    _openAtEndPending = false;
+    _initialEndJump = null;
+  }
+
   void _queueScrollTo(double clamped, {required bool notifyImmediately}) {
     final previousConfirmed = _confirmedPixels;
     _pixels = clamped;
@@ -2388,6 +2441,7 @@ class LazyScrollViewElement extends NativeControlElement
       );
     }
 
+    _cancelInitialEndJump();
     _completeAnimationWaiters();
     final clamped = value.clamp(0.0, maxScrollExtent);
     _queueScrollTo(clamped, notifyImmediately: true);
@@ -2435,6 +2489,7 @@ class LazyScrollViewElement extends NativeControlElement
       return Future<void>.value();
     }
 
+    _cancelInitialEndJump();
     final wasAnimating = _isAnimating;
     _completeAnimationWaiters(markEvents: false);
     final completer = Completer<void>();

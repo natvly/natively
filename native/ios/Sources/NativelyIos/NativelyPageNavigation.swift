@@ -300,7 +300,7 @@ final class NativelyPageNavigation: NSObject, UIViewControllerTransitioningDeleg
                 if let table = previous as? NativelyGroupedList {
                     table.setAutomaticSystemInsets(table.usesAutomaticSystemInsets)
                 } else {
-                    previous?.contentInsetAdjustmentBehavior = .never
+                    previous?.applyDefaultAdjustment(.never)
                 }
                 (previous as? NativelyTextView)?.alwaysBounceVertical = false
                 route.setContentScrollView(next, for: .top)
@@ -310,9 +310,8 @@ final class NativelyPageNavigation: NSObject, UIViewControllerTransitioningDeleg
                 // empty or short, so UIKit adjusts the resting content inset.
                 editor.alwaysBounceVertical = true
             }
-            if let next, next.contentInsetAdjustmentBehavior != .automatic {
-                next.contentInsetAdjustmentBehavior = .automatic
-            }
+            route.updateTransparentEdge(next)
+            next?.applyDefaultAdjustment(.automatic)
             let bottom = next as? NativelyScrollView
             if tabPage && route.contentScrollView(for: .bottom) !== bottom {
                 route.setContentScrollView(bottom, for: .bottom)
@@ -1888,6 +1887,23 @@ private final class NativelyRouteViewController: UIViewController {
                                        scrollEdge: UINavigationBarAppearance?, compactScrollEdge: UINavigationBarAppearance?)?
     private var renderedAppBarTitleStyle: [String: NativelyValue] = [:]
     private var renderedAppBarPaint: NativelyAppBarPaint?
+    private var renderedTransparentBackground = false
+    private weak var suppressedTopEdge: UIScrollView?
+
+    // UIKit composites the scroll edge independently of the bar appearance.
+    // Restore only an effect this route actually hid.
+    func updateTransparentEdge(_ scroll: UIScrollView?) {
+        guard #available(iOS 26, *) else { return }
+        let target = renderedTransparentBackground ? scroll : nil
+        guard suppressedTopEdge !== target else { return }
+
+        suppressedTopEdge?.topEdgeEffect.isHidden = false
+        suppressedTopEdge = nil
+        if let target, !target.topEdgeEffect.isHidden {
+            target.topEdgeEffect.isHidden = true
+            suppressedTopEdge = target
+        }
+    }
     private var renderedProtectsExpandedEdge = false
     private var renderedIndicatorText: String?
     private var renderedIndicatorFont: UIFont?
@@ -1920,6 +1936,8 @@ private final class NativelyRouteViewController: UIViewController {
     }
 
     func restoreAppBarAppearances() {
+        renderedTransparentBackground = false
+        updateTransparentEdge(nil)
         guard let appearances = indicatorAppearances else { return }
 
         navigationItem.standardAppearance = appearances.standard
@@ -1973,7 +1991,9 @@ private final class NativelyRouteViewController: UIViewController {
         let scale = traitCollection.displayScale
         let backChanged = indicatorPredecessor !== predecessor || renderedIndicatorText != text ||
             renderedIndicatorFont != font || renderedIndicatorDirection != direction || renderedIndicatorScale != scale
-        if !backChanged, renderedAppBarTitleStyle == style, renderedAppBarPaint == paint,
+        let transparent = paint?.background?.snapshot(in: traitCollection).a == 0
+        if !backChanged, renderedTransparentBackground == transparent,
+           renderedAppBarTitleStyle == style, renderedAppBarPaint == paint,
            renderedProtectsExpandedEdge == protectsExpandedEdge { return }
 
         if indicatorPredecessor !== predecessor { restoreAppBarAppearances() }
@@ -2004,7 +2024,9 @@ private final class NativelyRouteViewController: UIViewController {
                         scrollEdge: Bool = false) -> UINavigationBarAppearance {
             let sourceAppearance = original ?? fallback
             let copy = sourceAppearance.copy() as! UINavigationBarAppearance
-            if overridesAppearance && original == nil && scrollEdge {
+            if transparent {
+                copy.configureWithTransparentBackground()
+            } else if overridesAppearance && original == nil && scrollEdge {
                 // UIKit derives an unconfigured edge appearance from standard with
                 // a transparent background. Retain that baseline for partial paint.
                 copy.configureWithTransparentBackground()
@@ -2061,6 +2083,7 @@ private final class NativelyRouteViewController: UIViewController {
         }
         renderedAppBarTitleStyle = style
         renderedAppBarPaint = paint
+        renderedTransparentBackground = transparent
         renderedProtectsExpandedEdge = protectsExpandedEdge
         renderedIndicatorText = text
         renderedIndicatorFont = font
@@ -2072,6 +2095,7 @@ private final class NativelyRouteViewController: UIViewController {
         super.traitCollectionDidChange(previousTraitCollection)
         guard !closed, indicatorAppearances != nil, let navigationController else { return }
         applyAppBarAppearances(in: navigationController)
+        updateTransparentEdge(contentScrollView(for: .top))
     }
 
     override func accessibilityPerformEscape() -> Bool {

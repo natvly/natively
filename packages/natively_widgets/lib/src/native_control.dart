@@ -482,6 +482,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
     this.supportsGroupedListAppBar = false,
     this.supportsSearchScrollPolicy = false,
     this.supportsOrdinaryScrollIndicatorInset = false,
+    this.supportsIOSContentInsetAdjustmentBehavior = false,
     this.supportsGroupedListScrollIndicator = false,
     this.switchVersion = 0,
     this.sliderVersion = 0,
@@ -511,6 +512,7 @@ class NativeControlRoot extends SingleChildLayoutWidget {
   final bool supportsGroupedListAppBar;
   final bool supportsSearchScrollPolicy;
   final bool supportsOrdinaryScrollIndicatorInset;
+  final bool supportsIOSContentInsetAdjustmentBehavior;
   final bool supportsGroupedListScrollIndicator;
   final int switchVersion;
   final int sliderVersion;
@@ -575,6 +577,8 @@ class NativeControlRootElement extends SingleChildLayoutElement {
       supportsSearchScrollPolicy = widget.supportsSearchScrollPolicy,
       supportsOrdinaryScrollIndicatorInset =
           widget.supportsOrdinaryScrollIndicatorInset,
+      supportsIOSContentInsetAdjustmentBehavior =
+          widget.supportsIOSContentInsetAdjustmentBehavior,
       supportsGroupedListScrollIndicator =
           widget.supportsGroupedListScrollIndicator,
       switchVersion = widget.switchVersion,
@@ -606,6 +610,7 @@ class NativeControlRootElement extends SingleChildLayoutElement {
   final bool supportsGroupedListAppBar;
   final bool supportsSearchScrollPolicy;
   final bool supportsOrdinaryScrollIndicatorInset;
+  final bool supportsIOSContentInsetAdjustmentBehavior;
   final bool supportsGroupedListScrollIndicator;
   bool get supportsMaterialGroupedList =>
       listTileVersion == 2 && measurementContext?.platform == 2 ||

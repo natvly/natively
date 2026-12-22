@@ -2940,6 +2940,15 @@ public func natively_ios_search_scroll_policy_abi_version() -> UInt32 {
     #endif
 }
 
+@_cdecl("natively_ios_content_inset_adjustment_abi_version")
+public func natively_ios_content_inset_adjustment_abi_version() -> UInt32 {
+    #if canImport(UIKit)
+    return 1
+    #else
+    return 0
+    #endif
+}
+
 @_cdecl("natively_ios_ordinary_scroll_indicator_abi_version")
 public func natively_ios_ordinary_scroll_indicator_abi_version() -> UInt32 {
     #if canImport(UIKit)

@@ -3230,6 +3230,27 @@ final class NativelyIosTests: XCTestCase {
     }
 
     @MainActor
+    func testIndependentContentInsetAdjustment() throws {
+        XCTAssertEqual(natively_ios_content_inset_adjustment_abi_version(), 1)
+        let host = NativelyIosHost()
+        func apply(_ commands: [NativelyCommand]) -> NativelyWireError {
+            buildBatchBuffer(commands: commands).withUnsafeBytes { host.applyMutations(buffer: $0) }
+        }
+        let key = "contentInsetAdjustmentBehavior"
+        XCTAssertEqual(apply([.createNode(id: 1, viewType: "UIScrollView")]), .ok)
+        let scroll = try XCTUnwrap(host.nativeView(1) as? UIScrollView)
+        scroll.contentInset.top = 13
+        XCTAssertEqual(apply([.setProperty(id: 1, name: key, value: .intValue(2))]), .ok)
+        scroll.applyDefaultAdjustment(.automatic)
+        XCTAssertEqual(scroll.contentInsetAdjustmentBehavior, .never)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: key, value: .intValue(4))]), .invalidPropertyType)
+        XCTAssertEqual(apply([.setProperty(id: 1, name: key, value: .nullValue)]), .ok)
+        XCTAssertEqual(scroll.contentInsetAdjustmentBehavior, .automatic)
+        XCTAssertEqual(scroll.contentInset.top, 13)
+        XCTAssertTrue(host.nativeView(1) === scroll)
+    }
+
+    @MainActor
     func testGroupedIndicatorInsetPreservesUIKitAdjustmentAndOtherEdges() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Grouped indicator inset requires iOS 26") }
         XCTAssertEqual(natively_ios_grouped_list_scroll_indicator_abi_version(), 1)
@@ -6003,6 +6024,35 @@ final class NativelyIosTests: XCTestCase {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    func testKeepsEndVisibleWhenPrimaryAppBarInsetArrivesAfterOpening() {
+        for insetFirst in [false, true] {
+            for (keeps, tracking, start, expected) in [
+                (true, false, 1136.0, 1136.0),
+                (true, false, 600.0, 484.0),
+                (true, true, 1136.0, 1020.0),
+                (false, false, 1136.0, 1020.0),
+            ] {
+                let scroll = InteractionScrollView(frame: CGRect(x: 0, y: 0, width: 440, height: 864))
+                scroll.delegate = nil
+                scroll.contentInsetAdjustmentBehavior = .automatic
+                scroll.keepsEndVisible = keeps
+                scroll.updateContentSize(width: 440, height: 2000)
+                scroll.layoutSubviews()
+                scroll.jumpTo(logicalOffset: start, animated: false)
+                scroll.fixtureTracking = tracking
+
+                scroll.reportedInsets.top = 116
+                scroll.contentOffset.y -= 116
+                if insetFirst { scroll.adjustedContentInsetDidChange() }
+                scroll.scrollViewDidScroll(scroll)
+                if !insetFirst { scroll.adjustedContentInsetDidChange() }
+
+                XCTAssertEqual(scroll.contentOffset.y, expected, accuracy: 0.001)
+                XCTAssertEqual(scroll.currentLogical, expected + 116, accuracy: 0.001)
             }
         }
     }

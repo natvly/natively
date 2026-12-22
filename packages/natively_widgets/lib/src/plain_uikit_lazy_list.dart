@@ -7,6 +7,7 @@ final class PlainUIKitLazyScrollView extends LazyScrollView {
     super.reverse,
     super.shrinkWrap,
     super.keepsEndVisible,
+    super.contentInsetAdjustmentBehavior,
     super.padding,
     super.controller,
     super.cacheExtent,
@@ -28,6 +29,11 @@ final class PlainUIKitLazyScrollView extends LazyScrollView {
     final insets = padding?.resolve(direction) ?? EdgeInsets.zero;
 
     return {
+      if (contentInsetAdjustmentBehavior case final mode?)
+        if (context is NativeControlElement &&
+            context.root.measurementContext?.platform == 1 &&
+            context.root.supportsIOSContentInsetAdjustmentBehavior)
+          'contentInsetAdjustmentBehavior': NativeValue.int(mode.index),
       'plainListCount': NativeValue.int(childrenDelegate.estimatedChildCount!),
       'contentPaddingTop': NativeValue.double(insets.top),
       'contentPaddingBottom': NativeValue.double(insets.bottom),

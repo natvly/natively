@@ -647,6 +647,12 @@ extension NativelyIosHost {
             default: return false
             }
 
+        case "contentInsetAdjustmentBehavior":
+            guard ["UIScrollView", "NativePlainList", "NativeGroupedList"].contains(viewType),
+                  natively_ios_content_inset_adjustment_abi_version() == 1 else { return false }
+            if case .intValue(let mode) = value { return (0...3).contains(mode) }
+            return value == .nullValue
+
         case "scrollIndicatorBottomInset":
             guard viewType == "UIScrollView",
                   natively_ios_ordinary_scroll_indicator_abi_version() == 1 else { return false }

@@ -2789,3 +2789,11 @@ The Natively-specific `IOSButtonStyle` additionally supports `Size? visualSize`
 and `Size? minimumTapTargetSize` for standalone button geometry. These fields
 reuse the configured button's existing visual insets and interactive frame.
 The pinned Flutter 3.47.2 ButtonStyle inventory and Android mapping are unchanged.
+
+#### Independent content inset adjustment
+
+The ScrollView, BoxScrollView, ListView, GridView and SingleChildScrollView
+constructor inventories above retain their existing classifications against
+Flutter 3.47.2 (d3b14c8769). The nullable contentInsetAdjustmentBehavior
+on each constructor is an additional UIKit option (ADR-0017), absent from
+the pinned Flutter API. It does not change primary or explicit padding.

@@ -1,6 +1,6 @@
 name: natively_runtime
 description: Connect Natively apps to a Dart runtime with deferred scheduling, session cleanup, hot reload, and restart callbacks.
-version: 0.2.0-beta.1
+version: 0.2.0-beta.2
 repository: https://github.com/natvly/natively
 
 platforms:

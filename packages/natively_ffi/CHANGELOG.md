@@ -1,3 +1,7 @@
+## 0.2.0-beta.2
+
+Detect support for independent UIKit scroll inset adjustment in the paired native host.
+
 ## 0.2.0-beta.1
 
 Declares Android and iOS as the supported targets for the Phase 15 SDK.

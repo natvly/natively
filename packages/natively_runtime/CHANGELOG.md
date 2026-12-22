@@ -1,3 +1,7 @@
+## 0.2.0-beta.2
+
+Align with the 0.2.0-beta.2 SDK and hosted framework packages. No API changes in this package.
+
 ## 0.2.0-beta.1
 
 Declares Android and iOS as the supported targets for the Phase 15 SDK.

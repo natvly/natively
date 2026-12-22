@@ -1,6 +1,6 @@
 name: natively_foundation
 description: Share observable values, change notifications, keys, colors, and text selections across Dart applications and Natively components.
-version: 0.2.0-beta.1
+version: 0.2.0-beta.2
 repository: https://github.com/natvly/natively
 
 platforms:

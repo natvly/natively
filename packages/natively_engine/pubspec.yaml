@@ -1,6 +1,6 @@
 name: natively_engine
 description: Compare native view snapshots and schedule widget updates in Dart for Natively rendering integrations and tests.
-version: 0.2.0-beta.1
+version: 0.2.0-beta.2
 repository: https://github.com/natvly/natively
 
 platforms:

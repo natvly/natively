@@ -1,8 +1,8 @@
 # Natively CLI reference
 
-**0.2.0-beta.1 is a preview for iOS and Android.** To try it, download
+**0.2.0-beta.2 is a preview for iOS and Android.** To try it, download
 `install.dart` from the matching [GitHub prerelease](https://github.com/natvly/natively/releases)
-and run `dart install.dart` on macOS. New apps pin `natively` to `0.2.0-beta.1`
+and run `dart install.dart` on macOS. New apps pin `natively` to `0.2.0-beta.2`
 and resolve dependencies automatically. The stable installer
 stays on the stable channel. The beta installer follows beta releases.
 

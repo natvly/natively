@@ -31,7 +31,7 @@ void main() {
     test('canonical manifest defines exact pinned revisions', () {
       const manifest = RuntimeManifest.canonical;
       expect(manifest.manifestSchemaVersion, '1.0.0');
-      expect(manifest.nativelyVersion, '0.2.0-beta.1');
+      expect(manifest.nativelyVersion, '0.2.0-beta.2');
       expect(
         manifest.flutterZeroRemote,
         'https://github.com/knopp/flutter_zero.git',
@@ -48,7 +48,7 @@ void main() {
       expect(manifest.flutterStorageBaseUrl, 'https://engine.flutter0.dev');
       expect(
         manifest.runtimeId,
-        '0.2.0-beta.1-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-$runtimeToolingPatchDigest',
+        '0.2.0-beta.2-c61ae743ad8c7cf5ebd3152dd62442708f9987c7-$runtimeToolingPatchDigest',
       );
 
       // Must validate without throwing.

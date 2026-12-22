@@ -24,6 +24,7 @@ const groups = [
     ['try', '/scrolling/#choose-a-scroll-view', 'BoxScrollView ScrollView ListView GridView SingleChildScrollView'],
     ['try', '/scrolling/#use-a-scroll-controller-to-return-to-top', 'Scrollbar ScrollController ScrollPosition Curve Curves'],
     ['try', '/scrolling/#choose-keyboard-and-safe-area-behavior', 'ScrollViewKeyboardDismissBehavior'],
+    ['behavior', '/scrolling/#choose-keyboard-and-safe-area-behavior', 'IOSContentInsetAdjustmentBehavior'],
     ['try', '/scrolling/#anchor-a-message-thread-and-reorder-variable-height-rows', 'SliverChildBuilderDelegate SliverChildDelegate'],
     ['behavior', '/scrolling/#choose-a-grid-or-child-delegate', 'SliverChildListDelegate SliverGridDelegate SliverGridDelegateWithFixedCrossAxisCount SliverGridDelegateWithMaxCrossAxisExtent'],
     ['behavior', '/scrolling/#choose-a-grid-or-child-delegate', 'Cubic'],
@@ -44,6 +45,7 @@ const groups = [
   ]],
   ['Native text entry', 'Native controls; Phase 13: Native text input', [
     ['try', '/forms/#validate-a-profile-form', 'TextField TextEditingController FocusNode TextInputAction TextInputType InputDecoration'],
+    ['behavior', '/forms/#keep-fields-reachable', 'Form FormState FormField FormFieldState TextFormField AutovalidateMode AutofillGroup AutofillGroupState AutofillContextAction AutofillHints TextInputFormatter FilteringTextInputFormatter LengthLimitingTextInputFormatter MaxLengthEnforcement'],
     ['try', '/forms/#edit-secrets-and-notes', 'InputBorder OutlineInputBorder UnderlineInputBorder TextCapitalization'],
     ['try', '/forms/#restore-a-draft-and-select-part-of-it', 'TextEditingValue TextRange TextSelection'],
     ['behavior', '/contracts/text-input/#change-selection-and-editing-values', 'TextPosition'],
@@ -157,7 +159,6 @@ const options = [
 ];
 
 const unavailable = [
-  ['unavailable', '/forms/#keep-fields-reachable', 'Form FormField TextFormField AutofillGroup TextInputFormatter'],
   ['unavailable', '/text-and-images/#check-image-and-text-limits', 'Image.file Image.memory Image.loadingBuilder'],
   ['unavailable', '/theming/#choose-a-decoration-option', 'ClipPath'],
   ['unavailable', '/search/#choose-how-search-opens', 'SearchBar'],

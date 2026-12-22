@@ -59,7 +59,7 @@ const groups = [
     ['try', '/actions/#group-toolbar-actions-and-style-standalone-buttons', 'IOSButtonStyle IOSButtonAppearance'],
     ['behavior', '/actions/#configure-button-size-and-appearance', 'IconAlignment MaterialTapTargetSize VisualDensity IOSButtonConfiguration IOSButtonCornerStyle IOSButtonStateColors IOSControlSize OutlinedBorder RoundedRectangleBorder StadiumBorder'],
     ['behavior', '/theming/#apply-a-widgetstateproperty-to-a-button', 'WidgetStatesConstraint WidgetStateMap WidgetPropertyResolver WidgetStateMapper WidgetStatesController'],
-    ['legacy', '/actions/#choose-a-labeled-or-icon-action', 'Button IOSIconButtonAppearance IOSIconButtonConfiguration IOSIconButtonStyle'],
+    ['legacy', '/actions/#choose-a-labeled-or-icon-action', 'IOSIconButtonAppearance IOSIconButtonConfiguration IOSIconButtonStyle'],
   ]],
   ['Menus and progress', 'Experimental native MenuAnchor; Experimental circular progress and passive AppBar status', [
     ['try', '/actions/#show-progress-and-group-related-commands', 'MenuAnchor MenuAnchorChildBuilder MenuController MenuItemButton CircularProgressIndicator'],
@@ -100,7 +100,7 @@ const groups = [
     ['extension', '/contracts/router/#observe-committed-pages-with-a-routerdriver', 'RouterDriver RouterConfiguration RouterEntry RouterSnapshot RouterIntent RouterIntentKind NavigationPage'],
   ]],
   ['Additional framework APIs', 'Layout; Native controls; Theme foundation', [
-    ['behavior', '/api/#find-a-starting-point', 'AnimatedAlign AnimatedContainer AnimatedPadding AnimatedPositioned AnimatedPositionedDirectional AnimatedSize AspectRatio ButtonThemeData ButtonSegment Divider DividerTheme DividerThemeData VerticalDivider FractionallySizedBox GlassForegroundTransition GlassTransition LinearProgressIndicator IOSListTileStyle IOSListViewStyle IOSTextStyle ListTile PageController PageView GroupedListThemeData DayPeriod TimeOfDay isTimePickerSupported showTimePicker isDatePickerSupported showDatePicker RefreshController RefreshIndicator Section SegmentedButton Slider Wrap WrapAlignment WrapCrossAlignment'],
+    ['behavior', '/api/#find-a-starting-point', 'AnimatedAlign AnimatedContainer AnimatedPadding AnimatedPositioned AnimatedPositionedDirectional AspectRatio ButtonThemeData Divider DividerTheme DividerThemeData VerticalDivider FractionallySizedBox GlassForegroundTransition GlassTransition IOSListTileStyle IOSListViewStyle IOSTextStyle ListTile PageController PageView GroupedListThemeData Section Wrap WrapAlignment WrapCrossAlignment'],
   ]],
   ['Theme and colors', 'Phase 15A: theme foundation; Material 3 Expressive foundation', [
     ['try', '/theming/#supply-light-and-dark-themes', 'Theme ThemeData ThemeMode Brightness Color ColorScheme Colors'],
@@ -159,6 +159,7 @@ const options = [
 ];
 
 const unavailable = [
+  ['unavailable', '/api/#find-a-starting-point', 'Button AnimatedSize ButtonSegment LinearProgressIndicator DayPeriod TimeOfDay isTimePickerSupported showTimePicker isDatePickerSupported showDatePicker RefreshController RefreshIndicator SegmentedButton Slider'],
   ['unavailable', '/text-and-images/#check-image-and-text-limits', 'Image.file Image.memory Image.loadingBuilder'],
   ['unavailable', '/theming/#choose-a-decoration-option', 'ClipPath'],
   ['unavailable', '/search/#choose-how-search-opens', 'SearchBar'],

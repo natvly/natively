@@ -16,6 +16,15 @@ const testing = {
 };
 
 const fieldNotes = {
+  'AutofillGroupState.register.client': 'Register the mounted editor with its nearest autofill group.',
+  'TextFormField.new.autovalidateMode': 'Choose when to run validation automatically. Use disabled for explicit validation.',
+  'TextFormField.new.enabled': 'Set false to disable editing and automatic validation for this field.',
+  'TextFormField.new.errorBuilder': 'Build the error widget from the field context and validation message.',
+  'TextFormField.new.forceErrorText': 'Provide an external error such as a server rejection. Clear it to resume normal validation.',
+  'TextFormField.new.initialValue': 'Set the starting text when the field owns its controller. Omit when supplying a controller.',
+  'TextFormField.new.onSaved': 'Receive the current field value when the enclosing form is saved.',
+  'TextFormField.new.validator': 'Return an error message or null for a valid field.',
+
   'AlertDialog.isSupported.requireAndroidBinding': 'Check for the Android host supporting application-provided Material bindings.',
   'showDialog.androidBinding': 'Select a per-presentation Android Material binding for retained widget content.',
   'AndroidAlertDialogOptions.binding': 'Resolve this binding on the Android Application for a stock alert.',
@@ -125,6 +134,11 @@ const fieldNotes = {
 };
 
 const argumentNotes = {
+  autofillId: 'Use the registered editor identifier within this autofill group.',
+  contentInsetAdjustmentBehavior: 'Choose how UIKit adds safe-area insets independently of primary selection. Omit to retain the route default.',
+  newValue: 'Read the proposed edit, including UTF-16 selection and composing ranges, after preceding formatters.',
+  formatFunction: 'Return the editing value to accept for a user edit. Preserve active composition unless intentionally transforming it.',
+
   routeSettings: 'Attach optional route metadata to the native presentation; it does not register a route path.',
   itemCount: 'Supply the number of indexed children; the builder receives indices in this range.',
   onPageChanged: 'Receive the newly selected page index from native paging.',

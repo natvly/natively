@@ -122,24 +122,24 @@ jobs:
           sudo rm -rf /usr/local/share/boost
           # Android acceptance does not use these preinstalled Linux toolchains.
           sudo rm -rf /usr/share/swift /usr/local/share/powershell /usr/share/miniconda
-          # Keep the preinstalled JDK so setup-java can resolve 17 offline.
           for tool in "$AGENT_TOOLSDIRECTORY"/*; do
             [[ "$JAVA_HOME_17_X64" == "$tool"/* ]] || sudo rm -rf "$tool"
           done
-          "$JAVA_HOME_17_X64/bin/java" -version
           df -h
 
-      - name: Set up Java 17
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - name: Use the hosted Java 17 installation
+        run: |
+          "$JAVA_HOME_17_X64/bin/javac" -version | grep '^javac 17\.'
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: gradle
-          cache-dependency-path: |
-            .github/gradle/android-acceptance.init.gradle
-            templates/app/android/**/*.gradle*
-            templates/app/android/gradle/wrapper/gradle-wrapper.properties
-            packages/natively_cli/lib/src/manifest/runtime_manifest.json
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-linux-jdk17-${{ hashFiles('.github/gradle/android-acceptance.init.gradle', 'templates/app/android/**/*.gradle*', 'templates/app/android/gradle/wrapper/gradle-wrapper.properties', 'packages/natively_cli/lib/src/manifest/runtime_manifest.json') }}
 
       - name: Set up canonical development Dart
         uses: dart-lang/setup-dart@v1

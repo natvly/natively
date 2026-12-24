@@ -6200,6 +6200,16 @@ public final class NativelyIosHost: NSObject {
 
             case .setProperty(let id, let name, let value):
                 #if canImport(UIKit)
+                if name == "contentInsetAdjustmentBehavior",
+                   let scroll = nativeView(id) as? NativelyInsetOwner {
+                    if case .intValue(let mode) = value {
+                        scroll.requestedAdjustment = UIScrollView.ContentInsetAdjustmentBehavior(rawValue: Int(mode))
+                    } else {
+                        scroll.requestedAdjustment = nil
+                    }
+                    scroll.applyDefaultAdjustment(scroll.defaultAdjustment)
+                    continue
+                }
                 if name == "groupedList" {
                     changedGroupedConfigurations.insert(id)
                     continue

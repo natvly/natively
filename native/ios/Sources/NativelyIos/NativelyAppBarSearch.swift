@@ -602,9 +602,9 @@ final class NativelySearchResultsController: UIViewController {
     func configureDetachedScroll(_ next: UIScrollView?) {
         ownsDetachedScrollEdges = true
         guard detachedScroll !== next else { return }
-        detachedScroll?.contentInsetAdjustmentBehavior = .never
+        detachedScroll?.applyDefaultAdjustment(.never)
         detachedScroll = next
-        next?.contentInsetAdjustmentBehavior = .automatic
+        next?.applyDefaultAdjustment(.automatic)
         setContentScrollView(next, for: .top)
         setContentScrollView(next, for: .bottom)
     }

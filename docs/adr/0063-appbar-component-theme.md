@@ -229,3 +229,12 @@ The optional Android edge-surface capability 1 admits one nullable mutation
 property carrying the three logical insets. Earlier hosts keep the existing
 SafeArea slot and receive no new property. Native row fitting and environment
 packets are unchanged.
+
+### Explicitly transparent UIKit background
+
+For a requested zero-alpha background the route clears the navigation bar
+material and its implicit hairline, retaining an explicit shadow. On iOS 26+
+it hides only the associated top scroll edge effect and restores that effect
+when the request or association ends. UIKit still owns the bar controls,
+gestures, content insets and edge association. A nil background retains the
+native material. This refines existing paint without changing the wire.

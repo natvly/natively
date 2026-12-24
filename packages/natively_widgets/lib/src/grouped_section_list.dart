@@ -22,6 +22,7 @@ import 'scroll_controller.dart'
         ScrollController,
         ScrollPosition,
         maxNativeScrollAnimationDurationMicros;
+import 'scroll_view.dart';
 import 'section.dart';
 import 'sized_box.dart';
 import 'text.dart';
@@ -163,6 +164,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
     this.bodyScrollCandidate = false,
     this.supportsManagedAppBar = false,
     this.supportsIndicatorInset = false,
+    this.adjustment,
   });
 
   final List<GroupedSection> sections;
@@ -174,6 +176,7 @@ class UIKitGroupedSectionList extends StatefulWidget {
   final bool bodyScrollCandidate;
   final bool supportsManagedAppBar;
   final bool supportsIndicatorInset;
+  final int? adjustment;
 
   @override
   State<UIKitGroupedSectionList> createState() =>
@@ -286,6 +289,7 @@ class _UIKitGroupedSectionListState extends State<UIKitGroupedSectionList> {
       usesBands: bands != null,
       supportsAutomaticInsets: widget.supportsAutomaticInsets,
       supportsIndicatorInset: widget.supportsIndicatorInset,
+      adjustment: widget.adjustment,
 
       hideSeparators: widget.hideSeparators,
       ordinary: ordinary,
@@ -345,6 +349,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
     required this.usesBands,
     required this.supportsAutomaticInsets,
     required this.supportsIndicatorInset,
+    required this.adjustment,
     required this.hideSeparators,
     required this.ordinary,
     required this.slots,
@@ -358,6 +363,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
   final bool usesBands;
   final bool supportsAutomaticInsets;
   final bool supportsIndicatorInset;
+  final int? adjustment;
   final bool hideSeparators;
   final List<(int, Widget)> ordinary;
   final List<Widget> slots;
@@ -390,6 +396,9 @@ class _UIKitGroupedViewport extends StatelessWidget {
         ? NativelyPrimaryScrollScope.of(context)
         : null;
     final automatic = scope?.automatic == true;
+    final consumesSafeArea =
+        automatic &&
+        adjustment != IOSContentInsetAdjustmentBehavior.never.index;
     final supplement = scope?.standaloneBottomPadding ?? 0.0;
     final media = supportsAutomaticInsets ? MediaQuery.maybeOf(context) : null;
     final background =
@@ -408,7 +417,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
             media == null
                 ? bands
                 : MediaQuery(
-                    data: _bandMedia(media, authored, automatic),
+                    data: _bandMedia(media, authored, consumesSafeArea),
 
                     child: bands,
                   ),
@@ -423,6 +432,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
       onDemand: onDemand,
       controller: controller,
       automaticInsets: automatic,
+      adjustment: adjustment,
       routeContent: scope?.groupedRouteContent == true,
       indicatorBottomInset:
           supportsIndicatorInset && automatic && supplement > 0
@@ -440,7 +450,7 @@ class _UIKitGroupedViewport extends StatelessWidget {
       child: media == null
           ? children
           : MediaQuery(
-              data: automatic
+              data: consumesSafeArea
                   ? media.removePadding(
                       removeLeft: true,
                       removeTop: true,
@@ -534,6 +544,7 @@ class _UIKitGroupedList extends NativeControl {
     this.canvas,
     this.contentPadding,
     this.automaticInsets = false,
+    this.adjustment,
     this.routeContent = false,
     this.indicatorBottomInset,
     super.child,
@@ -546,6 +557,7 @@ class _UIKitGroupedList extends NativeControl {
   final NativeValue? canvas;
   final EdgeInsets? contentPadding;
   final bool automaticInsets;
+  final int? adjustment;
   final bool routeContent;
   final double? indicatorBottomInset;
 
@@ -556,6 +568,8 @@ class _UIKitGroupedList extends NativeControl {
   Map<String, NativeValue> get properties => {
     'groupedList': NativeValue.string(descriptor),
     'groupedListCanvas': ?canvas,
+    if (adjustment case final mode?)
+      'contentInsetAdjustmentBehavior': NativeValue.int(mode),
     if (automaticInsets)
       'groupedListAutomaticInsets': const NativeValue.bool(true),
     if (routeContent) 'contentScrollView': const NativeValue.bool(true),

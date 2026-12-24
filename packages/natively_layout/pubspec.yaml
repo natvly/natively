@@ -1,6 +1,6 @@
 name: natively_layout
 description: Measure and position boxes, rows, columns, stacks, grids, and wrapping content using constraint-based layout in Dart.
-version: 0.2.0-beta.1
+version: 0.2.0-beta.2
 repository: https://github.com/natvly/natively
 
 platforms:

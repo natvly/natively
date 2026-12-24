@@ -1896,6 +1896,18 @@ final class NavigationPageTests: XCTestCase {
             XCTAssertTrue(owner.controller.topViewController?.contentScrollView(for: .top) === scroll)
             XCTAssertEqual(scroll.contentInsetAdjustmentBehavior, .automatic)
             let route = try XCTUnwrap(owner.controller.topViewController)
+            let bar = root + 1
+            XCTAssertEqual(apply(batch([barProperty(bar, "appBarPaint", .stringValue("[1,0,null,null]"))]), host), .ok)
+            XCTAssertTrue(route.contentScrollView(for: .top) === scroll)
+            let transparent = try XCTUnwrap(route.navigationItem.standardAppearance)
+            XCTAssertNil(transparent.backgroundEffect)
+            XCTAssertEqual(transparent.backgroundColor?.cgColor.alpha ?? 0, 0)
+            if #available(iOS 26, *) {
+                XCTAssertTrue(scroll.topEdgeEffect.isHidden)
+                XCTAssertFalse(scroll.bottomEdgeEffect.isHidden)
+            }
+            XCTAssertEqual(apply(batch([barProperty(bar, "appBarPaint", .nullValue)]), host), .ok)
+            if #available(iOS 26, *) { XCTAssertFalse(scroll.topEdgeEffect.isHidden) }
             XCTAssertFalse(try XCTUnwrap(owner.controller.delegate).responds(to:
                 #selector(UINavigationControllerDelegate.navigationController(_:animationControllerFor:from:to:))))
             for appearance in [UIUserInterfaceStyle.light, .dark] {

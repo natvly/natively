@@ -1,3 +1,7 @@
+## 0.2.0-beta.2
+
+Fix initial end visibility and AppBar underlap. Allow independent UIKit content inset adjustment.
+
 ## 0.2.0-beta.1
 
 Declares Android and iOS as the supported targets for the Phase 15 SDK.

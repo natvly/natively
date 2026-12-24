@@ -106,13 +106,9 @@ Example applications can include acceptance-only imports. Their presence does no
 admit those imports for third-party packages. Prefer the canonical application
 barrel and check a feature's documented limits before adapting an example.
 
-The forms, autofill and formatter declarations in
-[the text input support record](SUPPORTED_SURFACE.md#phase-13-native-text-input)
-currently have an export gap. The application barrel exposes `TextField`,
-`TextEditingController` and `FocusNode`, but omits names such as `Form`,
-`TextFormField`, `AutofillGroup` and `TextInputFormatter`. See the
-[export finding](tasks/developer_documentation_audit_2026-11-20/member-audit.md#api-export-finding)
-for the full list.
+Import `package:natively/natively.dart` for experimental forms, autofill and
+input formatters, including `Form`, `TextFormField`, `AutofillGroup` and
+`TextInputFormatter`. See the [text input support record](SUPPORTED_SURFACE.md#phase-13-native-text-input) for platform limits.
 
 ## Ownership that affects application code
 

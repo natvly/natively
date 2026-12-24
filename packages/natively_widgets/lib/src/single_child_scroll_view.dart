@@ -67,6 +67,7 @@ class SingleChildScrollView extends StatelessWidget {
     this.padding,
     this.controller,
     this.primary,
+    this.contentInsetAdjustmentBehavior,
     this.keyboardDismissBehavior,
     this.child,
   });
@@ -145,6 +146,12 @@ class SingleChildScrollView extends StatelessWidget {
   /// This does not look up or attach an inherited controller.
   final bool? primary;
 
+  /// How UIKit adjusts content insets for the safe area, independent of [primary].
+  ///
+  /// Null restores the host policy. Explicit padding still applies. Android
+  /// and older hosts without inset adjustment support keep their defaults.
+  final IOSContentInsetAdjustmentBehavior? contentInsetAdjustmentBehavior;
+
   /// How the view dismisses the on-screen keyboard.
   ///
   /// A null value resolves to [ScrollViewKeyboardDismissBehavior.manual]. See
@@ -177,12 +184,17 @@ class _SingleChildScrollContents extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = NativelyPrimaryScrollScope.of(context);
+    final adjustment = effectiveInsetAdjustment(
+      context,
+      view.contentInsetAdjustmentBehavior,
+    );
     final media = MediaQuery.maybeOf(context);
     final child = view.child;
     final additionalPadding = scope?.additionalPadding ?? EdgeInsets.zero;
     return _NativelySingleChildScrollView(
       scrollDirection: view.scrollDirection,
       reverse: view.reverse,
+      contentInsetAdjustmentBehavior: adjustment,
       padding: additionalPadding == EdgeInsets.zero
           ? view.padding
           : (view.padding ?? EdgeInsets.zero) + additionalPadding,
@@ -191,7 +203,10 @@ class _SingleChildScrollContents extends StatelessWidget {
           view.keyboardDismissBehavior ??
           ScrollViewKeyboardDismissBehavior.manual,
       child: media != null && child != null
-          ? MediaQuery(data: scope?.contentMedia(media) ?? media, child: child)
+          ? MediaQuery(
+              data: scope?.contentMedia(media, adjustment: adjustment) ?? media,
+              child: child,
+            )
           : child,
     );
   }
@@ -202,6 +217,7 @@ class _NativelySingleChildScrollView extends NativeControl {
   const _NativelySingleChildScrollView({
     required this.scrollDirection,
     required this.reverse,
+    required this.contentInsetAdjustmentBehavior,
     required this.padding,
     required this.controller,
     required this.keyboardDismissBehavior,
@@ -210,6 +226,7 @@ class _NativelySingleChildScrollView extends NativeControl {
 
   final Axis scrollDirection;
   final bool reverse;
+  final IOSContentInsetAdjustmentBehavior? contentInsetAdjustmentBehavior;
   final EdgeInsetsGeometry? padding;
   final ScrollController? controller;
   final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
@@ -236,6 +253,11 @@ class _NativelySingleChildScrollView extends NativeControl {
       'scrollDirection': NativeValue.int(
         scrollDirection == Axis.vertical ? 0 : 1,
       ),
+      if (contentInsetAdjustmentBehavior case final mode?)
+        if (context is NativeControlElement &&
+            context.root.measurementContext?.platform == 1 &&
+            context.root.supportsIOSContentInsetAdjustmentBehavior)
+          'contentInsetAdjustmentBehavior': NativeValue.int(mode.index),
       'reverse': NativeValue.bool(reverse),
       if (context != null &&
           NativelyPrimaryScrollScope.contentScrollOf(context))

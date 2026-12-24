@@ -11,6 +11,7 @@ import 'native_control.dart';
 import 'navigation/activity.dart';
 import 'presentation_root.dart';
 import 'scroll_controller.dart';
+import 'scroll_view.dart';
 import 'text_button.dart' show AppBar, AppBarTitleSize;
 
 typedef StandaloneTabOverlap = ({
@@ -96,6 +97,27 @@ NativeNodeId? standalonePrimaryScrollId(
   return scan(body);
 }
 
+IOSContentInsetAdjustmentBehavior? effectiveInsetAdjustment(
+  BuildContext context,
+  IOSContentInsetAdjustmentBehavior? request,
+) {
+  if (request == null) return null;
+
+  for (
+    Element? node = context is Element ? context : null;
+    node != null;
+    node = node.parent
+  ) {
+    if (node is NativeControlRootElement) {
+      return node.supportsIOSContentInsetAdjustmentBehavior &&
+              node.measurementContext?.platform == 1
+          ? request
+          : null;
+    }
+  }
+  return null;
+}
+
 void validateNativelyPrimary(bool? primary, ScrollController? controller) {
   if (primary == true && controller != null) {
     throw ArgumentError('primary: true cannot be combined with a controller.');
@@ -173,8 +195,13 @@ class NativelyPrimaryScrollScope extends InheritedWidget {
     return safeArea.copyWith(bottom: safeArea.bottom + standaloneBottomPadding);
   }
 
-  MediaQueryData contentMedia(MediaQueryData media) {
+  MediaQueryData contentMedia(
+    MediaQueryData media, {
+    IOSContentInsetAdjustmentBehavior? adjustment,
+  }) {
     if (automatic) {
+      // With no UIKit adjustment the descendants still own safe-area padding.
+      if (adjustment == IOSContentInsetAdjustmentBehavior.never) return media;
       return media.removePadding(removeTop: true, removeBottom: true);
     }
     return ordinarySafeArea != null

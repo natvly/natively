@@ -44,12 +44,14 @@ class _Consumer implements MutationConsumer {
 class _Fixture {
   _Fixture({
     int platform = 2,
+    bool insetHost = true,
     MediaQueryData media = const MediaQueryData(size: Size(400, 800)),
     Widget child = const AppBarCompositionFixture(),
   }) {
     engine = NativelyEngine(layoutOwner: owner, consumer: _Consumer());
     root =
         NativeControlRoot(
+            supportsIOSContentInsetAdjustmentBehavior: insetHost,
             measurementService: _Measurement(),
             child: Directionality(
               textDirection: TextDirection.ltr,
@@ -202,7 +204,196 @@ class _Fixture {
   }
 }
 
+class _InsetProbe extends StatelessWidget {
+  const _InsetProbe(this.report);
+
+  final void Function(double) report;
+
+  @override
+  Widget build(BuildContext context) {
+    report(MediaQuery.paddingOf(context).top);
+
+    return const SizedBox(height: 1200);
+  }
+}
+
 void main() {
+  test('UIKit adjustment is independent of AppBar nomination', () {
+    for (final primary in [true, false]) {
+      for (final mode in IOSContentInsetAdjustmentBehavior.values) {
+        double? inheritedTop;
+        final fixture = _Fixture(
+          platform: 1,
+          media: const MediaQueryData(
+            size: Size(400, 800),
+            padding: EdgeInsets.only(top: 116),
+            viewPadding: EdgeInsets.only(top: 116),
+          ),
+
+          child: NavigationActivity(
+            active: true,
+
+            child: Scaffold(
+              extendBodyBehindAppBar: true,
+
+              appBar: const AppBar(title: Text('Suppliers')),
+
+              body: ListView(
+                primary: primary,
+                padding: EdgeInsets.zero,
+                contentInsetAdjustmentBehavior: mode,
+
+                children: [_InsetProbe((value) => inheritedTop = value)],
+              ),
+            ),
+          ),
+        );
+        final scroll = fixture.nodes.singleWhere(
+          (node) => node.viewType.value == 'UIScrollView',
+        );
+        if (primary && mode == IOSContentInsetAdjustmentBehavior.never) {
+          expect(inheritedTop, 116);
+        }
+        expect(scroll.frame.top, 0);
+        expect(scroll.properties.containsKey('contentScrollView'), primary);
+        expect(
+          scroll.properties['contentInsetAdjustmentBehavior'],
+          NativeValue.int(mode.index),
+        );
+      }
+    }
+  });
+
+  test('Android and earlier UIKit hosts omit the inset override', () {
+    for (final platform in [1, 2]) {
+      final fixture = _Fixture(
+        platform: platform,
+        insetHost: platform == 2,
+
+        child: const SingleChildScrollView(
+          contentInsetAdjustmentBehavior: .never,
+
+          child: SizedBox(height: 1200),
+        ),
+      );
+      expect(
+        fixture.nodes.any(
+          (node) =>
+              node.properties.containsKey('contentInsetAdjustmentBehavior'),
+        ),
+        isFalse,
+      );
+    }
+  });
+
+  test('end-visible messages extend behind the AppBar above a composer', () {
+    final fixture = _Fixture(
+      platform: 1,
+      media: const MediaQueryData(
+        size: Size(400, 800),
+        padding: EdgeInsets.only(top: 116),
+        viewPadding: EdgeInsets.only(top: 116),
+      ),
+
+      child: NavigationActivity(
+        active: true,
+
+        child: Scaffold(
+          extendBodyBehindAppBar: true,
+
+          appBar: const AppBar(title: Text('Conversation')),
+
+          body: Column(
+            children: [
+              Expanded(
+                child: Scrollbar(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(20),
+                    keepsEndVisible: true,
+                    itemCount: 500,
+                    itemBuilder: (_, index) => const SizedBox(height: 60),
+                    separatorBuilder: (_, index) => const SizedBox(height: 20),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 48),
+            ],
+          ),
+        ),
+      ),
+    );
+    final scroll = fixture.nodes.singleWhere(
+      (node) => node.viewType.value == 'UIScrollView',
+    );
+    expect(scroll.frame.top, 0);
+    expect(scroll.frame.height, 752);
+    final content =
+        (scroll.properties["contentHeight"] as NativeDoubleValue).value;
+    final requested = fixture.root
+        .takePendingMutations()
+        .whereType<ScrollToMutation>()
+        .single
+        .offset;
+    // UIKit subtracts the adjusted top inset when mapping logical to physical.
+    final physical = requested.clamp(0.0, content - 752 + 116) - 116;
+    expect(physical + 752, content);
+    expect(
+      scroll.properties['contentScrollView'],
+      const NativeValue.bool(true),
+    );
+  });
+
+  test('extended Chats list keeps the full managed AppBar viewport', () {
+    final fixture = _Fixture(
+      platform: 1,
+      media: const MediaQueryData(
+        size: Size(400, 800),
+        padding: EdgeInsets.only(top: 156),
+        viewPadding: EdgeInsets.only(top: 156),
+      ),
+
+      child: NavigationActivity(
+        active: true,
+        belowBarPrimaryScroll: true,
+
+        child: Scaffold(
+          body: IndexedStack(
+            index: 0,
+
+            children: [
+              Scaffold(
+                extendBodyBehindAppBar: true,
+
+                appBar: const AppBar(
+                  titleSize: AppBarTitleSize.large,
+
+                  title: Text('Chats'),
+                ),
+
+                body: Scrollbar(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    itemCount: 30,
+                    itemBuilder: (_, index) => const SizedBox(height: 80),
+                  ),
+                ),
+              ),
+
+              const SizedBox(),
+            ],
+          ),
+        ),
+      ),
+    );
+    final scroll = fixture.nodes.singleWhere(
+      (node) =>
+          node.properties['contentScrollView'] == const NativeValue.bool(true),
+    );
+    expect(scroll.frame.top, 0);
+    expect(scroll.frame.height, 800);
+  });
+
   test('managed iOS primary viewport extends under native chrome', () {
     final f = _Fixture(
       platform: 1,

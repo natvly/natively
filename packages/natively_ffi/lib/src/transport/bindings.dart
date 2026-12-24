@@ -456,6 +456,14 @@ class NativelyFfiBindings {
               '${prefix}_ordinary_scroll_indicator_abi_version',
             )
           : null,
+      contentInsetAdjustmentVersion =
+          library.providesSymbol(
+            '${prefix}_content_inset_adjustment_abi_version',
+          )
+          ? library.lookupFunction<_AbiVersionC, NativeAbiVersionFn>(
+              '${prefix}_content_inset_adjustment_abi_version',
+            )
+          : null,
       groupedListScrollIndicatorVersion =
           library.providesSymbol(
             '${prefix}_grouped_list_scroll_indicator_abi_version',
@@ -817,6 +825,7 @@ class NativelyFfiBindings {
   final NativeAbiVersionFn? groupedListAppBarVersion;
   final NativeAbiVersionFn? searchScrollPolicyVersion;
   final NativeAbiVersionFn? ordinaryScrollIndicatorVersion;
+  final NativeAbiVersionFn? contentInsetAdjustmentVersion;
   final NativeAbiVersionFn? groupedListScrollIndicatorVersion;
   final NativeAbiVersionFn? switchVersion;
   final NativeAbiVersionFn? sliderVersion;

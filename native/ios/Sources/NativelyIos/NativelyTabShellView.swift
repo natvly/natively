@@ -792,7 +792,7 @@ private final class NativelyStandaloneTabController: UIView, UITabBarControllerD
            hostedPrimaryScroll?.id == id { return }
         guard !(tabs.selectedTab is UISearchTab), let pane, let scroll, let index = declaredIndex,
               authoredTabs.indices.contains(index), tabs.selectedTab === authoredTabs[index],
-              scroll.contentInsetAdjustmentBehavior == .automatic else {
+              scroll.defaultAdjustment == .automatic else {
             restoreHostedPrimaryScroll()
             return
         }

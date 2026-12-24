@@ -293,7 +293,10 @@ private extension NativelyGroupedListConfiguration.RowStyle.Text {
 
 /// The table is the sole physical owner for this list; its data source reads
 /// only descriptors already installed on the UI thread.
-final class NativelyGroupedList: UITableView, UITableViewDelegate {
+final class NativelyGroupedList: UITableView, UITableViewDelegate, NativelyInsetOwner {
+    var defaultAdjustment: UIScrollView.ContentInsetAdjustmentBehavior = .never
+    var requestedAdjustment: UIScrollView.ContentInsetAdjustmentBehavior?
+
     enum Action: UInt8 {
         case row, accessory
     }
@@ -387,10 +390,7 @@ final class NativelyGroupedList: UITableView, UITableViewDelegate {
 
     func setAutomaticSystemInsets(_ enabled: Bool) {
         usesAutomaticSystemInsets = enabled
-        let behavior: UIScrollView.ContentInsetAdjustmentBehavior = enabled ? .always : .never
-        if contentInsetAdjustmentBehavior != behavior {
-            contentInsetAdjustmentBehavior = behavior
-        }
+        applyDefaultAdjustment(enabled ? .always : .never)
     }
 
     func setCanvasColor(_ color: UIColor?) {
@@ -1224,7 +1224,10 @@ private extension UIListSeparatorConfiguration {
 
 /// A plain UIKit list backed by already committed native row anchors.
 final class NativelyPlainList: UICollectionView, UICollectionViewDataSource,
-    UICollectionViewDelegate, UICollectionViewDataSourcePrefetching {
+    UICollectionViewDelegate, UICollectionViewDataSourcePrefetching, NativelyInsetOwner {
+    var defaultAdjustment: UIScrollView.ContentInsetAdjustmentBehavior = .never
+    var requestedAdjustment: UIScrollView.ContentInsetAdjustmentBehavior?
+
     struct Row: Equatable {
         let anchor: UIView
         let allocation: CGRect

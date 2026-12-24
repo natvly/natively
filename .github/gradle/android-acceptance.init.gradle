@@ -1,0 +1,28 @@
+// Also runs in Flutter's included Gradle build. Its default Plugin Portal
+// redirects Kotlin dependencies to Maven Central, even if the app has
+// configured a different dependency repository.
+def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+
+def mirrorCentral = { repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url?.host == 'repo.maven.apache.org') {
+            repository.url = centralMirror
+        }
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) {
+        plugins.maven { url = centralMirror }
+        plugins.gradlePluginPortal()
+    } else {
+        mirrorCentral(plugins)
+    }
+    mirrorCentral(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.beforeProject { project ->
+    mirrorCentral(project.buildscript.repositories)
+    mirrorCentral(project.repositories)
+}

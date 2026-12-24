@@ -106,7 +106,7 @@ in the recorded snapshot.
 
 The [API fidelity record](../../API_FIDELITY.md) defines the admitted hint
 subset and formatter contracts. The application guide flags actual reachability.
-The coordinator is tracking the export correction separately.
+Resolved in 0.2.0-beta.2. The public input export test covers all 14 names.
 
 ## Remaining scope
 

@@ -100,6 +100,7 @@ class ListView extends BoxScrollView {
     super.reverse,
     super.controller,
     super.primary,
+    super.contentInsetAdjustmentBehavior,
     super.shrinkWrap,
     super.keepsEndVisible,
     super.padding,
@@ -144,6 +145,7 @@ class ListView extends BoxScrollView {
     super.reverse,
     super.controller,
     super.primary,
+    super.contentInsetAdjustmentBehavior,
     super.shrinkWrap,
     super.keepsEndVisible,
     super.padding,
@@ -201,6 +203,7 @@ class ListView extends BoxScrollView {
     super.reverse,
     super.controller,
     super.primary,
+    super.contentInsetAdjustmentBehavior,
     super.shrinkWrap,
     super.keepsEndVisible,
     super.padding,
@@ -265,6 +268,7 @@ class ListView extends BoxScrollView {
     super.reverse,
     super.controller,
     super.primary,
+    super.contentInsetAdjustmentBehavior,
     super.shrinkWrap,
     super.keepsEndVisible,
     super.padding,
@@ -367,6 +371,9 @@ class ListView extends BoxScrollView {
         } else if (root.supportsUIKitGroupedContent) {
           if (bands != null && _allowsUIKitGrouping(allowPadding: true)) {
             return UIKitGroupedSectionList(
+              adjustment: root.supportsIOSContentInsetAdjustmentBehavior
+                  ? contentInsetAdjustmentBehavior?.index
+                  : null,
               sections: readGroupedSections(bands.sections, context, host),
               controller: controller,
               padding: padding,
@@ -385,6 +392,9 @@ class ListView extends BoxScrollView {
             );
           }
           return UIKitGroupedSectionList(
+            adjustment: root.supportsIOSContentInsetAdjustmentBehavior
+                ? contentInsetAdjustmentBehavior?.index
+                : null,
             sections: readGroupedSections(children, context, host),
             controller: controller,
           );

@@ -2749,3 +2749,22 @@ native button frame around that centered surface. Both are optional finite,
 nonnegative `Size` values. Parent constraints still apply. Each value can be
 set on the button or inherited independently from its iOS component theme.
 UIKit retains control of hosted bar item geometry.
+
+### UIKit content inset adjustment — supported
+
+All ListView, GridView and SingleChildScrollView constructors accept
+`contentInsetAdjustmentBehavior` independently of `primary`. UIKit applies
+`IOSContentInsetAdjustmentBehavior.automatic`, `.scrollableAxes`, `.never`
+or `.always` to the existing native scroll view. Omit or clear to restore
+the current route default. On a managed underlapping viewport, `.never`
+leaves safe-area information available to descendants. Scaffold placement,
+explicit padding and indicator insets remain separate. Android and iOS hosts
+without content inset adjustment capability 1 retain their existing policy.
+
+### UIKit AppBar background transparency
+
+An explicit zero-alpha AppBar background clears the native bar material and
+implicit shadow. On iOS 26+ this also hides the associated scroll view's top
+edge effect until the override or association ends. Omitted paint retains
+UIKit defaults. Title, controls and explicit shadow remain independent.
+See ADR-0063.

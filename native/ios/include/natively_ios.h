@@ -82,6 +82,7 @@ uint32_t natively_ios_list_tile_version(void);
 uint32_t natively_ios_grouped_list_app_bar_abi_version(void);
 uint32_t natively_ios_search_scroll_policy_abi_version(void);
 uint32_t natively_ios_ordinary_scroll_indicator_abi_version(void);
+uint32_t natively_ios_content_inset_adjustment_abi_version(void);
 uint32_t natively_ios_grouped_list_scroll_indicator_abi_version(void);
 uint32_t natively_ios_switch_abi_version(void);
 uint32_t natively_ios_slider_abi_version(void);

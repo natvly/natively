@@ -161,6 +161,9 @@ class _NoopBindings implements NativelyFfiBindings {
   int Function()? get ordinaryScrollIndicatorVersion => null;
 
   @override
+  int Function()? get contentInsetAdjustmentVersion => null;
+
+  @override
   int Function()? get groupedListScrollIndicatorVersion => null;
 
   @override

@@ -83,6 +83,10 @@ class _BoxScrollContents extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = NativelyPrimaryScrollScope.of(context);
+    final adjustment = effectiveInsetAdjustment(
+      context,
+      view.contentInsetAdjustmentBehavior,
+    );
     final media = MediaQuery.maybeOf(context);
     final vertical = view.scrollDirection == Axis.vertical;
     final managedPadding =
@@ -120,6 +124,7 @@ class _BoxScrollContents extends StatelessWidget {
       reverse: view.reverse,
       shrinkWrap: view.shrinkWrap,
       keepsEndVisible: view.keepsEndVisible,
+      contentInsetAdjustmentBehavior: adjustment,
       padding: additionalPadding == EdgeInsets.zero
           ? padding
           : padding + additionalPadding,
@@ -134,7 +139,7 @@ class _BoxScrollContents extends StatelessWidget {
     if (media == null) return viewport;
 
     final remaining = managedPadding
-        ? scope.contentMedia(media)
+        ? scope.contentMedia(media, adjustment: adjustment)
         : view.padding != null
         ? media
         : media.copyWith(

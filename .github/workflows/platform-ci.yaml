@@ -132,6 +132,7 @@ jobs:
           java-version: '17'
           cache: gradle
           cache-dependency-path: |
+            .github/gradle/android-acceptance.init.gradle
             templates/app/android/**/*.gradle*
             templates/app/android/gradle/wrapper/gradle-wrapper.properties
             packages/natively_cli/lib/src/manifest/runtime_manifest.json
@@ -156,6 +157,9 @@ jobs:
           NATIVELY_ROBOLECTRIC_CACHE: ${{ runner.temp }}/natively-robolectric
         run: |
           set -euo pipefail
+          # Cover the included Flutter build and the emulator's Gradle calls.
+          init="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/android-acceptance.init.gradle"
+          install -Dm644 .github/gradle/android-acceptance.init.gradle "$init"
           log="$RUNNER_TEMP/android-build.log"
           # Only retry dependency throttling before tests begin. Each attempt
           # provisions a clean managed runtime and reuses Gradle downloads.
@@ -164,7 +168,7 @@ jobs:
             if ./tool/accept_generated.sh android 2>&1 | tee "$log"; then
               exit 0
             fi
-            grep -q 'repo.maven.apache.org/.*Received status code 429' "$log" || exit 1
+            grep -Eq "(repo[.]maven[.]apache[.]org|maven-central[.]storage-download[.]googleapis[.]com)/.*Received status code 429" "$log" || exit 1
             if grep -qE 'Task :app:test|tests completed|BUILD SUCCESSFUL' "$log"; then
               exit 1
             fi

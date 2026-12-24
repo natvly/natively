@@ -319,7 +319,27 @@ final class NativelyScrollAnimator {
     }
 }
 
-public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
+// Route attachment may change the default while an explicit request is active.
+protocol NativelyInsetOwner: UIScrollView {
+    var defaultAdjustment: UIScrollView.ContentInsetAdjustmentBehavior { get set }
+    var requestedAdjustment: UIScrollView.ContentInsetAdjustmentBehavior? { get set }
+}
+
+extension UIScrollView {
+    func applyDefaultAdjustment(_ policy: ContentInsetAdjustmentBehavior) {
+        let owner = self as? NativelyInsetOwner
+        owner?.defaultAdjustment = policy
+        let effective = owner?.requestedAdjustment ?? policy
+        if contentInsetAdjustmentBehavior != effective {
+            contentInsetAdjustmentBehavior = effective
+        }
+    }
+}
+
+public class NativelyScrollView: UIScrollView, UIScrollViewDelegate, NativelyInsetOwner {
+    var defaultAdjustment: UIScrollView.ContentInsetAdjustmentBehavior = .never
+    var requestedAdjustment: UIScrollView.ContentInsetAdjustmentBehavior?
+
     var paintEnvironmentChanged: (() -> Void)?
 
     public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -425,7 +445,7 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
     public override func adjustedContentInsetDidChange() {
         super.adjustedContentInsetDidChange()
         // UIKit can notify either the inset or scroll delegate first.
-        _ = restoreReversePositionAfterTopInsetAdjustment()
+        _ = restoreEndPositionAfterTopInsetAdjustment()
         settledAdjustedInsets = adjustedContentInset
         #if NATIVELY_SCROLL_DIAGNOSTICS
         diagnoseScroll(.insetChange)
@@ -1515,8 +1535,8 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
 
     public func scrollViewDidScroll(_ scrollView: UIScrollView) {
         // If UIKit reports scrolling first, the previous insets are still
-        // available here. A reverse scroll keeps its bottom-relative position.
-        if restoreReversePositionAfterTopInsetAdjustment() { return }
+        // available here. Preserve the bottom anchor in either callback order.
+        if restoreEndPositionAfterTopInsetAdjustment() { return }
         #if NATIVELY_SCROLL_DIAGNOSTICS
         diagnoseScrollSample()
         #endif
@@ -1591,8 +1611,8 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         }
     }
 
-    private func restoreReversePositionAfterTopInsetAdjustment() -> Bool {
-        guard scrollDirection == 0, isReverse,
+    private func restoreEndPositionAfterTopInsetAdjustment() -> Bool {
+        guard scrollDirection == 0, isReverse || keepsEndVisible,
               contentInsetAdjustmentBehavior == .automatic,
               !applyingHostMapping, !applyingPreparedGate, hostBatchDepth == 0,
               !isTracking, !isDragging, !isDecelerating, !statusBarScrollToTopActive,
@@ -1605,6 +1625,20 @@ public class NativelyScrollView: UIScrollView, UIScrollViewDelegate {
         let topChange = insets.top - prior.top
         guard topChange != 0, insets.bottom == prior.bottom,
               insets.left == prior.left, insets.right == prior.right else { return false }
+
+        if !isReverse {
+            // The AppBar inset can arrive after the opening jump. UIKit keeps
+            // the old logical position by shifting the offset by -topChange.
+            // Only follow a previously reached end, never a new native position.
+            let priorY = CGFloat(currentLogical) - prior.top
+            guard abs(contentOffset.y + topChange - priorY) <= 0.5 else { return false }
+            let previous = GeometrySnapshot(
+                viewport: bounds.size, content: contentSize, insets: prior,
+                axis: scrollDirection, reverse: isReverse, direction: textDirection,
+                keyboardRange: keyboardExtraEndRange, physical: CGPoint(x: contentOffset.x, y: priorY),
+                logical: currentLogical)
+            return followEndIfNeeded(previous)
+        }
 
         let target = physicalOffset(from: currentLogical)
         // Only undo UIKit's observed top-inset compensation. Other native

@@ -82,8 +82,8 @@ class _Fixture {
   final LayoutOwner owner = LayoutOwner();
   NativeTreeSnapshot _previous = const NativeTreeSnapshot.empty();
 
-  NativeTreeSnapshot layout() {
-    root.layoutNode.layout(BoxConstraints.tight(const Size(300, 200)));
+  NativeTreeSnapshot layout({double height = 200}) {
+    root.layoutNode.layout(BoxConstraints.tight(Size(300, height)));
     owner.flushLayout();
     _previous = root.materialiseIncremental(_previous);
     return _previous;
@@ -112,6 +112,28 @@ class _Fixture {
 
     visit(root);
     return found!;
+  }
+}
+
+class _SeparatedHistory extends StatelessWidget {
+  const _SeparatedHistory({this.controller});
+
+  final ScrollController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+
+      child: ListView.separated(
+        controller: controller,
+        itemCount: 50,
+        keepsEndVisible: true,
+        padding: const EdgeInsets.all(20),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (_, index) => _Row(index, 40),
+      ),
+    );
   }
 }
 
@@ -170,6 +192,31 @@ void main() {
 
     fixture.layout();
     expect(fixture.scrollCommands(), isEmpty);
+  });
+
+  test('opening uses the final viewport before the first native commit', () {
+    final fixture = _Fixture(const _SeparatedHistory());
+    fixture.layout(height: 800);
+    final snapshot = fixture.layout(height: 720);
+
+    final destinations = fixture.scrollCommands().map((m) => m.offset);
+    expect(destinations, [fixture.viewport.maxScrollExtent]);
+    expect(_texts(snapshot), contains('item-49'));
+
+    fixture.layout(height: 720);
+    expect(fixture.scrollCommands(), isEmpty);
+  });
+
+  test('an explicit jump supersedes the uncommitted opening destination', () {
+    final controller = ScrollController();
+    final fixture = _Fixture(_SeparatedHistory(controller: controller));
+    fixture.layout(height: 800);
+
+    controller.jumpTo(60);
+    fixture.layout(height: 720);
+
+    expect(fixture.scrollCommands().map((m) => m.offset), [60]);
+    expect(controller.offset, 60);
   });
 
   test('appending at the end prepares the new row without a command', () {

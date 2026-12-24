@@ -9,6 +9,21 @@ import 'package:natively_layout/natively_layout.dart';
 
 import 'scroll_controller.dart';
 
+/// Native UIScrollView safe-area adjustment policy.
+enum IOSContentInsetAdjustmentBehavior {
+  /// Let UIKit account for the scrollable axes and controller hierarchy.
+  automatic,
+
+  /// Adjust only along axes that scroll or always bounce.
+  scrollableAxes,
+
+  /// Leave content insets unchanged, including underneath system bars.
+  never,
+
+  /// Include safe-area insets on every edge, even for short content.
+  always,
+}
+
 /// How a scroll view dismisses the on-screen keyboard.
 ///
 /// Used by [ScrollView.keyboardDismissBehavior] and
@@ -71,6 +86,7 @@ abstract class ScrollView extends StatelessWidget {
     this.reverse = false,
     this.controller,
     this.primary,
+    this.contentInsetAdjustmentBehavior,
     this.shrinkWrap = false,
     this.keepsEndVisible = false,
     this.cacheExtent,
@@ -199,6 +215,12 @@ abstract class ScrollView extends StatelessWidget {
   /// This does not look up or attach an inherited controller.
   final bool? primary;
 
+  /// How UIKit adjusts content insets for the safe area, independent of [primary].
+  ///
+  /// Null restores the host policy. Explicit padding still applies. Android
+  /// and older hosts without inset adjustment support keep their defaults.
+  final IOSContentInsetAdjustmentBehavior? contentInsetAdjustmentBehavior;
+
   /// The extent, in logical pixels, of the area before and after the visible
   /// viewport in which children are built and kept mounted.
   ///
@@ -239,6 +261,7 @@ abstract class BoxScrollView extends ScrollView {
     super.reverse,
     super.controller,
     super.primary,
+    super.contentInsetAdjustmentBehavior,
     super.shrinkWrap,
     super.keepsEndVisible,
     this.padding,

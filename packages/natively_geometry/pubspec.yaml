@@ -1,6 +1,6 @@
 name: natively_geometry
 description: Compute positions, sizes, bounds, alignment, and insets in Dart for Natively layouts and independent geometry tests.
-version: 0.2.0-beta.1
+version: 0.2.0-beta.2
 repository: https://github.com/natvly/natively
 
 platforms:

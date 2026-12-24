@@ -21,6 +21,6 @@ Open [Find usage by API name](/contracts/api-usage/) for examples and platform b
 
 ## Check feature availability
 
-The generic {{symbol:Button}} is still exported and is planned for removal. Use `TextButton` for text actions and `IconButton` for icon-only actions in new code.
+Use `TextButton` for text actions and `IconButton` for icon-only actions in new code.
 
 See [Feature availability](/contracts/supported-surface/) for platform limits and [CLI commands](/contracts/cli/) for creating, running, and building apps.

@@ -26,6 +26,8 @@ Add `keepsEndVisible: true` to a `ListView` or `GridView` when it should open at
 
 ## Choose keyboard and safe-area behavior
 
+On iOS, set `contentInsetAdjustmentBehavior: .never` to leave content insets unchanged while retaining primary scrolling. UIKit also supports `.automatic`, `.always` and `.scrollableAxes`. Omit the option to restore the route default. Android keeps its existing behavior.
+
 When keyboard dismissal is set to `interactive`, UIKit supports reversible drag dismissal. Android dismisses when the drag starts. Choose `manual` to leave dismissal to explicit actions. On iOS, a compatible primary scroll view directly under the native route or scaffold can receive automatic bar insets. An explicit controller, shrink-wrapping, or an intervening layout wrapper can change eligibility. Check the [scrolling and keyboard reference](/contracts/supported-surface/#scrolling-and-keyboard) and verify your screen on its target host.
 
 Next, [put a form in a scrolling body](/forms/) or [keep a list mounted across tabs](/tabs/).

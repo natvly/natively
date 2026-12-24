@@ -122,7 +122,11 @@ jobs:
           sudo rm -rf /usr/local/share/boost
           # Android acceptance does not use these preinstalled Linux toolchains.
           sudo rm -rf /usr/share/swift /usr/local/share/powershell /usr/share/miniconda
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          # Keep the preinstalled JDK so setup-java can resolve 17 offline.
+          for tool in "$AGENT_TOOLSDIRECTORY"/*; do
+            [[ "$JAVA_HOME_17_X64" == "$tool"/* ]] || sudo rm -rf "$tool"
+          done
+          "$JAVA_HOME_17_X64/bin/java" -version
           df -h
 
       - name: Set up Java 17

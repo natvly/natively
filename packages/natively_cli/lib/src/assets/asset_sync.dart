@@ -235,12 +235,12 @@ Map<String, File> _resolveAssets(Directory project, List<String> entries) {
 }
 
 String _projectRelative(Directory project, String path) {
-  final prefix = '${project.path}${Platform.pathSeparator}';
-  final absolute = File(path).absolute.path;
+  final prefix = '${project.path.replaceAll('\\', '/')}/';
+  final absolute = File(path).absolute.path.replaceAll('\\', '/');
   if (!absolute.startsWith(prefix)) {
     throw StateError('Natively asset escaped the project directory: $path');
   }
-  return absolute.substring(prefix.length).replaceAll('\\', '/');
+  return absolute.substring(prefix.length);
 }
 
 String _normaliseAssetPath(String raw) {
@@ -601,9 +601,12 @@ List<Map<String, Object?>> _resolveFonts(
       if (!file.existsSync() ||
           FileSystemEntity.typeSync(file.path, followLinks: false) !=
               FileSystemEntityType.file ||
-          !file.resolveSymbolicLinksSync().startsWith(
-            '${directory.resolveSymbolicLinksSync()}/',
-          )) {
+          !file
+              .resolveSymbolicLinksSync()
+              .replaceAll('\\', '/')
+              .startsWith(
+                '${directory.resolveSymbolicLinksSync().replaceAll('\\', '/')}/',
+              )) {
         throw StateError('Missing or escaping font: ${file.path}');
       }
       final bytes = file.readAsBytesSync();

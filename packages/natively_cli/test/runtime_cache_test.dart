@@ -32,9 +32,36 @@ void main() {
       '/natively/runtimes',
     );
     expect(
-      RuntimeCache.resolveCacheRoot(null, {'HOME': '/user'}),
+      RuntimeCache.resolveCacheRoot(null, {'HOME': '/user'}, windows: false),
       '/user/.natively/runtimes',
     );
+  });
+
+  test('Windows uses the profile and passes arguments directly to Dart', () {
+    const profile = r'C:\Users\Test User';
+    expect(
+      RuntimeCache.resolveCacheRoot(null, {
+        'USERPROFILE': profile,
+      }, windows: true),
+      '$profile/.natively/runtimes',
+    );
+
+    const sdk = r'C:\Natively Runtime\flutter-zero';
+    final command = RuntimeCache.flutterCommand(sdk, [
+      'run',
+      '-d',
+      'device',
+      '--dart-define=GREETING=a b & c',
+    ], windows: true);
+    expect(command.executable, '$sdk/bin/cache/dart-sdk/bin/dart.exe');
+    expect(command.arguments, [
+      '--packages=$sdk/packages/flutter_tools/.dart_tool/package_config.json',
+      '$sdk/bin/cache/flutter_tools.snapshot',
+      'run',
+      '-d',
+      'device',
+      '--dart-define=GREETING=a b & c',
+    ]);
   });
 
   test('metadata and a launcher do not establish runtime verification', () {

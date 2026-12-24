@@ -35,6 +35,10 @@ class ConfigCommand extends NativelyCommand {
       return 64;
     }
 
+    if (Platform.isWindows) {
+      (onErr ?? print)('iOS signing settings are available on macOS.');
+      return 1;
+    }
     final sdk = await cache.ensureRuntime(manifest, onProgress: onErr);
     final process = await Process.start(
       '$sdk/bin/flutter',

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:yaml/yaml.dart';
 
 import '../../packages/natively_cli/bin/install.dart' as installer;
+import 'accept_windows.dart' as windows;
 
 /// Exercises the real Pub client against temporary hosted package archives.
 Future<void> main(List<String> args) async {
@@ -37,10 +38,17 @@ Future<void> main(List<String> args) async {
   }
 
   try {
-    await run([Platform.script.resolve('stage.dart').toFilePath(), 'packages']);
+    final windowsArchive = args.contains('--windows-archive');
+    if (!windowsArchive) {
+      await run([
+        Platform.script.resolve('stage.dart').toFilePath(),
+        'packages',
+      ]);
+    }
+    final staged = windowsArchive ? Directory(args.last).absolute : temp;
     final responses = <String, List<int>>{};
     final sources = [
-      ...Directory('${temp.path}/packages').listSync().whereType<Directory>(),
+      ...Directory('${staged.path}/packages').listSync().whereType<Directory>(),
       for (final external in [
         'collection-1.19.1',
         'characters-1.4.1',
@@ -84,6 +92,13 @@ Future<void> main(List<String> args) async {
       }
       await request.response.close();
     });
+    if (windowsArchive) {
+      await windows.acceptWindows([
+        staged.path,
+        '--build-only',
+      ], environment: environment);
+      return;
+    }
     File('${temp.path}/pubspec.yaml').writeAsStringSync('''
 name: hosted_consumer
 environment:

@@ -52,15 +52,20 @@ class RealDeviceDiscoveryService implements DeviceDiscoveryService {
     // Try runtime-managed discovery first if installed.
     if (cache.verifyRuntime(manifest)) {
       final runtimeDir = cache.runtimeDirectory(manifest);
-      final flutterBin = '${runtimeDir.path}/bin/flutter';
-      if (File(flutterBin).existsSync()) {
+      final command = RuntimeCache.flutterCommand(runtimeDir.path, [
+        'devices',
+        '--machine',
+      ]);
+      if (File(command.executable).existsSync()) {
         try {
           final res = await Process.run(
-            flutterBin,
-            ['devices', '--machine'],
+            command.executable,
+            command.arguments,
             environment: {
               'FLUTTER_ROOT': runtimeDir.path,
               'FLUTTER_STORAGE_BASE_URL': manifest.flutterStorageBaseUrl,
+              'FLUTTER_PREBUILT_ENGINE_VERSION': manifest.flutterEngineRevision,
+              'FLUTTER_REALM': '',
             },
           );
           if (res.exitCode == 0) {

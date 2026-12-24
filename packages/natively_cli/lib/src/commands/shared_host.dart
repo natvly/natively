@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import '../command_runner.dart';
 import '../manifest/runtime_manifest.dart';
 
 /// An installed CLI is self-contained. A path activation uses the installer's
@@ -22,16 +23,20 @@ Future<({Directory sdk, Directory source, String version})> resolveSharedSdk({
     );
   }
 
-  final active =
-      sdkRoot ??
-      Directory("${Platform.environment['HOME']}/.natively/sdk/current");
-  if (!File('${active.path}/templates.list').existsSync()) {
+  final active = sdkRoot ?? _installedDirectory();
+  if (active == null || !File('${active.path}/templates.list').existsSync()) {
     throw StateError(
       'Install the Natively SDK from https://github.com/natvly/natively/releases before creating or building shared projects.',
     );
   }
   final sdk = Directory(active.resolveSymbolicLinksSync());
-  final result = await Process.run('${sdk.path}/bin/natively', ['--version']);
+  final result = Platform.isWindows
+      ? await Process.run(NativelyCommand.developmentDart(), [
+          '--packages=${sdk.path}/.dart_tool/package_config.json',
+          '${sdk.path}/packages/natively_cli/bin/natively.dart',
+          '--version',
+        ])
+      : await Process.run('${sdk.path}/bin/natively', ['--version']);
   final version = RegExp(
     r'^Natively framework version: (\S+)$',
     multiLine: true,
@@ -42,6 +47,22 @@ Future<({Directory sdk, Directory source, String version})> resolveSharedSdk({
     );
   }
   return (sdk: sdk, source: source, version: version);
+}
+
+Directory? _installedDirectory() {
+  final home =
+      Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
+  if (home == null || home.isEmpty) return null;
+  final root = '$home/.natively/sdk';
+  if (!Platform.isWindows) return Directory('$root/current');
+
+  final pointer = File('$root/current.txt');
+  if (!pointer.existsSync()) return null;
+  final generation = pointer.readAsStringSync().trim();
+  if (!RegExp(r'^generation-[.a-zA-Z0-9_-]+$').hasMatch(generation)) {
+    throw const FormatException('Invalid Windows SDK generation.');
+  }
+  return Directory('$root/$generation');
 }
 
 /// Bind only generated shared-host projects, after checking Pub's selection.
@@ -80,11 +101,55 @@ Future<void> bindSharedHost(Directory project, {Directory? sdkRoot}) async {
     }
   }
   final link = Link('${config.parent.path}/natively');
+  if (Platform.isWindows) {
+    await _bindWindowsJunction(link, sdk);
+    return;
+  }
   if (link.existsSync() && link.targetSync() == sdk.path) return;
   if (FileSystemEntity.typeSync(link.path, followLinks: false) ==
       FileSystemEntityType.link) {
     link.updateSync(sdk.path);
   } else {
     link.createSync(sdk.path);
+  }
+}
+
+Future<void> _bindWindowsJunction(Link link, Directory sdk) async {
+  final sdkPath = sdk.resolveSymbolicLinksSync();
+  final kind = FileSystemEntity.typeSync(link.path, followLinks: false);
+  if (kind == FileSystemEntityType.link) {
+    if (Directory(link.path).existsSync() &&
+        Directory(link.path).resolveSymbolicLinksSync() == sdkPath) {
+      return;
+    }
+    link.deleteSync();
+  } else if (kind != FileSystemEntityType.notFound) {
+    throw StateError(
+      'Cannot bind the SDK. A non-link entry exists at ${link.path}.',
+    );
+  }
+
+  // A junction preserves the generated Gradle and CMake paths and is available
+  // to ordinary users. Pass literal data through the environment.
+  final result = await Process.run(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      r'New-Item -ItemType Junction -Path $env:NATIVELY_JUNCTION_PATH '
+          r'-Target $env:NATIVELY_JUNCTION_TARGET -ErrorAction Stop | Out-Null',
+    ],
+    environment: {
+      'NATIVELY_JUNCTION_PATH': link.absolute.path.replaceAll('/', '\\'),
+      'NATIVELY_JUNCTION_TARGET': sdkPath,
+    },
+  );
+  if (result.exitCode != 0 ||
+      !Directory(link.path).existsSync() ||
+      Directory(link.path).resolveSymbolicLinksSync() != sdkPath) {
+    throw StateError(
+      'Could not bind the shared Android SDK at ${link.path}. ${result.stderr}',
+    );
   }
 }

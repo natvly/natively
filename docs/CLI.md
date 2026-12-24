@@ -2,9 +2,37 @@
 
 **0.2.0-beta.2 is a preview for iOS and Android.** To try it, download
 `install.dart` from the matching [GitHub prerelease](https://github.com/natvly/natively/releases)
-and run `dart install.dart` on macOS. New apps pin `natively` to `0.2.0-beta.2`
+and run `dart install.dart` on macOS or Windows x64. New apps pin `natively` to `0.2.0-beta.2`
 and resolve dependencies automatically. The stable installer
 stays on the stable channel. The beta installer follows beta releases.
+
+## Install on Windows
+
+Windows x64 supports Android development. Choose a release that includes
+`natively-sdk-windows.zip` and its SHA-256 file. Download only the matching
+`install.dart`. The installer downloads and checks the ZIP itself.
+
+Install Dart 3.13 or later in the Dart 3 series, Git for Windows, JDK 17,
+and the Android SDK with platform 37, command-line tools and platform-tools.
+Set `ANDROID_HOME` to the SDK directory and add platform-tools to Path.
+Use PowerShell in the directory containing the installer.
+
+```powershell
+dart install.dart
+$env:Path = "$env:USERPROFILE\.natively\sdk\bin;$env:Path"
+natively --version
+natively doctor
+natively create hello
+cd hello
+natively build apk --debug
+natively devices
+natively run -d <device-id>
+```
+
+Replace `<device-id>` with a connected Android device ID. Add
+`%USERPROFILE%\.natively\sdk\bin` to your user Path for future terminals.
+Run `natively upgrade` to update. iOS builds require a Mac with Xcode.
+Windows desktop apps are outside this SDK's targets.
 
 ## Install on macOS
 

@@ -102,6 +102,7 @@ Future<void> main(List<String> args) async {
     cli.path,
     ['run', '-d', device],
     workingDirectory: app.path,
+    runInShell: Platform.isWindows && cli.path.toLowerCase().endsWith('.bat'),
     mode: ProcessStartMode.normal,
   );
 

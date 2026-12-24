@@ -16,18 +16,44 @@ class RuntimeCache {
 
   static String resolveCacheRoot(
     String? explicit,
-    Map<String, String> environment,
-  ) {
+    Map<String, String> environment, {
+    bool? windows,
+  }) {
+    final home =
+        environment[(windows ?? Platform.isWindows) ? 'USERPROFILE' : 'HOME'];
     return explicit ??
         environment['NATIVELY_CACHE_DIR'] ??
-        '${environment['NATIVELY_HOME'] ?? '${environment['HOME'] ?? '.'}/.natively'}/runtimes';
+        '${environment['NATIVELY_HOME'] ?? '${home ?? '.'}/.natively'}/runtimes';
   }
 
   final String cacheRoot;
 
   /// Returns the root directory for a given manifest's cached runtime.
   Directory getRuntimeDir(RuntimeManifest manifest) {
+    if (Platform.isWindows) {
+      final selected = _selectedWindowsRuntime(manifest.runtimeId);
+      if (selected != null) return selected;
+    }
     return Directory('$cacheRoot/${manifest.runtimeId}');
+  }
+
+  File _runtimeSelection(String id) => File('$cacheRoot/$id.active');
+
+  Directory? _selectedWindowsRuntime(String id) {
+    final selection = _runtimeSelection(id);
+    if (FileSystemEntity.typeSync(selection.path, followLinks: false) !=
+        FileSystemEntityType.file) {
+      return null;
+    }
+    final name = selection.readAsStringSync().trim();
+    if (!RegExp(r'^\.generation_[a-zA-Z0-9_.-]+$').hasMatch(name)) {
+      return null;
+    }
+    final directory = Directory('$cacheRoot/$name');
+    return FileSystemEntity.typeSync(directory.path, followLinks: false) ==
+            FileSystemEntityType.directory
+        ? directory
+        : null;
   }
 
   /// Returns the flutter-zero SDK directory within the cached runtime.
@@ -35,9 +61,28 @@ class RuntimeCache {
     return Directory('${getRuntimeDir(manifest).path}/flutter-zero');
   }
 
-  /// Returns the path to the managed `flutter` executable.
-  String getFlutterExecutable(RuntimeManifest manifest) {
-    return '${getFlutterZeroDir(manifest).path}/bin/flutter';
+  /// Returns the upstream Flutter Zero launcher used for provisioning.
+  String getFlutterExecutable(RuntimeManifest manifest) =>
+      '${getFlutterZeroDir(manifest).path}/bin/flutter${Platform.isWindows ? '.bat' : ''}';
+
+  /// Launch the verified snapshot directly on Windows so application arguments
+  /// are passed to Dart without being parsed again by a batch shell.
+  static ({String executable, List<String> arguments}) flutterCommand(
+    String sdk,
+    List<String> arguments, {
+    bool? windows,
+  }) {
+    if (!(windows ?? Platform.isWindows)) {
+      return (executable: '$sdk/bin/flutter', arguments: arguments);
+    }
+    return (
+      executable: '$sdk/bin/cache/dart-sdk/bin/dart.exe',
+      arguments: [
+        '--packages=$sdk/packages/flutter_tools/.dart_tool/package_config.json',
+        '$sdk/bin/cache/flutter_tools.snapshot',
+        ...arguments,
+      ],
+    );
   }
 
   /// File containing cache status metadata.
@@ -93,16 +138,25 @@ class RuntimeCache {
           engineIdentity['content_hash'] != manifest.flutterEngineRevision) {
         return false;
       }
+      final windows = Platform.isWindows;
+      final host = windows
+          ? 'windows-x64'
+          : (Platform.isMacOS ? 'darwin-x64' : 'linux-x64');
+      final launcher = windows ? 'bin/flutter.bat' : 'bin/flutter';
+      final dartPath = windows
+          ? 'bin/cache/dart-sdk/bin/dart.exe'
+          : 'bin/cache/dart-sdk/bin/dart';
       final files = [
-        'bin/flutter',
-        'bin/cache/dart-sdk/bin/dart',
+        launcher,
+        dartPath,
         'bin/cache/flutter_tools.snapshot',
+        if (windows) 'packages/flutter_tools/.dart_tool/package_config.json',
         'bin/cache/artifacts/engine/common/flutter_patched_sdk/platform_strong.dill',
         'bin/cache/artifacts/engine/common/flutter_patched_sdk/vm_outline_strong.dill',
-        'bin/cache/artifacts/engine/${Platform.isMacOS ? 'darwin-x64' : 'linux-x64'}/frontend_server_aot.dart.snapshot',
+        'bin/cache/artifacts/engine/$host/frontend_server_aot.dart.snapshot',
         for (final arch in ['arm', 'arm64', 'x64'])
           for (final mode in ['profile', 'release'])
-            'bin/cache/artifacts/engine/android-$arch-$mode/${Platform.isMacOS ? 'darwin-x64' : 'linux-x64'}/gen_snapshot',
+            'bin/cache/artifacts/engine/android-$arch-$mode/$host/gen_snapshot${windows ? '.exe' : ''}',
         if (Platform.isMacOS)
           for (final mode in ['ios', 'ios-profile', 'ios-release'])
             'bin/cache/artifacts/engine/$mode/Flutter.xcframework/Info.plist',
@@ -116,14 +170,14 @@ class RuntimeCache {
         final file = File('$sdk/$path');
         if (!file.existsSync() || file.lengthSync() == 0) return false;
       }
-      for (final path in ['bin/flutter', 'bin/cache/dart-sdk/bin/dart']) {
-        if (Process.runSync('test', ['-x', '$sdk/$path']).exitCode != 0) {
-          return false;
+      if (!windows) {
+        for (final path in [launcher, dartPath]) {
+          if (Process.runSync('test', ['-x', '$sdk/$path']).exitCode != 0) {
+            return false;
+          }
         }
       }
-      final dart = Process.runSync('$sdk/bin/cache/dart-sdk/bin/dart', [
-        '--version',
-      ]);
+      final dart = Process.runSync('$sdk/$dartPath', ['--version']);
       if (dart.exitCode != 0 ||
           !'${dart.stdout}${dart.stderr}'.contains(
             'Dart SDK version: ${manifest.compatibleDartSdkVersion} ',
@@ -191,7 +245,7 @@ class RuntimeCache {
     final interruptedBackup = Directory(
       '$cacheRoot/.previous_${manifest.runtimeId}',
     );
-    if (interruptedBackup.existsSync()) {
+    if (!Platform.isWindows && interruptedBackup.existsSync()) {
       if (!getRuntimeDir(manifest).existsSync()) {
         interruptedBackup.renameSync(getRuntimeDir(manifest).path);
       } else if (FileSystemEntity.typeSync(
@@ -278,6 +332,12 @@ class RuntimeCache {
           [
             'clone',
             '--progress',
+            if (Platform.isWindows) ...[
+              '--config',
+              'core.autocrlf=false',
+              '--config',
+              'core.longpaths=true',
+            ],
             manifest.flutterZeroRemote,
             flutterZeroTarget.path,
           ],
@@ -361,8 +421,12 @@ class RuntimeCache {
         ),
       );
       final androidProvision = await _runStreamingProcess(
-        '${flutterZeroTarget.path}/bin/flutter',
+        Platform.isWindows
+            ? r'bin\flutter.bat'
+            : '${flutterZeroTarget.path}/bin/flutter',
         ['precache', '--android'],
+        workingDirectory: Platform.isWindows ? flutterZeroTarget.path : null,
+        runInShell: Platform.isWindows,
         environment: toolchainEnvironment,
         source: 'android',
         onProgress: onProgress,
@@ -427,7 +491,9 @@ class RuntimeCache {
         );
       }
       final generation = rootDir.createTempSync(
-        '.generation_${manifest.runtimeId}_',
+        Platform.isWindows
+            ? '.generation_'
+            : '.generation_${manifest.runtimeId}_',
       );
       generation.deleteSync();
       stagingDir.renameSync(generation.path);
@@ -435,15 +501,26 @@ class RuntimeCache {
       final backup = Directory('$cacheRoot/.previous_${manifest.runtimeId}');
       var legacyMoved = false;
       try {
-        activation.createSync(
-          generation.uri.pathSegments.where((s) => s.isNotEmpty).last,
-        );
-        if (FileSystemEntity.typeSync(targetDir.path, followLinks: false) ==
-            FileSystemEntityType.directory) {
-          targetDir.renameSync(backup.path);
-          legacyMoved = true;
+        final name = generation.uri.pathSegments
+            .where((s) => s.isNotEmpty)
+            .last;
+        if (Platform.isWindows) {
+          final selection = File(activation.path);
+          try {
+            selection.writeAsStringSync('$name\n', flush: true);
+            selection.renameSync(_runtimeSelection(manifest.runtimeId).path);
+          } finally {
+            if (selection.existsSync()) selection.deleteSync();
+          }
+        } else {
+          activation.createSync(name);
+          if (FileSystemEntity.typeSync(targetDir.path, followLinks: false) ==
+              FileSystemEntityType.directory) {
+            targetDir.renameSync(backup.path);
+            legacyMoved = true;
+          }
+          activateRuntimeLink(activation, targetDir.path);
         }
-        activateRuntimeLink(activation, targetDir.path);
       } catch (_) {
         if (legacyMoved) backup.renameSync(targetDir.path);
         generation.deleteSync(recursive: true);
@@ -486,13 +563,28 @@ class RuntimeCache {
       getFlutterZeroDir(manifest);
 
   /// Lists all cached runtime directories.
-  List<Directory> listCachedRuntimes() {
+  List<Directory> listCachedRuntimes() => _cachedRuntimes().values.toList();
+
+  Iterable<String> listCachedRuntimeIds() => _cachedRuntimes().keys;
+
+  Map<String, Directory> _cachedRuntimes() {
     final root = Directory(cacheRoot);
-    if (!root.existsSync()) return [];
-    return root.listSync().whereType<Directory>().where((d) {
-      final name = d.uri.pathSegments.reversed.skip(1).first;
-      return !name.startsWith('.');
-    }).toList();
+    if (!root.existsSync()) return {};
+    final entries = <String, Directory>{};
+    for (final entry in root.listSync()) {
+      if (entry is Directory) {
+        final name = entry.uri.pathSegments.reversed.skip(1).first;
+        if (!name.startsWith('.')) entries.putIfAbsent(name, () => entry);
+      } else if (Platform.isWindows && entry is File) {
+        final name = entry.uri.pathSegments.last;
+        if (!name.startsWith('.') && name.endsWith('.active')) {
+          final id = name.substring(0, name.length - '.active'.length);
+          final selected = _selectedWindowsRuntime(id);
+          if (selected != null) entries[id] = selected;
+        }
+      }
+    }
+    return entries;
   }
 
   /// Removes cached runtimes.
@@ -521,15 +613,18 @@ class RuntimeCache {
     required RuntimeManifest activeManifest,
     required bool force,
   }) {
-    final all = listCachedRuntimes();
+    final all = _cachedRuntimes();
     var pruned = 0;
-    for (final dir in all) {
-      final name = dir.uri.pathSegments.reversed.skip(1).first;
+    for (final MapEntry(key: name, value: dir) in all.entries) {
       if (!force && name == activeManifest.runtimeId) {
         continue; // preserve active runtime
       }
       final entry = Link(dir.path);
-      if (FileSystemEntity.typeSync(dir.path, followLinks: false) ==
+      final selection = _runtimeSelection(name);
+      if (Platform.isWindows && selection.existsSync()) {
+        // Retire the selection first. The generation sweep handles its files.
+        selection.deleteSync();
+      } else if (FileSystemEntity.typeSync(dir.path, followLinks: false) ==
           FileSystemEntityType.link) {
         entry.deleteSync();
       } else {
@@ -574,6 +669,7 @@ class RuntimeCache {
     List<String> arguments, {
     String? workingDirectory,
     Map<String, String>? environment,
+    bool runInShell = false,
     required String source,
     void Function(String message)? onProgress,
     RuntimeProgressCallback? onProgressEvent,
@@ -583,6 +679,7 @@ class RuntimeCache {
       arguments,
       workingDirectory: workingDirectory,
       environment: environment,
+      runInShell: runInShell,
     );
     final stdoutBuffer = StringBuffer();
     final stderrBuffer = StringBuffer();

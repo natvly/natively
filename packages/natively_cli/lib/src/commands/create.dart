@@ -156,9 +156,10 @@ class CreateCommand extends NativelyCommand {
       )..createSync(recursive: true);
       File('${iosAssetBundle.path}/.gitkeep').writeAsStringSync('');
       for (final file in staging.listSync(recursive: true).whereType<File>()) {
+        final path = file.path.replaceAll('\\', '/');
         if (!RegExp(
           r'\.(swift|kt|kts|xml|plist|pbxproj|txt|cpp)$',
-        ).hasMatch(file.path)) {
+        ).hasMatch(path)) {
           continue;
         }
         var text = file.readAsStringSync();
@@ -171,25 +172,25 @@ class CreateCommand extends NativelyCommand {
             .replaceAll(_androidTemplatePackage, applicationId)
             .replaceAll('com.natively.example.counter', applicationId)
             .replaceAll(RegExp(r'\s*DEVELOPMENT_TEAM = [^;]+;'), '');
-        if (legacy && file.path.endsWith('/project.pbxproj')) {
+        if (legacy && path.endsWith('/project.pbxproj')) {
           text = text
               .split('\n')
               .where((line) => !line.contains('NativelyColor.swift'))
               .join('\n');
         }
-        if (legacy && file.path.endsWith('/app/build.gradle.kts')) {
+        if (legacy && path.endsWith('/app/build.gradle.kts')) {
           text = text
               .split('\n')
               .where((line) => !line.contains('refresh-dependencies.gradle'))
               .join('\n');
         }
-        if (file.path.endsWith('/AndroidManifest.xml')) {
+        if (path.endsWith('/AndroidManifest.xml')) {
           text = text.replaceFirst(
             'android:label="Counter"',
             'android:label="${_xmlEscape(displayName)}"',
           );
         }
-        if (file.path.endsWith('/Runner/Info.plist')) {
+        if (path.endsWith('/Runner/Info.plist')) {
           text = text
               .replaceFirst(
                 '<key>CFBundleDisplayName</key>\n\t<string>Counter</string>',
@@ -200,7 +201,7 @@ class CreateCommand extends NativelyCommand {
                 '<key>CFBundleName</key>\n\t<string>$identifierSegment</string>',
               );
         }
-        if (file.path.endsWith('/cpp/CMakeLists.txt')) {
+        if (path.endsWith('/cpp/CMakeLists.txt')) {
           text = text.replaceAll('../../../../../../..', '../../../../../$sdk');
           final prefix =
               'Java_${applicationId.replaceAll(".", "_")}_MainActivity_';

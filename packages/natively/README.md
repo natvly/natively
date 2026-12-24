@@ -10,7 +10,7 @@ Build native iOS and Android apps in Dart. Describe a screen with widgets, keep 
 
 ## Create your first app
 
-Start on macOS with stable Dart 3.13 or later in the Dart 3 series. Follow the [SDK installation guide](https://github.com/natvly/natively/blob/main/docs/CLI.md#install-on-macos) and install Xcode for iOS or the Android SDK for Android.
+Start on macOS or Windows x64 with stable Dart 3.13 or later in the Dart 3 series. Follow the [SDK installation guide](https://github.com/natvly/natively/blob/main/docs/CLI.md) and install Xcode on macOS for iOS or the Android SDK for Android.
 
 ```sh
 natively doctor

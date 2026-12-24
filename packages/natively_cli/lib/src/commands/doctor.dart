@@ -301,10 +301,14 @@ class DoctorCommand extends NativelyCommand {
     String? remediation;
 
     // Check ANDROID_HOME or ANDROID_SDK_ROOT
+    final localAppData = inspector.getEnv('LOCALAPPDATA');
+    final windows = localAppData != null && !inspector.isMacOS;
     final androidHome =
         inspector.getEnv('ANDROID_HOME') ??
         inspector.getEnv('ANDROID_SDK_ROOT') ??
-        (inspector.getEnv('HOME') == null
+        (windows
+            ? '$localAppData/Android/Sdk'
+            : inspector.getEnv('HOME') == null
             ? null
             : '${inspector.getEnv('HOME')}/${inspector.isMacOS ? 'Library/Android/sdk' : 'Android/Sdk'}');
     if (androidHome == null || !inspector.dirExists(androidHome)) {
@@ -315,7 +319,7 @@ class DoctorCommand extends NativelyCommand {
     } else {
       details.add('Android SDK: $androidHome');
       for (final required in [
-        'platforms/android-36',
+        windows ? 'platforms/android-37' : 'platforms/android-36',
         'ndk/28.2.13676358',
         'cmake/3.22.1',
       ]) {
@@ -327,7 +331,7 @@ class DoctorCommand extends NativelyCommand {
         }
       }
       final adb = await inspector.runProcess(
-        '$androidHome/platform-tools/adb',
+        '$androidHome/platform-tools/${windows ? 'adb.exe' : 'adb'}',
         ['version'],
       );
       if (adb == null || adb.exitCode != 0) {
@@ -364,7 +368,7 @@ class DoctorCommand extends NativelyCommand {
 
     if (inspector.fileExists('pubspec.yaml')) {
       for (final path in [
-        'android/gradlew',
+        windows ? 'android/gradlew.bat' : 'android/gradlew',
         'android/gradle/wrapper/gradle-wrapper.jar',
         'android/gradle/wrapper/gradle-wrapper.properties',
       ]) {

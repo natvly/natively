@@ -71,6 +71,9 @@ class BuildCommand extends NativelyCommand {
     if (!['apk', 'appbundle', 'ios', 'ipa'].contains(target)) {
       throw ArgumentError('Unsupported build target: $target');
     }
+    if (Platform.isWindows && (target == 'ios' || target == 'ipa')) {
+      throw UnsupportedError('iOS builds require macOS with Xcode.');
+    }
     final projectDir = Directory(workingDirectory ?? Directory.current.path);
     final pubspecFile = File('${projectDir.path}/pubspec.yaml');
     if (!pubspecFile.existsSync()) {
@@ -99,13 +102,17 @@ class BuildCommand extends NativelyCommand {
       onProgressEvent: onRuntimeProgress,
     );
 
-    final flutterBin = '$runtimePath/bin/flutter';
-    final args = ['build', target, ?linkDefine, ...extraArgs];
+    final command = RuntimeCache.flutterCommand(runtimePath, [
+      'build',
+      target,
+      ?linkDefine,
+      ...extraArgs,
+    ]);
 
     onProgress?.call('Building $target via managed runtime...');
     final process = await Process.start(
-      flutterBin,
-      args,
+      command.executable,
+      command.arguments,
       workingDirectory: projectDir.path,
       mode: ProcessStartMode.inheritStdio,
       environment: {

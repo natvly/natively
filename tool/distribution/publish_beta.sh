@@ -15,6 +15,9 @@ out=$(mktemp -d)
 dart pub get
 dart tool/distribution/stage.dart "$out/packages" > "$out/order"
 bash tool/distribution/archive.sh "$out/release"
+bash tool/distribution/archive.sh "$out/windows" --windows-zip
+(cd "$out/release" && shasum -a 256 -c natively-sdk.tar.gz.sha256)
+(cd "$out/windows" && shasum -a 256 -c natively-sdk-windows.zip.sha256)
 "$out/release/sdk/bin/natively" --version | grep -Fx "Natively CLI version $version"
 while read -r package; do
   grep -Fx "version: $version" "$out/packages/$package/pubspec.yaml"
@@ -58,7 +61,7 @@ while read -r package; do
 done < "$out/order"
 
 cd "$out/release"
-shasum -a 256 -c natively-sdk.tar.gz.sha256
 gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
   --prerelease --latest=false --title "Natively $version" --generate-notes \
-  install.dart natively-sdk.tar.gz natively-sdk.tar.gz.sha256
+  install.dart natively-sdk.tar.gz natively-sdk.tar.gz.sha256 \
+  "$out/windows/natively-sdk-windows.zip" "$out/windows/natively-sdk-windows.zip.sha256"

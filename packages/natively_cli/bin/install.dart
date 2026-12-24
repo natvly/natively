@@ -137,7 +137,8 @@ Future<void> install(Directory home, Uri channel) async {
               '-NoProfile',
               '-NonInteractive',
               '-Command',
-              "(Get-FileHash -Algorithm SHA256 -LiteralPath '$archive' -ErrorAction Stop).Hash",
+              r'$env:PSModulePath = "$PSHOME\Modules"; '
+                  "(Get-FileHash -Algorithm SHA256 -LiteralPath '$archive' -ErrorAction Stop).Hash",
             ])
           : (await run('/usr/bin/shasum', [
               '-a',
@@ -152,7 +153,8 @@ Future<void> install(Directory home, Uri channel) async {
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          "Expand-Archive -LiteralPath '$archive' -DestinationPath sdk -ErrorAction Stop",
+          r'$env:PSModulePath = "$PSHOME\Modules"; '
+              "Expand-Archive -LiteralPath '$archive' -DestinationPath sdk -ErrorAction Stop",
         ]);
         if (!File('${candidate.path}/bin/natively.bat').existsSync()) {
           throw StateError('The SDK archive is missing natively.bat.');

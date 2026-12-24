@@ -137,7 +137,8 @@ Future<void> _bindWindowsJunction(Link link, Directory sdk) async {
       '-NoProfile',
       '-NonInteractive',
       '-Command',
-      r'New-Item -ItemType Junction -Path $env:NATIVELY_JUNCTION_PATH '
+      r'$env:PSModulePath = "$PSHOME\Modules"; '
+          r'New-Item -ItemType Junction -Path $env:NATIVELY_JUNCTION_PATH '
           r'-Target $env:NATIVELY_JUNCTION_TARGET -ErrorAction Stop | Out-Null',
     ],
     environment: {

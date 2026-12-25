@@ -60,7 +60,8 @@ jobs:
 
   publish:
     if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: xcode-27
+    # Packaging uses Dart and archive tools. UIKit acceptance stays on Xcode 27.
+    runs-on: ubuntu-24.04
     environment: pub.dev
     concurrency: beta-publish
     permissions:

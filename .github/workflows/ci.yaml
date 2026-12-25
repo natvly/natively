@@ -51,6 +51,16 @@ jobs:
       - name: Verify dependencies
         run: dart pub get
 
+      - name: Rehearse release archive on Linux
+        run: |
+          bash tool/distribution/archive.sh "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          shasum -a 256 -c natively-sdk.tar.gz.sha256
+          mkdir extracted
+          tar xzf natively-sdk.tar.gz -C extracted
+          extracted/bin/natively --version
+          cmp install.dart extracted/packages/natively_cli/bin/install.dart
+
       - name: Verify code formatting
         run: dart run tool/format.dart --check
 

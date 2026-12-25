@@ -1,0 +1,50 @@
+name: Recover unassigned iOS runner
+
+on:
+  workflow_run:
+    workflows: [Natively Platform CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    # Never check out a PR or execute its code with this workflow's token.
+    if: >-
+      github.event.workflow_run.path == '.github/workflows/platform-ci.yaml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'pull_request' ||
+       (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')) &&
+      contains(fromJSON('["cancelled","failure"]'), github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    steps:
+      - name: Retry only a confirmed GitHub runner allocation failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          run="$repo/actions/runs/$RUN_ID"
+          job=$(gh api "$run/attempts/$ATTEMPT/jobs" --jq '
+            select(all(.jobs[]; .conclusion == "success" or .name == "iOS Native Acceptance" or .name == "iOS fixture groups"))
+            | .jobs[] | select(.name == "iOS fixture groups" and .labels == ["xcode-27"]
+              and .conclusion == "cancelled" and .runner_id == 0 and (.steps | length) == 0)
+            | .id')
+          [[ "$job" =~ ^[0-9]+$ ]] || exit 0
+          gh api "$repo/check-runs/$job/annotations" --jq '.[].message' |
+            grep -Fq 'The job was not acquired by Runner of type hosted' || exit 0
+
+          # A manual rerun or a newer commit supersedes this request.
+          current=$(gh api "$run" --jq 'select(.status == "completed") | .run_attempt')
+          [[ "$current" == "$ATTEMPT" ]] || exit 0
+          branch=$(gh api "$run" --jq '.head_branch | @uri')
+          head=$(gh api "$repo/branches/$branch" --jq .commit.sha)
+          [[ "$head" == "$(gh api "$run" --jq .head_sha)" ]] || exit 0
+          gh api --method POST "$run/rerun-failed-jobs"

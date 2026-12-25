@@ -20,29 +20,8 @@ jobs:
         run: test "${{ needs.ios-fixtures.result }}" = success
 
   ios-fixtures:
-    name: iOS / ${{ matrix.group }}
-    strategy:
-      fail-fast: false
-      matrix:
-        # Keep each compiled app and its paired UI drivers on the same runner.
-        include:
-          - group: runtime
-            fixtures: >-
-              main.dart circular_progress_main.dart
-              navigation_policy_main.dart navigation_router_main.dart
-          - group: composition
-            fixtures: >-
-              app_bar_composition_main.dart app_bar_avatar_main.dart
-              managed_app_bar_body_acceptance.dart managed_app_bar_lifecycle_acceptance.dart
-              label_button_variants_main.dart
-          - group: navigation
-            fixtures: >-
-              navigation_retirement_main.dart navigation_nested_retirement_main.dart
-              navigation_sheet_retirement_sibling_main.dart navigation_modal_main.dart
-              navigation_sheet_main.dart navigation_suffix_acceptance_main.dart
-              navigation_public_main.dart navigation_interactive_acceptance_main.dart
-          - group: actions
-            fixtures: icon_leaf_acceptance.dart icon_button_app_bar_demo.dart
+    # Acquire one Mac and reuse its toolchain and simulator for all four groups.
+    name: iOS fixture groups
     # The tab shell compiles against UIKit 27, including prominentTabIdentifier.
     runs-on: xcode-27
 
@@ -65,7 +44,6 @@ jobs:
         run: ./tool/accept_generated.sh ios
 
       - name: Rehearse hosted packages and SDK installation
-        if: matrix.group == 'actions'
         run: dart tool/distribution/verify.dart --publish-check
 
       - name: Select and boot iOS simulator
@@ -90,19 +68,54 @@ jobs:
 
           xcrun simctl list devices
 
-      - name: Run iOS native acceptance
+      - name: Verify iOS fixture coverage
+        id: selection
+        run: dart test test/tool/ios_acceptance_selection_test.dart
+
+      # Exercise system appearance on the freshly booted simulator before UI drivers run.
+      - name: Run iOS runtime acceptance
+        if: "!cancelled() && steps.selection.outcome == 'success'"
         env:
-          NATIVELY_IOS_FIXTURES: ${{ matrix.fixtures }}
-          NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results
-        run: |
-          dart test test/tool/ios_acceptance_selection_test.dart
-          dart run tool/test_generated_ios.dart
+          NATIVELY_IOS_FIXTURES: >-
+            main.dart circular_progress_main.dart
+            navigation_policy_main.dart navigation_router_main.dart
+          NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results/runtime
+        run: dart run tool/test_generated_ios.dart
+
+      - name: Run iOS navigation acceptance
+        if: "!cancelled() && steps.selection.outcome == 'success'"
+        env:
+          NATIVELY_IOS_FIXTURES: >-
+            navigation_retirement_main.dart navigation_nested_retirement_main.dart
+            navigation_sheet_retirement_sibling_main.dart navigation_modal_main.dart
+            navigation_sheet_main.dart navigation_suffix_acceptance_main.dart
+            navigation_public_main.dart navigation_interactive_acceptance_main.dart
+          NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results/navigation
+        run: dart run tool/test_generated_ios.dart
+
+      - name: Run iOS composition acceptance
+        if: "!cancelled() && steps.selection.outcome == 'success'"
+        env:
+          NATIVELY_IOS_FIXTURES: >-
+            app_bar_composition_main.dart app_bar_avatar_main.dart
+            managed_app_bar_body_acceptance.dart managed_app_bar_lifecycle_acceptance.dart
+            label_button_variants_main.dart
+          NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results/composition
+        run: dart run tool/test_generated_ios.dart
+
+      - name: Run iOS actions acceptance
+        if: "!cancelled() && steps.selection.outcome == 'success'"
+        env:
+          NATIVELY_IOS_FIXTURES: >-
+            icon_leaf_acceptance.dart icon_button_app_bar_demo.dart
+          NATIVELY_IOS_RESULTS: ${{ runner.temp }}/ios-acceptance-results/actions
+        run: dart run tool/test_generated_ios.dart
 
       - name: Upload iOS acceptance results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-acceptance-results-${{ matrix.group }}
+          name: ios-acceptance-results
           path: ${{ runner.temp }}/ios-acceptance-results/
 
   android:
@@ -122,20 +135,24 @@ jobs:
           sudo rm -rf /usr/local/share/boost
           # Android acceptance does not use these preinstalled Linux toolchains.
           sudo rm -rf /usr/share/swift /usr/local/share/powershell /usr/share/miniconda
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          for tool in "$AGENT_TOOLSDIRECTORY"/*; do
+            [[ "$JAVA_HOME_17_X64" == "$tool"/* ]] || sudo rm -rf "$tool"
+          done
           df -h
 
-      - name: Set up Java 17
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - name: Use the hosted Java 17 installation
+        run: |
+          "$JAVA_HOME_17_X64/bin/javac" -version | grep '^javac 17\.'
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          distribution: 'temurin'
-          java-version: '17'
-          cache: gradle
-          cache-dependency-path: |
-            .github/gradle/android-acceptance.init.gradle
-            templates/app/android/**/*.gradle*
-            templates/app/android/gradle/wrapper/gradle-wrapper.properties
-            packages/natively_cli/lib/src/manifest/runtime_manifest.json
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-linux-jdk17-${{ hashFiles('.github/gradle/android-acceptance.init.gradle', 'templates/app/android/**/*.gradle*', 'templates/app/android/gradle/wrapper/gradle-wrapper.properties', 'packages/natively_cli/lib/src/manifest/runtime_manifest.json') }}
 
       - name: Set up canonical development Dart
         uses: dart-lang/setup-dart@v1

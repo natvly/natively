@@ -79,15 +79,18 @@ void main() {
               as YamlMap;
       final jobs = workflow['jobs'] as YamlMap;
       final job = jobs["ios-fixtures"] as YamlMap;
-      final strategy = job["strategy"] as YamlMap;
-      final matrix = strategy["matrix"] as YamlMap;
-      final shards = matrix["include"] as YamlList;
+      expect(job.containsKey('strategy'), isFalse);
+      final shards = (job['steps'] as YamlList).cast<YamlMap>().where(
+        (step) => step['run'] == 'dart run tool/test_generated_ios.dart',
+      );
+      expect(shards, hasLength(4));
       final groups = selectIosGroups(source);
       final selected = <String>[];
-      for (final shard in shards.cast<YamlMap>()) {
-        final fixtures = (shard['fixtures'] as String).trim().split(
-          RegExp(r'\s+'),
-        );
+      for (final shard in shards) {
+        final fixtures =
+            ((shard['env'] as YamlMap)['NATIVELY_IOS_FIXTURES'] as String)
+                .trim()
+                .split(RegExp(r'\s+'));
         for (final fixture in fixtures) {
           final matching = groups.where((g) => g.entrypoint == fixture);
           expect(matching, isNotEmpty, reason: fixture);

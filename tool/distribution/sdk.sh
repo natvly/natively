@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=${1:?Specify an absolute, new output directory}
 [[ "$out" = /* ]]
+[[ $# -eq 1 || ( $# -eq 2 && "$2" == --windows-launcher ) ]]
 mkdir "$out"
 mkdir -p "$out/bin" "$out/.dart_tool"
 dart tool/distribution/stage.dart "$out/.staged" > "$out/framework.list"
@@ -36,4 +37,15 @@ root=$(cd "$(dirname "$0")/.." && pwd -P)
 exec "${NATIVELY_DART:-dart}" --packages="$root/.dart_tool/package_config.json" "$root/packages/natively_cli/bin/natively.dart" "$@"
 LAUNCH
 chmod +x "$out/bin/natively"
+if [[ ${2:-} == --windows-launcher ]]; then
+  # cmd.exe reads the launcher from the SDK's bin directory after extraction.
+  cat <<'BAT' | sed 's/$/\r/' > "$out/bin/natively.bat"
+@echo off
+setlocal
+if not defined NATIVELY_DART set "NATIVELY_DART=dart"
+set "natively_sdk_root=%~dp0.."
+"%NATIVELY_DART%" --packages="%natively_sdk_root%\.dart_tool\package_config.json" "%natively_sdk_root%\packages\natively_cli\bin\natively.dart" %*
+exit /b %ERRORLEVEL%
+BAT
+fi
 "$out/bin/natively" --version

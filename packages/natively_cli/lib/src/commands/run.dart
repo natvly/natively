@@ -108,18 +108,16 @@ class RunCommand extends NativelyCommand {
             },
     );
 
-    // Prepare platform files.
-
-    final flutterBin = '$runtimePath/bin/flutter';
     final args = ['run', ?linkDefine, ...extraArgs];
     if (device != null) {
       args.addAll(['-d', device]);
     }
+    final command = RuntimeCache.flutterCommand(runtimePath, args);
 
     detail?.call('Launching application via managed runtime...');
     final process = await Process.start(
-      flutterBin,
-      args,
+      command.executable,
+      command.arguments,
       workingDirectory: projectDir.path,
       mode: ProcessStartMode.inheritStdio,
       environment: {

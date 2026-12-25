@@ -10,7 +10,7 @@ Natively is not a web renderer, a canvas renderer, or a Flexbox wrapper. It is a
 
 ## Getting started
 
-Follow the [macOS installation guide](docs/CLI.md#install-on-macos), then
+Follow the [Windows](docs/CLI.md#install-on-windows) or [macOS](docs/CLI.md#install-on-macos) installation guide, then
 create your first project with the installed CLI.
 
 ```sh

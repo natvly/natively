@@ -78,3 +78,41 @@ release only, the checkout supplies the clean app template without the later
 NativelyColor.swift and refresh Gradle references. Keep its installed native
 sources immutable. New installations own their complete templates. Verify
 with real pub.dev resolution and both native builds.
+
+## Windows host support for Android
+
+The maintainer requested one installation workflow on macOS and Windows.
+Windows support remains pending end-to-end acceptance.
+
+Use the same standalone install.dart and stable Dart prerequisite on both
+hosts. On Windows select the ZIP with a batch launcher and verify its
+matching SHA-256 sidecar. Keep a stable bin directory on Path. The same
+installer runs through the existing upgrade command.
+
+Use Flutter Zero's Windows launcher and the artifacts for the pinned engine.
+Natively continues to select, verify and cache the matching runtime. Windows
+requires an explicit host selection for the launcher, Dart and Android AOT
+binaries. Availability of the archives establishes a prerequisite for the port.
+
+### Activation and shared host sources
+
+Dart 3.13.2 uses Windows symbolic links. Replacing a directory link removes
+the old link before renaming the new one. That fails the atomic replacement
+invariant in ADR-0011. Windows should select a verified runtime generation
+through a small file stored in the cache. After verification, atomically
+replace that file with a same-volume rename under the existing provisioning
+lock. Existing launches already use resolved generation paths. Keep the
+previous generation until prune and validate that the selected directory is
+inside the cache. Confirm replacement and rollback on Windows before relying
+on this mechanism.
+
+For generated Android projects use an ordinary Windows directory junction at
+.dart_tool/natively. This preserves the existing shared-v1 path consumed by
+Gradle and CMake without exposing machine-specific paths in authored files.
+Only bind after verifying the resolved framework packages. Keep the junction
+disposable and preserve non-link entries.
+
+Release Windows support after a cold install on Windows verifies project
+creation, dependency resolution, launch on Android and a release APK build.
+Check repair on Windows without administrator or Developer Mode requirements.
+The release candidate stays local until those checks pass.

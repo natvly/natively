@@ -9,6 +9,50 @@ on:
       - main
 
 jobs:
+  windows-archive:
+    name: Assemble Windows SDK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - run: dart pub get
+      - run: |
+          bash tool/distribution/archive.sh "$RUNNER_TEMP/windows" --windows-zip
+          cd "$RUNNER_TEMP/windows"
+          shasum -a 256 -c natively-sdk-windows.zip.sha256
+          dart "$GITHUB_WORKSPACE/tool/distribution/stage.dart" packages
+          tar czf candidate.tar.gz packages natively-sdk-windows.zip*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-candidate
+          path: ${{ runner.temp }}/windows/candidate.tar.gz
+          retention-days: 1
+
+  windows-android:
+    name: Windows installer and Android APKs
+    needs: windows-archive
+    runs-on: windows-2022
+    env:
+      PUB_CACHE: C:\pub-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-candidate
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - name: Select hosted Java 17
+        run: |
+          & "$env:JAVA_HOME_17_X64\bin\javac.exe" -version
+          "JAVA_HOME=$env:JAVA_HOME_17_X64" >> $env:GITHUB_ENV
+          "$env:JAVA_HOME_17_X64\bin" >> $env:GITHUB_PATH
+      - run: dart pub get
+      - run: tar xzf candidate.tar.gz -C ${{ runner.temp }}
+      - run: dart tool/distribution/verify.dart --windows-archive "${{ runner.temp }}"
+
   navigation-oracle:
     name: Flutter Navigation Oracle (Flutter 3.47.2)
     runs-on: ubuntu-latest
@@ -50,6 +94,16 @@ jobs:
 
       - name: Verify dependencies
         run: dart pub get
+
+      - name: Rehearse release archive on Linux
+        run: |
+          bash tool/distribution/archive.sh "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          shasum -a 256 -c natively-sdk.tar.gz.sha256
+          mkdir extracted
+          tar xzf natively-sdk.tar.gz -C extracted
+          extracted/bin/natively --version
+          cmp install.dart extracted/packages/natively_cli/bin/install.dart
 
       - name: Verify code formatting
         run: dart run tool/format.dart --check

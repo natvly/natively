@@ -274,7 +274,7 @@ class RuntimeListCommand extends NativelyCommand {
     final activeCache = cache ?? RuntimeCache();
     final activeManifest = manifest ?? RuntimeManifest.canonical;
 
-    final runtimes = activeCache.listCachedRuntimes();
+    final runtimes = activeCache.listCachedRuntimeIds();
 
     out('Cached Natively runtimes in "${activeCache.cacheRoot}":\n');
 
@@ -283,8 +283,7 @@ class RuntimeListCommand extends NativelyCommand {
       return 0;
     }
 
-    for (final dir in runtimes) {
-      final id = dir.uri.pathSegments.reversed.skip(1).first;
+    for (final id in runtimes) {
       final isActive = id == activeManifest.runtimeId;
       final marker = isActive ? '* (active)' : ' ';
       out('  $marker $id');
